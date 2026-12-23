@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEP-2020 CIE Portal | J.S. Hindu P.G. College, Amroha</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS Library for Excel (.xlsx, .xls) and CSV reading -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
   </style>
@@ -127,20 +129,42 @@
 
     <!-- 4. ADMIN DASHBOARD -->
     <section id="admin-dashboard" class="hidden space-y-6">
-      <div class="bg-white p-5 rounded-xl shadow border flex justify-between items-center">
+      <div class="bg-white p-5 rounded-xl shadow border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
           <h2 class="text-xl font-bold text-indigo-900">Admin Panel — डॉ. गौरव सिंह</h2>
           <p class="text-xs text-slate-500">डेटा सीधे Google Firebase (Firestore) में सेव और सिंक हो रहा है।</p>
         </div>
         <div class="flex gap-2">
-          <button onclick="exportCSV()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV डाउनलोड करें</button>
-          <button onclick="logout()" class="bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
+          <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV डाउनलोड करें</button>
+          <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
         </div>
       </div>
 
-      <!-- Add Student Form -->
-      <div class="bg-white p-5 rounded-xl shadow border">
-        <h3 class="font-bold text-sm mb-3">नया छात्र जोड़ें (BA 1–6 / MA 1–4)</h3>
+      <!-- Bulk Excel / CSV Upload Section -->
+      <div class="bg-indigo-50 p-5 rounded-xl shadow-sm border border-indigo-200">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+          <div>
+            <h3 class="font-bold text-sm text-indigo-900">📁 Excel (.xlsx) या CSV से एक साथ सभी छात्रों का डेटा अपलोड करें</h3>
+            <p class="text-xs text-indigo-700 mt-0.5">कॉलम के नाम इस क्रम में रखें: <b>Name, Father, Mother, DOB, Class, Roll, Enroll, Paper</b> (DOB फ़ॉर्मेट: YYYY-MM-DD जैसे 2005-08-15)</p>
+          </div>
+          <button onclick="downloadTemplate()" class="bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+            ⬇ सैंपल CSV टेम्पलेट डाउनलोड करें
+          </button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="block w-full sm:w-auto text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-700 file:text-white hover:file:bg-indigo-800 cursor-pointer" />
+          <button onclick="uploadExcelCSV()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            ⬆ फ़ाइल से डेटा इम्पोर्ट करें
+          </button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Student Form -->
+      <div class="bg-white p-5 rounded-xl shadow border" id="student-form-box">
+        <div class="flex justify-between items-center mb-3">
+          <h3 id="form-title" class="font-bold text-sm text-slate-800">नया छात्र जोड़ें (BA 1–6 / MA 1–4)</h3>
+          <button id="cancel-edit-btn" onclick="cancelEdit()" class="hidden text-xs text-red-600 hover:underline font-semibold">एडिट कैंसल करें</button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
           <input id="a-name" placeholder="छात्र का नाम" class="border rounded px-2.5 py-1.5" />
           <input id="a-father" placeholder="पिता का नाम" class="border rounded px-2.5 py-1.5" />
@@ -155,7 +179,7 @@
           <input id="a-enroll" placeholder="एनरोलमेंट नंबर" class="border rounded px-2.5 py-1.5" />
           <input id="a-paper" placeholder="ऑप्शनल पेपर" class="border rounded px-2.5 py-1.5" />
         </div>
-        <button onclick="addStudent()" class="mt-3 bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg text-sm font-medium">+ छात्र सेव करें</button>
+        <button id="save-student-btn" onclick="saveStudentForm()" class="mt-3 bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg text-sm font-medium">+ छात्र सेव करें</button>
       </div>
 
       <!-- Students Table -->
@@ -165,7 +189,7 @@
           <thead>
             <tr class="bg-slate-100 border-b">
               <th class="p-2">नाम / क्लास</th>
-              <th class="p-2">पिता / माता</th>
+              <th class="p-2">पिता / माता / DOB</th>
               <th class="p-2">लिंक्स (Drive / YT)</th>
               <th class="p-2">अंक (A / YT / MCQ)</th>
               <th class="p-2">एक्शन</th>
@@ -185,18 +209,16 @@
       getFirestore, collection, doc, setDoc, getDocs, updateDoc, deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ========================================================
-    // TODO: अपनी Firebase Config यहाँ पेस्ट करें
-    // ========================================================
+    // आपकी असली Firebase Config
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyDTlG9GUi4SUMXT_roHWkp-vbNKmzmkbWM",
+      authDomain: "jsh-economics.firebaseapp.com",
+      projectId: "jsh-economics",
+      storageBucket: "jsh-economics.firebasestorage.app",
+      messagingSenderId: "724177855112",
+      appId: "1:724177855112:web:1ff69abeae91ada6dcb53d",
+      measurementId: "G-ZNX3DNWPYW"
     };
-    // ========================================================
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -210,13 +232,14 @@
 
     let allStudents = [];
     let currentStudent = null;
+    let editingStudentId = null;
 
     function showMsg(text, isError = false) {
       const el = document.getElementById('status-msg');
       el.textContent = text;
       el.className = `mb-4 p-3 rounded-lg text-sm font-medium ${isError ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 5000);
+      setTimeout(() => el.classList.add('hidden'), 6000);
     }
 
     window.showSection = function(id) {
@@ -250,10 +273,10 @@
 
       await loadStudents();
       const found = allStudents.find(s =>
-        s.name.toLowerCase() === name &&
-        s.father.toLowerCase() === father &&
-        s.mother.toLowerCase() === mother &&
-        s.dob === dob
+        (s.name || '').toLowerCase() === name &&
+        (s.father || '').toLowerCase() === father &&
+        (s.mother || '').toLowerCase() === mother &&
+        (s.dob || '') === dob
       );
 
       if (!found) {
@@ -261,7 +284,6 @@
       }
 
       if (!found.password) {
-        // First time login: set password
         await updateDoc(doc(db, "students", found.id), { password: pass });
         found.password = pass;
         showMsg("आपका पासवर्ड सफलतापूर्वक सेट हो गया है!");
@@ -315,7 +337,7 @@
       let score = 0;
       mcqs.forEach((item, i) => {
         const sel = document.querySelector(`input[name="mcq-${i}"]:checked`);
-        if (sel && Number(sel.value) === item.ans) score += 5; // 5 marks per question
+        if (sel && Number(sel.value) === item.ans) score += 5;
       });
       await updateDoc(doc(db, "students", currentStudent.id), { mcqMarks: score });
       currentStudent.mcqMarks = score;
@@ -332,7 +354,8 @@
       window.showSection('admin-dashboard');
     };
 
-    window.addStudent = async function() {
+    // Add or Edit Student Form Save
+    window.saveStudentForm = async function() {
       const data = {
         name: document.getElementById('a-name').value.trim(),
         father: document.getElementById('a-father').value.trim(),
@@ -341,19 +364,150 @@
         class: document.getElementById('a-class').value,
         roll: document.getElementById('a-roll').value.trim(),
         enroll: document.getElementById('a-enroll').value.trim(),
-        paper: document.getElementById('a-paper').value.trim(),
-        password: "",
-        assignLink: "", ytLink: "",
-        assignMarks: 0, ytMarks: 0, mcqMarks: 0
+        paper: document.getElementById('a-paper').value.trim()
       };
+
       if (!data.name || !data.father || !data.mother || !data.dob) {
         return showMsg("नाम, माता-पिता का नाम और DOB अनिवार्य हैं।", true);
       }
-      const newId = "STU_" + Date.now();
-      await setDoc(doc(db, "students", newId), data);
-      showMsg("नया छात्र Firebase में जोड़ा गया!");
+
+      if (editingStudentId) {
+        await updateDoc(doc(db, "students", editingStudentId), data);
+        showMsg("छात्र का डेटा सफलतापूर्वक अपडेट हो गया!");
+        window.cancelEdit();
+      } else {
+        const newId = "STU_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        await setDoc(doc(db, "students", newId), {
+          ...data,
+          password: "",
+          assignLink: "", ytLink: "",
+          assignMarks: 0, ytMarks: 0, mcqMarks: 0
+        });
+        showMsg("नया छात्र Firebase में जोड़ा गया!");
+        clearFormFields();
+      }
+
       await loadStudents();
       renderAdminTable();
+    };
+
+    function clearFormFields() {
+      ['a-name','a-father','a-mother','a-dob','a-roll','a-enroll','a-paper'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+
+    window.editStudent = function(id) {
+      const s = allStudents.find(x => x.id === id);
+      if (!s) return;
+      editingStudentId = id;
+      document.getElementById('a-name').value = s.name || '';
+      document.getElementById('a-father').value = s.father || '';
+      document.getElementById('a-mother').value = s.mother || '';
+      document.getElementById('a-dob').value = s.dob || '';
+      document.getElementById('a-class').value = s.class || 'BA 1st Sem';
+      document.getElementById('a-roll').value = s.roll || '';
+      document.getElementById('a-enroll').value = s.enroll || '';
+      document.getElementById('a-paper').value = s.paper || '';
+
+      document.getElementById('form-title').textContent = `छात्र का डेटा एडिट करें: ${s.name}`;
+      document.getElementById('save-student-btn').textContent = "बदलाव सेव करें (Update)";
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('student-form-box').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.cancelEdit = function() {
+      editingStudentId = null;
+      clearFormFields();
+      document.getElementById('form-title').textContent = "नया छात्र जोड़ें (BA 1–6 / MA 1–4)";
+      document.getElementById('save-student-btn').textContent = "+ छात्र सेव करें";
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    };
+
+    // --- BULK EXCEL / CSV IMPORT ---
+    window.downloadTemplate = function() {
+      const csv = "Name,Father,Mother,DOB,Class,Roll,Enroll,Paper\nRahul Kumar,Suresh Kumar,Sunita Devi,2005-08-15,BA 1st Sem,101,E2026001,Indian Economy\nPriya Sharma,Rajesh Sharma,Rekha Sharma,2004-03-22,MA 1st Sem,201,E2026002,Macroeconomics\n";
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "Student_Upload_Template.csv";
+      a.click();
+    };
+
+    function formatDOB(val) {
+      if (!val) return '';
+      if (typeof val === 'number') {
+        const date = XLSX.SSF.parse_date_code(val);
+        if (date) {
+          const y = date.y;
+          const m = String(date.m).padStart(2, '0');
+          const d = String(date.d).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+      }
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      // Handle DD-MM-YYYY or DD/MM/YYYY
+      const match = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (match) return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+      return str;
+    }
+
+    window.uploadExcelCSV = async function() {
+      const fileInput = document.getElementById('excel-upload');
+      if (!fileInput.files.length) return showMsg("कृपया पहले कोई Excel (.xlsx) या CSV फ़ाइल चुनें।", true);
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+
+      reader.onload = async function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+          if (!rows.length) return showMsg("फ़ाइल में कोई डेटा नहीं मिला।", true);
+
+          let addedCount = 0;
+          for (const row of rows) {
+            const name = String(row.Name || row.name || row["Student Name"] || "").trim();
+            const father = String(row.Father || row.father || row["Father Name"] || row["Father's Name"] || "").trim();
+            const mother = String(row.Mother || row.mother || row["Mother Name"] || row["Mother's Name"] || "").trim();
+            const dob = formatDOB(row.DOB || row.dob || row["Date of Birth"] || "");
+
+            if (!name || !father || !mother || !dob) continue;
+
+            const studentObj = {
+              name,
+              father,
+              mother,
+              dob,
+              class: String(row.Class || row.class || row.Semester || "BA 1st Sem").trim(),
+              roll: String(row.Roll || row.roll || row["Roll Number"] || "").trim(),
+              enroll: String(row.Enroll || row.enroll || row["Enrollment Number"] || "").trim(),
+              paper: String(row.Paper || row.paper || row["Optional Paper"] || "").trim(),
+              password: "",
+              assignLink: "", ytLink: "",
+              assignMarks: 0, ytMarks: 0, mcqMarks: 0
+            };
+
+            const newId = "STU_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+            await setDoc(doc(db, "students", newId), studentObj);
+            addedCount++;
+          }
+
+          fileInput.value = '';
+          await loadStudents();
+          renderAdminTable();
+          showMsg(`सफलता! ${addedCount} छात्रों का डेटा Excel/CSV से Firebase में अपलोड हो गया।`);
+        } catch (err) {
+          console.error(err);
+          showMsg("फ़ाइल पढ़ने में दिक्कत आई। कृपया सैंपल टेम्पलेट का उपयोग करें।", true);
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
     };
 
     function renderAdminTable() {
@@ -361,7 +515,7 @@
       tbody.innerHTML = allStudents.map(s => `
         <tr class="border-b hover:bg-slate-50">
           <td class="p-2 font-medium">${s.name}<br/><span class="text-slate-400">${s.class} | Roll: ${s.roll || '-'}</span></td>
-          <td class="p-2">${s.father}<br/><span class="text-slate-400">${s.mother}</span></td>
+          <td class="p-2">${s.father}<br/><span class="text-slate-400">${s.mother} | DOB: ${s.dob || '-'}</span></td>
           <td class="p-2">
             ${s.assignLink ? `<a href="${s.assignLink}" target="_blank" class="text-indigo-600 underline">Drive PDF</a>` : '-'} |
             ${s.ytLink ? `<a href="${s.ytLink}" target="_blank" class="text-rose-600 underline">YouTube</a>` : '-'}
@@ -371,10 +525,11 @@
             Y: <input id="my-${s.id}" type="number" value="${s.ytMarks || 0}" class="w-12 border rounded px-1" />
             M: <b>${s.mcqMarks || 0}</b>
           </td>
-          <td class="p-2 space-x-1">
-            <button onclick="saveMarks('${s.id}')" class="bg-emerald-600 text-white px-2 py-1 rounded">Save</button>
-            <button onclick="resetPass('${s.id}')" class="bg-amber-500 text-slate-900 px-2 py-1 rounded">Reset Pass</button>
-            <button onclick="delStudent('${s.id}')" class="bg-red-500 text-white px-2 py-1 rounded">Del</button>
+          <td class="p-2 space-x-1 whitespace-nowrap">
+            <button onclick="saveMarks('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded">Save</button>
+            <button onclick="editStudent('${s.id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded">Edit</button>
+            <button onclick="resetPass('${s.id}')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-2 py-1 rounded">Reset Pass</button>
+            <button onclick="delStudent('${s.id}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded">Del</button>
           </td>
         </tr>
       `).join('');
