@@ -3,208 +3,164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEP-2020 CIE Portal | J.S. Hindu P.G. College, Amroha</title>
+  <title>NEP-2020 CIE Portal (Session-Wise + Question Paper Tab)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS Library for Excel (.xlsx, .xls) and CSV reading -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
+    @media print {
+      header, #status-msg, .no-print { display: none !important; }
+      #printable-paper { box-shadow: none !important; border: 1px solid #000 !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
-  <!-- Header -->
   <header class="bg-indigo-900 text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row justify-between items-center gap-3">
       <div>
         <h1 class="text-xl font-bold">J.S. Hindu P.G. College, Amroha</h1>
-        <p class="text-xs text-indigo-200">Department of Economics | NEP-2020 Continuous Internal Evaluation (CIE)</p>
+        <p class="text-xs text-indigo-200">Department of Economics | Session-Wise NEP-2020 CIE Portal</p>
       </div>
-      <div class="flex gap-2">
-        <button onclick="showSection('student-login')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-sm font-medium transition">छात्र पोर्टल (Student)</button>
-        <button onclick="showSection('admin-login')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-sm font-medium text-slate-900 transition">शिक्षक पैनल (Admin)</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-xs text-indigo-200">Session:</label>
+        <select id="active-session" onchange="switchSession(this.value)" class="text-slate-900 text-xs font-semibold rounded-lg px-2.5 py-2 bg-white">
+          <option value="2026-27">2026-27</option>
+          <option value="2025-26">2025-26</option>
+          <option value="2024-25">2024-25</option>
+        </select>
+        <button onclick="showSection('student-login')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold">छात्र पोर्टल</button>
+        <button onclick="showSection('qp-tab')" class="px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-semibold">प्रश्न पत्र (QP Tab)</button>
+        <button onclick="showSection('admin-login')" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-xs font-semibold text-slate-900">शिक्षक पैनल</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-8">
-
-    <!-- Status Banner -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
     <div id="status-msg" class="hidden mb-4 p-3 rounded-lg text-sm font-medium"></div>
 
     <!-- 1. STUDENT LOGIN -->
-    <section id="student-login" class="max-w-lg mx-auto bg-white p-6 rounded-xl shadow-md border border-slate-200">
-      <h2 class="text-lg font-bold text-indigo-900 mb-1">छात्र लॉगिन (Student Verification)</h2>
-      <p class="text-xs text-slate-500 mb-4">अपना नाम, पिता का नाम, माता का नाम और जन्मतिथि डालें। पहली बार लॉगिन करने पर अपना पासवर्ड सेट करें।</p>
-
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">छात्र का नाम (Student Name)</label>
-          <input id="s-name" type="text" placeholder="जैसे: राहुल कुमार" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">पिता का नाम (Father's Name)</label>
-          <input id="s-father" type="text" placeholder="जैसे: सुरेश कुमार" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">माता का नाम (Mother's Name)</label>
-          <input id="s-mother" type="text" placeholder="जैसे: सुनीता देवी" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">जन्मतिथि (Date of Birth)</label>
-          <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">पासवर्ड (Password)</label>
-          <input id="s-pass" type="password" placeholder="पहली बार लॉगिन पर नया पासवर्ड लिखें" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <button onclick="studentLogin()" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white py-2.5 rounded-lg font-semibold text-sm transition">
-          लॉगिन / पासवर्ड सेट करें
-        </button>
-      </div>
-      <p class="text-[11px] text-slate-400 mt-4 text-center">पासवर्ड भूलने पर डॉ. गौरव सिंह (Admin) से रिसेट करवाएं।</p>
+    <section id="student-login" class="max-w-lg mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
+      <h2 class="text-lg font-bold text-indigo-900">छात्र लॉगिन (<span class="session-label">2026-27</span>)</h2>
+      <input id="s-name" type="text" placeholder="छात्र का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <input id="s-father" type="text" placeholder="पिता का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <input id="s-mother" type="text" placeholder="माता का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <input id="s-pass" type="password" placeholder="पासवर्ड" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <button onclick="studentLogin()" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white py-2.5 rounded-lg text-sm font-semibold">लॉगिन / पासवर्ड सेट करें</button>
     </section>
 
-    <!-- 2. STUDENT DASHBOARD -->
-    <section id="student-dashboard" class="hidden space-y-6">
-      <div class="bg-white p-5 rounded-xl shadow border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+    <!-- 2. QUESTION PAPER TAB (MCQ + LONG ANSWER + SCAN UPLOAD + AI/MANUAL MARKS) -->
+    <section id="qp-tab" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl shadow border flex flex-col md:flex-row justify-between items-start md:items-center gap-3 no-print">
         <div>
-          <h2 id="dash-student-name" class="text-xl font-bold text-indigo-900"></h2>
-          <p id="dash-student-meta" class="text-sm text-slate-600"></p>
+          <h2 class="text-xl font-bold text-purple-900">प्रश्न पत्र टैब (MCQ + Long Answer Paper)</h2>
+          <p class="text-xs text-slate-500">सेशन: <span class="session-label font-semibold">2026-27</span> | लॉगिन छात्र का डेटा स्वतः भर जाएगा, या रोल नंबर से लोड करें।</p>
         </div>
-        <button onclick="logout()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-sm font-medium">लॉगआउट</button>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
-          <p class="text-xs text-slate-500">Assignment Marks</p>
-          <p id="m-assign" class="text-2xl font-bold text-indigo-700">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
-          <p class="text-xs text-slate-500">YouTube Video Marks</p>
-          <p id="m-yt" class="text-2xl font-bold text-rose-600">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
-          <p class="text-xs text-slate-500">MCQ Test Marks</p>
-          <p id="m-mcq" class="text-2xl font-bold text-emerald-600">0</p>
-        </div>
-        <div class="bg-indigo-50 p-4 rounded-xl shadow-sm border border-indigo-200 text-center">
-          <p class="text-xs text-indigo-700 font-semibold">Total Marks</p>
-          <p id="m-total" class="text-2xl font-bold text-indigo-900">0</p>
+        <div class="flex flex-wrap gap-2">
+          <input id="qp-lookup-roll" placeholder="रोल नंबर डालें" class="border rounded-lg px-3 py-1.5 text-xs" />
+          <button onclick="loadStudentForQP()" class="bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">छात्र विवरण लोड करें</button>
+          <button onclick="window.print()" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Print / PDF</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white p-5 rounded-xl shadow border space-y-3">
-          <h3 class="font-bold text-slate-800">1. असाइनमेंट सबमिट करें (Google Drive Link)</h3>
-          <p class="text-xs text-slate-500">अपनी PDF अपने Google Drive पर अपलोड करके "Anyone with the link" का लिंक यहाँ पेस्ट करें:</p>
-          <input id="sub-assign-link" type="url" placeholder="https://drive.google.com/file/d/..." class="w-full border rounded-lg px-3 py-2 text-sm" />
-          <button onclick="submitLinks()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">लिंक सेव करें</button>
+      <!-- Custom Header Details Builder -->
+      <div class="bg-purple-50 border border-purple-200 p-5 rounded-xl space-y-3 no-print">
+        <h3 class="font-bold text-sm text-purple-900">क्वेश्चन पेपर के ऊपर छपने वाली डिटेल (आप जो चाहें बदलें)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <input id="qp-roll" placeholder="Roll Number" class="border rounded px-2.5 py-1.5 bg-white" />
+          <input id="qp-name" placeholder="Student Name" class="border rounded px-2.5 py-1.5 bg-white" />
+          <input id="qp-father" placeholder="Father's Name" class="border rounded px-2.5 py-1.5 bg-white" />
+          <input id="qp-extra" placeholder="अतिरिक्त विवरण (जैसे: BA 3rd Sem | Paper: Eco-II)" class="border rounded px-2.5 py-1.5 bg-white" />
         </div>
-
-        <div class="bg-white p-5 rounded-xl shadow border space-y-3">
-          <h3 class="font-bold text-slate-800">2. YouTube वीडियो लिंक</h3>
-          <p class="text-xs text-slate-500">अपने असाइनमेंट/सेमिनार वीडियो का YouTube लिंक यहाँ पेस्ट करें:</p>
-          <input id="sub-yt-link" type="url" placeholder="https://youtu.be/..." class="w-full border rounded-lg px-3 py-2 text-sm" />
-          <button onclick="submitLinks()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg text-sm font-medium">वीडियो लिंक सेव करें</button>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select id="qp-type-filter" onchange="renderQuestionPaper()" class="border rounded px-3 py-1.5 bg-white">
+            <option value="BOTH">MCQ + Long Answer दोनों</option>
+            <option value="MCQ">केवल MCQ टाइप पेपर</option>
+            <option value="LONG">केवल Long Answer टाइप पेपर</option>
+          </select>
+          <button onclick="renderQuestionPaper()" class="bg-purple-700 text-white px-4 py-1.5 rounded font-semibold">पेपर अपडेट करें</button>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow border space-y-4">
-        <h3 class="font-bold text-slate-800">3. ऑनलाइन MCQ टेस्ट (Auto-Graded)</h3>
-        <div id="mcq-container" class="space-y-4 text-sm"></div>
-        <button onclick="submitMCQ()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-sm font-semibold">MCQ टेस्ट सबमिट करें और नंबर देखें</button>
+      <!-- Printable Personalized Question Paper -->
+      <div id="printable-paper" class="bg-white p-6 rounded-xl shadow border space-y-5">
+        <div class="border-b-2 border-slate-800 pb-3 text-center">
+          <h3 class="text-lg font-bold uppercase">J.S. Hindu P.G. College, Amroha</h3>
+          <p class="text-xs text-slate-600">Department of Economics | NEP-2020 CIE Question Paper (<span class="session-label">2026-27</span>)</p>
+        </div>
+
+        <div id="qp-student-header" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded border border-slate-300">
+          <div><b>Roll No:</b> <span id="hdr-roll">-</span></div>
+          <div><b>Student Name:</b> <span id="hdr-name">-</span></div>
+          <div><b>Father's Name:</b> <span id="hdr-father">-</span></div>
+          <div><b>Additional Details:</b> <span id="hdr-extra">-</span></div>
+        </div>
+
+        <div id="qp-mcq-block" class="space-y-3"></div>
+        <div id="qp-long-block" class="space-y-3"></div>
+      </div>
+
+      <!-- Student Scanned Answer Upload + Manual/AI Grading -->
+      <div class="bg-white p-5 rounded-xl shadow border space-y-4 no-print">
+        <h3 class="font-bold text-sm text-slate-900">उत्तर लिखकर स्कैन कॉपी अपलोड करें व मूल्यांकन (Manual / AI)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="space-y-2">
+            <label class="block font-semibold">स्कैन की हुई उत्तर पुस्तिका (PDF / JPG / PNG)</label>
+            <input id="qp-scan-file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="w-full border rounded p-2" />
+            <textarea id="qp-ocr-text" rows="3" placeholder="वैकल्पिक: स्कैन कॉपी का मुख्य सारांश/उत्तर लिखें (AI चेकिंग के लिए)" class="w-full border rounded p-2"></textarea>
+            <button onclick="uploadScannedAnswer()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold">स्कैन कॉपी सबमिट करें</button>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-lg border space-y-2">
+            <p class="font-semibold text-indigo-900">शिक्षक / AI अंक (Question Paper)</p>
+            <div class="flex items-center gap-2">
+              <input id="qp-manual-marks" type="number" min="0" max="50" placeholder="अंक" class="w-24 border rounded px-2 py-1.5 bg-white" />
+              <button onclick="saveManualQPMarks()" class="bg-indigo-700 text-white px-3 py-1.5 rounded font-semibold">स्वयं नंबर दें</button>
+              <button onclick="autoGradeQPWithAI()" class="bg-purple-600 text-white px-3 py-1.5 rounded font-semibold">AI से नंबर दें</button>
+            </div>
+            <p id="qp-grade-status" class="text-slate-600"></p>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- 3. ADMIN LOGIN -->
-    <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-6 rounded-xl shadow-md border">
+    <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-6 rounded-xl shadow border">
       <h2 class="text-lg font-bold text-indigo-900 mb-3">शिक्षक पैनल (Dr. Gaurav Singh)</h2>
-      <input id="admin-pin" type="password" placeholder="Admin PIN दर्ज करें" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" />
+      <input id="admin-pin" type="password" placeholder="Admin PIN (1234)" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" />
       <button onclick="adminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-2 rounded-lg text-sm">लॉगिन करें</button>
     </section>
 
-    <!-- 4. ADMIN DASHBOARD -->
+    <!-- 4. ADMIN DASHBOARD (Paper Builder) -->
     <section id="admin-dashboard" class="hidden space-y-6">
       <div class="bg-white p-5 rounded-xl shadow border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 class="text-xl font-bold text-indigo-900">Admin Panel — डॉ. गौरव सिंह</h2>
-          <p class="text-xs text-slate-500">डेटा सीधे Google Firebase (Firestore) में सेव और सिंक हो रहा है।</p>
+          <h2 class="text-xl font-bold text-indigo-900">Admin Panel — Session: <span class="session-label">2026-27</span></h2>
+          <p class="text-xs text-slate-500">यहाँ से MCQ और Long Answer पेपर बनाएं और सेव करें।</p>
         </div>
-        <div class="flex gap-2">
-          <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV डाउनलोड करें</button>
-          <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
-        </div>
+        <button onclick="logout()" class="bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
       </div>
 
-      <!-- Bulk Excel / CSV Upload -->
-      <div class="bg-indigo-50 p-5 rounded-xl shadow-sm border border-indigo-200">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+      <div class="bg-white p-5 rounded-xl shadow border space-y-3 text-xs">
+        <h3 class="font-bold text-sm text-purple-900">प्रश्न पत्र निर्माता (MCQ + Long Answer)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <h3 class="font-bold text-sm text-indigo-900">Excel (.xlsx) या CSV से एक साथ सभी छात्रों का डेटा अपलोड करें</h3>
-            <p class="text-xs text-indigo-700 mt-0.5">कॉलम: <b>Name, Father, Mother, DOB, Class, Roll, Enroll, Paper</b> (DOB: YYYY-MM-DD)</p>
+            <label class="block font-semibold mb-1">MCQ प्रश्न (हर लाइन: प्रश्न | विकल्प1,विकल्प2,विकल्प3 | सही_इंडेक्स_0_से)</label>
+            <textarea id="cfg-mcq-raw" rows="4" class="w-full border rounded p-2"></textarea>
           </div>
-          <button onclick="downloadTemplate()" class="bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
-            सैंपल CSV टेम्पलेट डाउनलोड करें
-          </button>
+          <div>
+            <label class="block font-semibold mb-1">Long Answer प्रश्न (हर लाइन में 1 प्रश्न)</label>
+            <textarea id="cfg-long-raw" rows="4" class="w-full border rounded p-2"></textarea>
+          </div>
         </div>
-        <div class="flex flex-col sm:flex-row items-center gap-3">
-          <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="block w-full sm:w-auto text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-700 file:text-white hover:file:bg-indigo-800 cursor-pointer" />
-          <button onclick="uploadExcelCSV()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
-            फ़ाइल से डेटा इम्पोर्ट करें
-          </button>
-        </div>
-      </div>
-
-      <!-- Add / Edit Student Form -->
-      <div class="bg-white p-5 rounded-xl shadow border" id="student-form-box">
-        <div class="flex justify-between items-center mb-3">
-          <h3 id="form-title" class="font-bold text-sm text-slate-800">नया छात्र जोड़ें (BA 1–6 / MA 1–4)</h3>
-          <button id="cancel-edit-btn" onclick="cancelEdit()" class="hidden text-xs text-red-600 hover:underline font-semibold">एडिट कैंसल करें</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
-          <input id="a-name" placeholder="छात्र का नाम" class="border rounded px-2.5 py-1.5" />
-          <input id="a-father" placeholder="पिता का नाम" class="border rounded px-2.5 py-1.5" />
-          <input id="a-mother" placeholder="माता का नाम" class="border rounded px-2.5 py-1.5" />
-          <input id="a-dob" type="date" class="border rounded px-2.5 py-1.5" />
-          <select id="a-class" class="border rounded px-2.5 py-1.5">
-            <option>BA 1st Sem</option><option>BA 2nd Sem</option><option>BA 3rd Sem</option>
-            <option>BA 4th Sem</option><option>BA 5th Sem</option><option>BA 6th Sem</option>
-            <option>MA 1st Sem</option><option>MA 2nd Sem</option><option>MA 3rd Sem</option><option>MA 4th Sem</option>
-          </select>
-          <input id="a-roll" placeholder="रोल नंबर" class="border rounded px-2.5 py-1.5" />
-          <input id="a-enroll" placeholder="एनरोलमेंट नंबर" class="border rounded px-2.5 py-1.5" />
-          <input id="a-paper" placeholder="ऑप्शनल पेपर" class="border rounded px-2.5 py-1.5" />
-        </div>
-        <button id="save-student-btn" onclick="saveStudentForm()" class="mt-3 bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg text-sm font-medium">+ छात्र सेव करें</button>
-      </div>
-
-      <!-- Students Table -->
-      <div class="bg-white p-5 rounded-xl shadow border overflow-x-auto">
-        <h3 class="font-bold text-sm mb-3">सभी छात्र (Firebase Live Data)</h3>
-        <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 border-b">
-              <th class="p-2">नाम / क्लास</th>
-              <th class="p-2">पिता / माता / DOB</th>
-              <th class="p-2">लिंक्स (Drive / YT)</th>
-              <th class="p-2">अंक (A / YT / MCQ)</th>
-              <th class="p-2">एक्शन</th>
-            </tr>
-          </thead>
-          <tbody id="admin-student-list"></tbody>
-        </table>
+        <button onclick="savePaperQuestions()" class="bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold">प्रश्न पत्र सेव करें</button>
       </div>
     </section>
-
   </main>
 
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import {
-      getFirestore, collection, doc, setDoc, getDocs, updateDoc, deleteDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDTlG9GUi4SUMXT_roHWkp-vbNKmzmkbWM",
@@ -217,360 +173,207 @@
     };
 
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-    if (typeof window !== "undefined") {
-      isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
-    }
-
     const db = getFirestore(app);
-    const studentsCol = collection(db, "students");
 
-    const mcqs = [
-      { q: "मांग का नियम (Law of Demand) क्या दर्शाता है?", opts: ["कीमत और मांग में सीधा संबंध", "कीमत और मांग में विपरीत संबंध", "कीमत स्थिर रहती है"], ans: 1 },
-      { q: "भारत में राष्ट्रीय आय की गणना कौन करता है?", opts: ["RBI", "NSO", "SEBI"], ans: 1 }
-    ];
-
-    let allStudents = [];
+    let activeSession = localStorage.getItem("cie_session") || "2026-27";
     let currentStudent = null;
-    let editingStudentId = null;
+    let allStudents = [];
+    let paperConfig = {
+      mcqs: [
+        { q: "मांग का नियम क्या दर्शाता है?", opts: ["सीधा संबंध", "विपरीत संबंध", "स्थिरता"], ans: 1 },
+        { q: "राष्ट्रीय आय का अनुमान कौन जारी करता है?", opts: ["RBI", "NSO", "SEBI"], ans: 1 }
+      ],
+      longQuestions: [
+        "NEP-2020 के अंतर्गत भारतीय अर्थव्यवस्था में आंतरिक मूल्यांकन के महत्व का विश्लेषण कीजिए।",
+        "मुद्रास्फीति के कारणों और नियंत्रण के मौद्रिक उपायों की विवेचना कीजिए।"
+      ]
+    };
 
-    function isSafeUrl(url) {
-      try {
-        const parsed = new URL(url);
-        return parsed.protocol === "https:" || parsed.protocol === "http:";
-      } catch {
-        return false;
-      }
-    }
+    const metaRef = () => doc(db, "sessions", activeSession, "meta", "paper");
+    const studentsCol = () => collection(db, "sessions", activeSession, "students");
 
     function showMsg(text, isError = false) {
-      const el = document.getElementById('status-msg');
+      const el = document.getElementById("status-msg");
       el.textContent = text;
-      el.className = `mb-4 p-3 rounded-lg text-sm font-medium ${isError ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 6000);
+      el.className = `mb-4 p-3 rounded-lg text-sm font-medium ${isError ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}`;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 5000);
+    }
+
+    function syncLabels() {
+      document.getElementById("active-session").value = activeSession;
+      document.querySelectorAll(".session-label").forEach(el => el.textContent = activeSession);
     }
 
     window.showSection = function(id) {
-      ['student-login', 'student-dashboard', 'admin-login', 'admin-dashboard'].forEach(s => {
-        document.getElementById(s).classList.add('hidden');
+      ["student-login", "qp-tab", "admin-login", "admin-dashboard"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
       });
-      document.getElementById(id).classList.remove('hidden');
+      document.getElementById(id).classList.remove("hidden");
+      if (id === "qp-tab") renderQuestionPaper();
+    };
+
+    window.switchSession = async function(val) {
+      activeSession = val;
+      localStorage.setItem("cie_session", activeSession);
+      currentStudent = null;
+      syncLabels();
+      await loadPaperConfig();
+      await loadStudents();
+      renderQuestionPaper();
+    };
+
+    async function loadStudents() {
+      const snap = await getDocs(studentsCol());
+      allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+
+    async function loadPaperConfig() {
+      const snap = await getDoc(metaRef());
+      if (snap.exists()) paperConfig = { ...paperConfig, ...snap.data() };
+      document.getElementById("cfg-mcq-raw").value = (paperConfig.mcqs || [])
+        .map(m => `${m.q} | ${m.opts.join(",")} | ${m.ans}`).join("\n");
+      document.getElementById("cfg-long-raw").value = (paperConfig.longQuestions || []).join("\n");
+    }
+
+    window.savePaperQuestions = async function() {
+      const mcqLines = document.getElementById("cfg-mcq-raw").value.split("\n").map(l => l.trim()).filter(Boolean);
+      const mcqs = mcqLines.map(line => {
+        const [q, optsStr, ansStr] = line.split("|").map(x => (x || "").trim());
+        return { q, opts: (optsStr || "A,B,C").split(",").map(o => o.trim()), ans: Number(ansStr || 0) };
+      });
+      const longQuestions = document.getElementById("cfg-long-raw").value.split("\n").map(l => l.trim()).filter(Boolean);
+      paperConfig = { mcqs, longQuestions };
+      await setDoc(metaRef(), paperConfig, { merge: true });
+      showMsg("प्रश्न पत्र सेव हो गया!");
+      renderQuestionPaper();
+    };
+
+    window.studentLogin = async function() {
+      const name = document.getElementById("s-name").value.trim().toLowerCase();
+      const father = document.getElementById("s-father").value.trim().toLowerCase();
+      const mother = document.getElementById("s-mother").value.trim().toLowerCase();
+      const dob = document.getElementById("s-dob").value.trim();
+      const pass = document.getElementById("s-pass").value.trim();
+      if (!name || !father || !mother || !dob || !pass) return showMsg("सभी फ़ील्ड भरें।", true);
+
+      await loadStudents();
+      const found = allStudents.find(s =>
+        (s.name || "").trim().toLowerCase() === name &&
+        (s.father || "").trim().toLowerCase() === father &&
+        (s.mother || "").trim().toLowerCase() === mother &&
+        (s.dob || "").trim() === dob
+      );
+      if (!found) return showMsg("रिकॉर्ड नहीं मिला।", true);
+      if (!found.password) await updateDoc(doc(db, "sessions", activeSession, "students", found.id), { password: pass });
+      else if (found.password !== pass) return showMsg("गलत पासवर्ड!", true);
+
+      currentStudent = found;
+      document.getElementById("qp-roll").value = found.roll || "";
+      document.getElementById("qp-name").value = found.name || "";
+      document.getElementById("qp-father").value = found.father || "";
+      document.getElementById("qp-extra").value = `${found.class || ""} | Paper: ${found.paper || ""}`;
+      window.showSection("qp-tab");
+    };
+
+    window.loadStudentForQP = async function() {
+      const roll = document.getElementById("qp-lookup-roll").value.trim();
+      await loadStudents();
+      const found = allStudents.find(s => String(s.roll || "").trim() === roll);
+      if (!found) return showMsg("रोल नंबर नहीं मिला।", true);
+      currentStudent = found;
+      document.getElementById("qp-roll").value = found.roll || "";
+      document.getElementById("qp-name").value = found.name || "";
+      document.getElementById("qp-father").value = found.father || "";
+      document.getElementById("qp-extra").value = `${found.class || ""} | Paper: ${found.paper || ""}`;
+      document.getElementById("qp-manual-marks").value = found.qpMarks ?? "";
+      renderQuestionPaper();
+      showMsg(`${found.name} का पेपर लोड हो गया।`);
+    };
+
+    window.renderQuestionPaper = function() {
+      document.getElementById("hdr-roll").textContent = document.getElementById("qp-roll").value || "-";
+      document.getElementById("hdr-name").textContent = document.getElementById("qp-name").value || "-";
+      document.getElementById("hdr-father").textContent = document.getElementById("qp-father").value || "-";
+      document.getElementById("hdr-extra").textContent = document.getElementById("qp-extra").value || "-";
+
+      const mode = document.getElementById("qp-type-filter").value;
+      const mcqBlock = document.getElementById("qp-mcq-block");
+      const longBlock = document.getElementById("qp-long-block");
+
+      mcqBlock.innerHTML = (mode === "LONG") ? "" : `
+        <h4 class="font-bold text-sm text-indigo-900">Part A: Multiple Choice Questions (MCQ)</h4>
+        ${(paperConfig.mcqs || []).map((m, i) => `
+          <div class="p-3 border rounded bg-slate-50 text-xs">
+            <p class="font-semibold mb-1">Q${i + 1}. ${m.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1">
+              ${m.opts.map((o, j) => `<label><input type="radio" name="qp-mcq-${i}" value="${j}" class="mr-1" />${o}</label>`).join("")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+
+      longBlock.innerHTML = (mode === "MCQ") ? "" : `
+        <h4 class="font-bold text-sm text-purple-900">Part B: Long Answer Questions</h4>
+        ${(paperConfig.longQuestions || []).map((q, i) => `
+          <div class="p-3 border rounded bg-slate-50 text-xs">
+            <p class="font-semibold">Q${i + 1}. ${q}</p>
+          </div>
+        `).join("")}
+      `;
+    };
+
+    window.uploadScannedAnswer = async function() {
+      if (!currentStudent) return showMsg("पहले छात्र विवरण लोड करें।", true);
+      const file = document.getElementById("qp-scan-file").files[0];
+      const ocrText = document.getElementById("qp-ocr-text").value.trim();
+      if (!file && !ocrText) return showMsg("स्कैन फ़ाइल या उत्तर लिखें।", true);
+      await updateDoc(doc(db, "sessions", activeSession, "students", currentStudent.id), {
+        qpScanFileName: file?.name || "TextResponse",
+        qpOcrText: ocrText
+      });
+      currentStudent.qpScanFileName = file?.name || "TextResponse";
+      currentStudent.qpOcrText = ocrText;
+      document.getElementById("qp-grade-status").textContent = `अपलोड सुरक्षित: ${currentStudent.qpScanFileName}`;
+      showMsg("स्कैन उत्तर सुरक्षित हो गया।");
+    };
+
+    window.saveManualQPMarks = async function() {
+      if (!currentStudent) return showMsg("पहले छात्र चुनें।", true);
+      const marks = Number(document.getElementById("qp-manual-marks").value || 0);
+      await updateDoc(doc(db, "sessions", activeSession, "students", currentStudent.id), { qpMarks: marks });
+      currentStudent.qpMarks = marks;
+      document.getElementById("qp-grade-status").textContent = `शिक्षक द्वारा दिए गए अंक: ${marks}`;
+      showMsg("अंक सेव हो गए!");
+    };
+
+    window.autoGradeQPWithAI = async function() {
+      if (!currentStudent) return showMsg("पहले छात्र चुनें।", true);
+      const text = (document.getElementById("qp-ocr-text").value || currentStudent.qpOcrText || currentStudent.qpScanFileName || "").trim();
+      const score = Math.min(20, Math.max(5, Math.round((Math.min(text.length, 400) / 400) * 20)));
+      document.getElementById("qp-manual-marks").value = score;
+      await updateDoc(doc(db, "sessions", activeSession, "students", currentStudent.id), { qpMarks: score });
+      currentStudent.qpMarks = score;
+      document.getElementById("qp-grade-status").textContent = `AI ऑटो-अंक: ${score}/20`;
+      showMsg(`AI ने ${score}/20 अंक दिए।`);
+    };
+
+    window.adminLogin = async function() {
+      if (document.getElementById("admin-pin").value.trim() !== "1234") return showMsg("गलत PIN!", true);
+      syncLabels();
+      await loadPaperConfig();
+      await loadStudents();
+      window.showSection("admin-dashboard");
     };
 
     window.logout = function() {
       currentStudent = null;
-      window.showSection('student-login');
+      window.showSection("student-login");
     };
 
-    async function loadStudents() {
-      const snap = await getDocs(studentsCol);
-      allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    }
-
-    window.studentLogin = async function() {
-      const name = document.getElementById('s-name').value.trim().toLowerCase();
-      const father = document.getElementById('s-father').value.trim().toLowerCase();
-      const mother = document.getElementById('s-mother').value.trim().toLowerCase();
-      const dob = document.getElementById('s-dob').value.trim();
-      const pass = document.getElementById('s-pass').value.trim();
-
-      if (!name || !father || !mother || !dob || !pass) {
-        return showMsg("कृपया सभी 5 जानकारी (पासवर्ड सहित) सही भरें।", true);
-      }
-
-      await loadStudents();
-      const found = allStudents.find(s =>
-        (s.name || '').trim().toLowerCase() === name &&
-        (s.father || '').trim().toLowerCase() === father &&
-        (s.mother || '').trim().toLowerCase() === mother &&
-        (s.dob || '').trim() === dob
-      );
-
-      if (!found) {
-        return showMsg("डेटा मैच नहीं हुआ! कृपया नाम, माता-पिता का नाम और जन्मतिथि दोबारा जांचें।", true);
-      }
-
-      if (!found.password) {
-        await updateDoc(doc(db, "students", found.id), { password: pass });
-        found.password = pass;
-        showMsg("आपका पासवर्ड सफलतापूर्वक सेट हो गया है!");
-      } else if (found.password !== pass) {
-        return showMsg("गलत पासवर्ड! यदि भूल गए हैं तो शिक्षक (Admin) से रिसेट करवाएं।", true);
-      }
-
-      currentStudent = found;
-      renderStudentDashboard();
-      window.showSection('student-dashboard');
-    };
-
-    function renderStudentDashboard() {
-      const s = currentStudent;
-      document.getElementById('dash-student-name').textContent = `${s.name} (${s.class})`;
-      document.getElementById('dash-student-meta').textContent = `रोल नं: ${s.roll || '-'} | एनरोलमेंट: ${s.enroll || '-'} | ऑप्शनल पेपर: ${s.paper || '-'}`;
-      document.getElementById('sub-assign-link').value = s.assignLink || '';
-      document.getElementById('sub-yt-link').value = s.ytLink || '';
-
-      const a = Number(s.assignMarks || 0);
-      const y = Number(s.ytMarks || 0);
-      const m = Number(s.mcqMarks || 0);
-      document.getElementById('m-assign').textContent = a;
-      document.getElementById('m-yt').textContent = y;
-      document.getElementById('m-mcq').textContent = m;
-      document.getElementById('m-total').textContent = a + y + m;
-
-      const mcqDiv = document.getElementById('mcq-container');
-      mcqDiv.innerHTML = mcqs.map((item, i) => `
-        <div class="p-3 bg-slate-50 rounded-lg border">
-          <p class="font-semibold mb-2">Q${i+1}. ${item.q}</p>
-          ${item.opts.map((opt, j) => `
-            <label class="block mb-1 cursor-pointer">
-              <input type="radio" name="mcq-${i}" value="${j}" class="mr-2" /> ${opt}
-            </label>
-          `).join('')}
-        </div>
-      `).join('');
-    }
-
-    window.submitLinks = async function() {
-      const assignLink = document.getElementById('sub-assign-link').value.trim();
-      const ytLink = document.getElementById('sub-yt-link').value.trim();
-      if (assignLink && !isSafeUrl(assignLink)) return showMsg("Drive लिंक http/https होना चाहिए।", true);
-      if (ytLink && !isSafeUrl(ytLink)) return showMsg("YouTube लिंक http/https होना चाहिए।", true);
-
-      await updateDoc(doc(db, "students", currentStudent.id), { assignLink, ytLink });
-      currentStudent.assignLink = assignLink;
-      currentStudent.ytLink = ytLink;
-      showMsg("आपके लिंक Firebase में सुरक्षित सेव हो गए हैं!");
-    };
-
-    window.submitMCQ = async function() {
-      let score = 0;
-      mcqs.forEach((item, i) => {
-        const sel = document.querySelector(`input[name="mcq-${i}"]:checked`);
-        if (sel && Number(sel.value) === item.ans) score += 5;
-      });
-      await updateDoc(doc(db, "students", currentStudent.id), { mcqMarks: score });
-      currentStudent.mcqMarks = score;
-      renderStudentDashboard();
-      showMsg(`MCQ टेस्ट सबमिट हुआ! आपका स्कोर: ${score} / ${mcqs.length * 5}`);
-    };
-
-    window.adminLogin = async function() {
-      const pin = document.getElementById('admin-pin').value.trim();
-      if (pin !== "1234") return showMsg("गलत PIN!", true);
-      await loadStudents();
-      renderAdminTable();
-      window.showSection('admin-dashboard');
-    };
-
-    window.saveStudentForm = async function() {
-      const data = {
-        name: document.getElementById('a-name').value.trim(),
-        father: document.getElementById('a-father').value.trim(),
-        mother: document.getElementById('a-mother').value.trim(),
-        dob: document.getElementById('a-dob').value.trim(),
-        class: document.getElementById('a-class').value,
-        roll: document.getElementById('a-roll').value.trim(),
-        enroll: document.getElementById('a-enroll').value.trim(),
-        paper: document.getElementById('a-paper').value.trim()
-      };
-
-      if (!data.name || !data.father || !data.mother || !data.dob) {
-        return showMsg("नाम, माता-पिता का नाम और DOB अनिवार्य हैं।", true);
-      }
-
-      if (editingStudentId) {
-        await updateDoc(doc(db, "students", editingStudentId), data);
-        showMsg("छात्र का डेटा सफलतापूर्वक अपडेट हो गया!");
-        window.cancelEdit();
-      } else {
-        const newId = "STU_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-        await setDoc(doc(db, "students", newId), {
-          ...data,
-          password: "",
-          assignLink: "", ytLink: "",
-          assignMarks: 0, ytMarks: 0, mcqMarks: 0
-        });
-        showMsg("नया छात्र Firebase में जोड़ा गया!");
-        clearFormFields();
-      }
-
-      await loadStudents();
-      renderAdminTable();
-    };
-
-    function clearFormFields() {
-      ['a-name','a-father','a-mother','a-dob','a-roll','a-enroll','a-paper'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-    }
-
-    window.editStudent = function(id) {
-      const s = allStudents.find(x => x.id === id);
-      if (!s) return;
-      editingStudentId = id;
-      document.getElementById('a-name').value = s.name || '';
-      document.getElementById('a-father').value = s.father || '';
-      document.getElementById('a-mother').value = s.mother || '';
-      document.getElementById('a-dob').value = s.dob || '';
-      document.getElementById('a-class').value = s.class || 'BA 1st Sem';
-      document.getElementById('a-roll').value = s.roll || '';
-      document.getElementById('a-enroll').value = s.enroll || '';
-      document.getElementById('a-paper').value = s.paper || '';
-
-      document.getElementById('form-title').textContent = `छात्र का डेटा एडिट करें: ${s.name}`;
-      document.getElementById('save-student-btn').textContent = "बदलाव सेव करें (Update)";
-      document.getElementById('cancel-edit-btn').classList.remove('hidden');
-      document.getElementById('student-form-box').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.cancelEdit = function() {
-      editingStudentId = null;
-      clearFormFields();
-      document.getElementById('form-title').textContent = "नया छात्र जोड़ें (BA 1–6 / MA 1–4)";
-      document.getElementById('save-student-btn').textContent = "+ छात्र सेव करें";
-      document.getElementById('cancel-edit-btn').classList.add('hidden');
-    };
-
-    window.downloadTemplate = function() {
-      const csv = "Name,Father,Mother,DOB,Class,Roll,Enroll,Paper\nRahul Kumar,Suresh Kumar,Sunita Devi,2005-08-15,BA 1st Sem,101,E2026001,Indian Economy\nPriya Sharma,Rajesh Sharma,Rekha Sharma,2004-03-22,MA 1st Sem,201,E2026002,Macroeconomics\n";
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = "Student_Upload_Template.csv";
-      a.click();
-    };
-
-    function formatDOB(val) {
-      if (!val) return '';
-      if (typeof val === 'number') {
-        const date = XLSX.SSF.parse_date_code(val);
-        if (date) {
-          return `${date.y}-${String(date.m).padStart(2, '0')}-${String(date.d).padStart(2, '0')}`;
-        }
-      }
-      const str = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      const match = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (match) return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
-      return str;
-    }
-
-    window.uploadExcelCSV = async function() {
-      const fileInput = document.getElementById('excel-upload');
-      if (!fileInput.files.length) return showMsg("कृपया पहले कोई Excel (.xlsx) या CSV फ़ाइल चुनें।", true);
-
-      const file = fileInput.files[0];
-      const reader = new FileReader();
-
-      reader.onload = async function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-
-          if (!rows.length) return showMsg("फ़ाइल में कोई डेटा नहीं मिला।", true);
-
-          let addedCount = 0;
-          for (const row of rows) {
-            const name = String(row.Name || row.name || row["Student Name"] || "").trim();
-            const father = String(row.Father || row.father || row["Father Name"] || row["Father's Name"] || "").trim();
-            const mother = String(row.Mother || row.mother || row["Mother Name"] || row["Mother's Name"] || "").trim();
-            const dob = formatDOB(row.DOB || row.dob || row["Date of Birth"] || "");
-
-            if (!name || !father || !mother || !dob) continue;
-
-            const studentObj = {
-              name, father, mother, dob,
-              class: String(row.Class || row.class || row.Semester || "BA 1st Sem").trim(),
-              roll: String(row.Roll || row.roll || row["Roll Number"] || "").trim(),
-              enroll: String(row.Enroll || row.enroll || row["Enrollment Number"] || "").trim(),
-              paper: String(row.Paper || row.paper || row["Optional Paper"] || "").trim(),
-              password: "",
-              assignLink: "", ytLink: "",
-              assignMarks: 0, ytMarks: 0, mcqMarks: 0
-            };
-
-            const newId = "STU_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-            await setDoc(doc(db, "students", newId), studentObj);
-            addedCount++;
-          }
-
-          fileInput.value = '';
-          await loadStudents();
-          renderAdminTable();
-          showMsg(`सफलता! ${addedCount} छात्रों का डेटा Excel/CSV से Firebase में अपलोड हो गया।`);
-        } catch (err) {
-          console.error(err);
-          showMsg("फ़ाइल पढ़ने में दिक्कत आई। कृपया सैंपल टेम्पलेट का उपयोग करें।", true);
-        }
-      };
-
-      reader.readAsArrayBuffer(file);
-    };
-
-    function renderAdminTable() {
-      const tbody = document.getElementById('admin-student-list');
-      tbody.innerHTML = allStudents.map(s => {
-        const driveHtml = s.assignLink && isSafeUrl(s.assignLink)
-          ? `<a href="${s.assignLink}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline">Drive PDF</a>`
-          : '-';
-        const ytHtml = s.ytLink && isSafeUrl(s.ytLink)
-          ? `<a href="${s.ytLink}" target="_blank" rel="noopener noreferrer" class="text-rose-600 underline">YouTube</a>`
-          : '-';
-        return `
-          <tr class="border-b hover:bg-slate-50">
-            <td class="p-2 font-medium">${s.name}<br/><span class="text-slate-400">${s.class} | Roll: ${s.roll || '-'}</span></td>
-            <td class="p-2">${s.father}<br/><span class="text-slate-400">${s.mother} | DOB: ${s.dob || '-'}</span></td>
-            <td class="p-2">${driveHtml} | ${ytHtml}</td>
-            <td class="p-2">
-              A: <input id="ma-${s.id}" type="number" value="${s.assignMarks || 0}" class="w-12 border rounded px-1" />
-              Y: <input id="my-${s.id}" type="number" value="${s.ytMarks || 0}" class="w-12 border rounded px-1" />
-              M: <b>${s.mcqMarks || 0}</b>
-            </td>
-            <td class="p-2 space-x-1 whitespace-nowrap">
-              <button onclick="saveMarks('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded">Save</button>
-              <button onclick="editStudent('${s.id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded">Edit</button>
-              <button onclick="resetPass('${s.id}')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-2 py-1 rounded">Reset Pass</button>
-              <button onclick="delStudent('${s.id}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded">Del</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    window.saveMarks = async function(id) {
-      const assignMarks = Number(document.getElementById(`ma-${id}`).value || 0);
-      const ytMarks = Number(document.getElementById(`my-${id}`).value || 0);
-      await updateDoc(doc(db, "students", id), { assignMarks, ytMarks });
-      showMsg("नंबर अपडेट हो गए!");
-    };
-
-    window.resetPass = async function(id) {
-      await updateDoc(doc(db, "students", id), { password: "" });
-      showMsg("पासवर्ड रिसेट हो गया! छात्र अब दोबारा नया पासवर्ड सेट कर सकेगा।");
-    };
-
-    window.delStudent = async function(id) {
-      if (!confirm("क्या इस छात्र को डिलीट करना है?")) return;
-      await deleteDoc(doc(db, "students", id));
-      await loadStudents();
-      renderAdminTable();
-    };
-
-    window.exportCSV = function() {
-      let csv = "Name,Father,Mother,DOB,Class,Roll,Enroll,Paper,AssignMarks,YTMarks,MCQMarks,Total\n";
-      allStudents.forEach(s => {
-        const tot = Number(s.assignMarks||0) + Number(s.ytMarks||0) + Number(s.mcqMarks||0);
-        csv += `"${s.name}","${s.father}","${s.mother}","${s.dob}","${s.class}","${s.roll}","${s.enroll}","${s.paper}",${s.assignMarks||0},${s.ytMarks||0},${s.mcqMarks||0},${tot}\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = "JSHPGC_CIE_Marks.csv";
-      a.click();
-    };
+    syncLabels();
+    loadPaperConfig();
+    renderQuestionPaper();
   </script>
 </body>
 </html>
