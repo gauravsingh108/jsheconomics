@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEP-2020 CIE Portal | J.S. Hindu P.G. College, Amroha</title>
+  <title>NEP-2020 CIE Evaluation Portal | J.S. Hindu P.G. College, Amroha</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -16,11 +16,11 @@
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3">
       <div>
         <h1 class="text-lg sm:text-xl font-bold">J.S. Hindu P.G. College, Amroha</h1>
-        <p class="text-xs text-indigo-200">Department of Economics | NEP-2020 CIE Portal</p>
+        <p class="text-xs text-indigo-200">Department of Economics | Online CIE Evaluation & Drive Retention Portal</p>
       </div>
       <div class="flex gap-2 text-xs">
         <button onclick="showSection('student-login')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-semibold">विद्यार्थी पैनल</button>
-        <button onclick="showSection('admin-login')" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold">एडमिन पैनल</button>
+        <button onclick="showSection('admin-login')" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold">शिक्षक / एडमिन</button>
       </div>
     </div>
   </header>
@@ -31,19 +31,19 @@
     <!-- Student Login -->
     <section id="student-login" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
       <h2 class="text-lg font-bold text-indigo-950">विद्यार्थी लॉगिन</h2>
-      <p class="text-xs text-slate-500">नाम, पिता का नाम और जन्मतिथि डालें — आपका खाता तुरंत खुल जाएगा।</p>
+      <p class="text-xs text-slate-500">नाम, पिता का नाम और जन्मतिथि डालें। रोल नंबर बाद में जुड़ने पर भी खाता स्वतः मिल जाएगा।</p>
       <input id="s-name" type="text" placeholder="विद्यार्थी का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
       <input id="s-father" type="text" placeholder="पिता का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
       <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      <button onclick="studentInstantLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">खाता खोलें</button>
+      <button onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">खाता खोलें</button>
     </section>
 
     <!-- Private Student Dashboard -->
     <section id="student-dashboard" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-xl shadow border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 id="stu-name-heading" class="text-xl font-bold text-indigo-950"></h2>
-          <p id="stu-sub-heading" class="text-xs text-slate-600"></p>
+          <h2 id="stu-heading" class="text-xl font-bold text-indigo-950"></h2>
+          <p id="stu-meta" class="text-xs text-slate-600"></p>
         </div>
         <button onclick="logout()" class="px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-semibold">लॉगआउट</button>
       </div>
@@ -51,19 +51,23 @@
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
         <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">Assignment</p><p id="sm-asg" class="text-2xl font-bold text-indigo-700">0</p></div>
         <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">MCQ</p><p id="sm-mcq" class="text-2xl font-bold text-emerald-600">0</p></div>
-        <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">Long Type</p><p id="sm-long" class="text-2xl font-bold text-purple-700">0</p></div>
+        <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">Long Answer</p><p id="sm-long" class="text-2xl font-bold text-purple-700">0</p></div>
         <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">YouTube</p><p id="sm-yt" class="text-2xl font-bold text-rose-600">0</p></div>
         <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200"><p class="text-xs text-indigo-800 font-semibold">कुल अंक</p><p id="sm-tot" class="text-2xl font-bold text-indigo-950">0</p></div>
       </div>
 
-      <div id="stu-active-task-box" class="bg-white p-5 rounded-xl shadow border space-y-4"></div>
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-950">
+        <b>2-वर्षीय रिटेंशन नियम:</b> असाइनमेंट/कॉपी का Google Drive लिंक जमा होने के बाद पोर्टल पर <b>2 वर्ष (730 दिन)</b> तक लॉक/अन-डिलीटेबल रिकॉर्ड के रूप में दर्ज रहेगा। (संस्थागत स्तर पर Google Workspace Vault/Retention Policy भी लागू रखें।)
+      </div>
+
+      <div id="stu-task-area" class="bg-white p-5 rounded-xl shadow border space-y-4"></div>
     </section>
 
     <!-- Admin Login -->
     <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
-      <h2 class="text-lg font-bold text-indigo-950">एडमिन लॉगिन</h2>
-      <input id="admin-pass" type="password" placeholder="पासवर्ड डालें (डिफ़ॉल्ट: 1234)" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      <button onclick="adminInstantLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold">पैनल खोलें</button>
+      <h2 class="text-lg font-bold text-indigo-950">शिक्षक / एडमिन लॉगिन</h2>
+      <input id="admin-pin" type="password" placeholder="PIN (डिफ़ॉल्ट: 1234)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <button onclick="adminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold">पैनल खोलें</button>
     </section>
 
     <!-- Admin Dashboard -->
@@ -71,10 +75,13 @@
       <div class="bg-white p-5 rounded-xl shadow border space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <div>
-            <h2 class="text-xl font-bold text-indigo-950">शिक्षक / एडमिन पैनल</h2>
-            <p id="admin-ctx-badge" class="text-xs text-indigo-700 font-semibold"></p>
+            <h2 class="text-xl font-bold text-indigo-950">इवैल्यूएशन शीट व कंट्रोल</h2>
+            <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold"></p>
           </div>
-          <button onclick="logout()" class="px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-semibold">लॉगआउट</button>
+          <div class="flex gap-2">
+            <button onclick="exportSheetCSV()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV Export</button>
+            <button onclick="logout()" class="bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm pt-2 border-t">
@@ -92,78 +99,81 @@
           <div>
             <label class="block text-xs font-bold mb-1">3. सेमेस्टर</label>
             <select id="adm-sem" onchange="onAdminContextChange()" class="w-full border rounded-lg px-3 py-2 bg-white">
-              <option value="1">Semester 1</option>
-              <option value="2">Semester 2</option>
-              <option value="3">Semester 3</option>
-              <option value="4">Semester 4</option>
-              <option value="5">Semester 5</option>
-              <option value="6">Semester 6</option>
+              <option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option>
+              <option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- Student Data Upload -->
+      <!-- Student Sheet Upload + Fuzzy Roll Number Matcher -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
         <div class="bg-white p-5 rounded-xl shadow border space-y-3">
-          <h3 class="font-bold text-sm text-indigo-950">विद्यार्थी डेटा जोड़ें</h3>
+          <h3 class="font-bold text-sm text-indigo-950">विद्यार्थी शीट अपलोड (Roll वैकल्पिक)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="u-name" placeholder="नाम" class="border rounded px-2.5 py-2" />
-            <input id="u-father" placeholder="पिता का नाम" class="border rounded px-2.5 py-2" />
+            <input id="u-name" placeholder="नाम *" class="border rounded px-2.5 py-2" />
+            <input id="u-father" placeholder="पिता का नाम *" class="border rounded px-2.5 py-2" />
             <input id="u-dob" type="date" class="border rounded px-2.5 py-2" />
-            <input id="u-paper" placeholder="ऑप्शनल पेपर" class="border rounded px-2.5 py-2" />
+            <input id="u-roll" placeholder="रोल नंबर (बाद में भी जुड़ सकता है)" class="border rounded px-2.5 py-2" />
+            <input id="u-paper" placeholder="ऑप्शनल पेपर" class="border rounded px-2.5 py-2 sm:col-span-2" />
           </div>
-          <button onclick="addSingleStudent()" class="bg-indigo-700 text-white px-4 py-2 rounded-lg font-semibold">+ छात्र सेव करें</button>
+          <div class="flex flex-wrap gap-2 items-center">
+            <button onclick="addStudent()" class="bg-indigo-700 text-white px-4 py-2 rounded-lg font-semibold">+ जोड़ें</button>
+            <input id="u-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
+            <button onclick="importRoster()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg font-semibold">CSV/Excel इम्पोर्ट</button>
+          </div>
         </div>
 
         <div class="bg-indigo-50 p-5 rounded-xl border border-indigo-200 space-y-3">
-          <h3 class="font-bold text-sm text-indigo-950">Excel / CSV बल्क अपलोड</h3>
-          <input id="u-excel" type="file" accept=".xlsx,.xls,.csv" class="w-full text-xs" />
-          <button onclick="importStudentsFile()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-semibold">इम्पोर्ट करें</button>
-        </div>
-      </div>
-
-      <!-- Mode Switch & Paper Builder -->
-      <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-sm text-indigo-950">4. मूल्यांकन प्रकार चुनें</h3>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="setActiveMode('ASSIGNMENT')" id="btn-mode-ASSIGNMENT" class="px-3 py-1.5 rounded-lg border font-semibold">Assignment</button>
-            <button onclick="setActiveMode('MCQ')" id="btn-mode-MCQ" class="px-3 py-1.5 rounded-lg border font-semibold">MCQ Question</button>
-            <button onclick="setActiveMode('LONG')" id="btn-mode-LONG" class="px-3 py-1.5 rounded-lg border font-semibold">Long Type</button>
-            <button onclick="setActiveMode('YOUTUBE')" id="btn-mode-YOUTUBE" class="px-3 py-1.5 rounded-lg border font-semibold">YouTube Video Link</button>
+          <h3 class="font-bold text-sm text-indigo-950">बाद में आए Roll Numbers का ऑटो-मैच (Similarity)</h3>
+          <p class="text-slate-600">CSV/Excel में <code>Name, Father, DOB, Roll</code> डालें — नाम/पिता/DOB की सिमिलरिटी से बिना-रोल वाले छात्रों को रोल नंबर मिल जाएगा।</p>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="roll-match-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
+            <button onclick="autoMatchRollNumbers()" class="bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold">Similarity से Roll मिलाएं</button>
           </div>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input id="cfg-asg-topic" placeholder="Assignment टॉपिक व निर्देश..." class="border rounded px-3 py-2" />
-          <input id="cfg-yt-topic" placeholder="YouTube वीडियो का विषय व नियम..." class="border rounded px-3 py-2" />
-          <textarea id="cfg-mcq-raw" rows="3" placeholder="MCQ: प्रश्न | विकल्प1,विकल्प2,विकल्प3 | 1" class="border rounded p-2"></textarea>
-          <textarea id="cfg-long-raw" rows="3" placeholder="Long Type प्रश्न (हर लाइन 1 प्रश्न)" class="border rounded p-2"></textarea>
-        </div>
-        <button onclick="saveBatchConfig()" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2 rounded-lg font-semibold">सेव व लाइव करें</button>
       </div>
 
-      <!-- Results & Copy Checking -->
+      <!-- Mode Switch & Question/Task Builder -->
+      <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-indigo-950">4. इवैल्यूएशन मोड (लाइव)</h3>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMode('ASSIGNMENT')" id="mode-ASSIGNMENT" class="px-3 py-1.5 rounded-lg border font-semibold">Drive Assignment</button>
+            <button onclick="setMode('MCQ')" id="mode-MCQ" class="px-3 py-1.5 rounded-lg border font-semibold">MCQ Test</button>
+            <button onclick="setMode('LONG')" id="mode-LONG" class="px-3 py-1.5 rounded-lg border font-semibold">Long Answer</button>
+            <button onclick="setMode('YOUTUBE')" id="mode-YOUTUBE" class="px-3 py-1.5 rounded-lg border font-semibold">YouTube Link</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input id="cfg-asg" placeholder="Assignment टॉपिक व Drive निर्देश..." class="border rounded px-3 py-2" />
+          <input id="cfg-yt" placeholder="YouTube वीडियो विषय व नियम..." class="border rounded px-3 py-2" />
+          <textarea id="cfg-mcq" rows="3" placeholder="MCQ: प्रश्न | A,B,C | 1" class="border rounded p-2"></textarea>
+          <textarea id="cfg-long" rows="3" placeholder="Long Answer प्रश्न (हर लाइन 1 प्रश्न)" class="border rounded p-2"></textarea>
+        </div>
+        <button onclick="saveConfig()" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2 rounded-lg font-semibold">कॉन्फ़िग सेव करें</button>
+      </div>
+
+      <!-- Evaluation Sheet Table -->
       <div class="bg-white p-5 rounded-xl shadow border overflow-x-auto space-y-3">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-          <h3 class="font-bold text-sm text-indigo-950">रिज़ल्ट व कॉपी चेकिंग</h3>
-          <button onclick="aiGradeAllBatch()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold">सभी का AI ऑटो-चेक</button>
+          <h3 class="font-bold text-sm text-indigo-950">सेमेस्टर इवैल्यूएशन शीट (AI + Manual Edit)</h3>
+          <button onclick="aiGradeSheet()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold">सभी का AI ऑटो-चेक</button>
         </div>
         <table class="w-full text-xs text-left border-collapse">
           <thead>
             <tr class="bg-slate-100 border-b">
-              <th class="p-2">नाम / पिता / DOB / Paper</th>
-              <th class="p-2">सबमिट उत्तर / लिंक</th>
+              <th class="p-2">Roll / नाम / पिता / DOB</th>
+              <th class="p-2">Drive (2-Yr Lock) & YT</th>
               <th class="p-2">ASG</th>
               <th class="p-2">MCQ</th>
-              <th class="p-2">Long</th>
+              <th class="p-2">LONG</th>
               <th class="p-2">YT</th>
               <th class="p-2">Total</th>
               <th class="p-2">एक्शन</th>
             </tr>
           </thead>
-          <tbody id="admin-result-tbody"></tbody>
+          <tbody id="sheet-tbody"></tbody>
         </table>
       </div>
     </section>
@@ -186,128 +196,123 @@
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const sessionSelect = document.getElementById("adm-session");
-    const ALL_BATCH_KEYS = [];
+    const sessionSel = document.getElementById("adm-session");
+    const ALL_BATCHES = [];
     for (let y = 2025; y <= 2050; y++) {
       const s = `${y}-${String(y + 1).slice(-2)}`;
       const opt = document.createElement("option");
-      opt.value = s;
-      opt.textContent = s;
-      sessionSelect.appendChild(opt);
-      for (const c of ["BA", "MA"]) {
-        for (let sem = 1; sem <= 6; sem++) ALL_BATCH_KEYS.push({ session: s, course: c, sem: String(sem) });
-      }
+      opt.value = s; opt.textContent = s;
+      sessionSel.appendChild(opt);
+      for (const c of ["BA", "MA"]) for (let sem = 1; sem <= 6; sem++) ALL_BATCHES.push({ session: s, course: c, sem: String(sem) });
     }
 
-    const defaultConfig = () => ({
+    const defaultCfg = () => ({
       activeMode: "ASSIGNMENT",
-      asgTopic: "अर्थशास्त्र असाइनमेंट लिखें।",
+      asgTopic: "असाइनमेंट का Google Drive लिंक सबमिट करें।",
       ytTopic: "अर्थशास्त्र विषय पर YouTube वीडियो लिंक दें।",
       mcqs: [{ q: "मांग का नियम क्या दर्शाता है?", opts: ["सीधा संबंध", "विपरीत संबंध", "स्थिरता"], ans: 1 }],
-      longQuestions: ["भारतीय अर्थव्यवस्था की प्रमुख समस्याओं का वर्णन कीजिए।"]
+      longQuestions: ["भारतीय अर्थव्यवस्था की प्रमुख चुनौतियों का विश्लेषण कीजिए।"]
     });
 
-    let batchConfig = defaultConfig();
-    let adminStudents = [];
-    let currentStudentCtx = null;
+    let cfg = defaultCfg();
+    let sheetStudents = [];
+    let stuSession = null;
 
     const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const aiScore = (text, max) => {
-      const t = (text || "").trim();
-      return t ? Math.max(1, Math.min(max, Math.round(Math.min(1, t.length / 200) * max))) : 0;
+    const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9\u0900-\u097f\s]/g, " ").replace(/\s+/g, " ").trim();
+
+    function tokenSimilarity(a, b) {
+      const ta = new Set(norm(a).split(" ").filter(Boolean));
+      const tb = new Set(norm(b).split(" ").filter(Boolean));
+      if (!ta.size || !tb.size) return 0;
+      let inter = 0;
+      ta.forEach(t => { if (tb.has(t)) inter++; });
+      return (2 * inter) / (ta.size + tb.size);
+    }
+
+    function studentSimilarity(target, cand) {
+      const nScore = tokenSimilarity(target.name, cand.name);
+      const fScore = tokenSimilarity(target.father, cand.father);
+      const dobMatch = target.dob && cand.dob && target.dob === cand.dob ? 1 : 0;
+      return nScore * 0.45 + fScore * 0.35 + dobMatch * 0.2;
+    }
+
+    const isDriveUrl = u => /^https?:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(u);
+    const isYtUrl = u => /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(u);
+    const aiScore = (txt, max) => {
+      const t = (txt || "").trim();
+      return t ? Math.max(1, Math.min(max, Math.round(Math.min(1, t.length / 120) * max))) : 0;
     };
 
-    function showMsg(text, isError = false) {
+    function showMsg(text, isErr = false) {
       const el = document.getElementById("status-msg");
       el.textContent = text;
-      el.className = `p-3 rounded-lg text-sm font-medium ${isError ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}`;
+      el.className = `p-3 rounded-lg text-sm font-medium ${isErr ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}`;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 5000);
+      setTimeout(() => el.classList.add("hidden"), 6000);
     }
 
     window.showSection = id => {
       ["student-login", "student-dashboard", "admin-login", "admin-dashboard"].forEach(s => document.getElementById(s).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
     };
+    window.logout = () => { stuSession = null; window.showSection("student-login"); };
 
-    window.logout = () => {
-      currentStudentCtx = null;
-      window.showSection("student-login");
-    };
-
-    const getAdminCtx = () => {
+    const getCtx = () => {
       const session = document.getElementById("adm-session").value;
       const course = document.getElementById("adm-course").value;
       const sem = document.getElementById("adm-sem").value;
       return { session, course, sem, batchId: `${course}_SEM${sem}` };
     };
+    const cfgRef = c => doc(db, "sessions", c.session, "batches", c.batchId);
+    const stuCol = c => collection(db, "sessions", c.session, "batches", c.batchId, "students");
 
-    const batchDocRef = c => doc(db, "sessions", c.session, "batches", c.batchId);
-    const studentsColRef = c => collection(db, "sessions", c.session, "batches", c.batchId, "students");
-
-    function paintModeButtons() {
+    function paintModes() {
       ["ASSIGNMENT", "MCQ", "LONG", "YOUTUBE"].forEach(m => {
-        document.getElementById(`btn-mode-${m}`).className = m === batchConfig.activeMode
+        document.getElementById(`mode-${m}`).className = m === cfg.activeMode
           ? "px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-semibold"
           : "px-3 py-1.5 rounded-lg border bg-white text-slate-700 font-semibold";
       });
     }
-
-    window.setActiveMode = mode => {
-      batchConfig.activeMode = mode;
-      paintModeButtons();
-    };
+    window.setMode = m => { cfg.activeMode = m; paintModes(); };
 
     window.onAdminContextChange = async function() {
-      const c = getAdminCtx();
-      document.getElementById("admin-ctx-badge").textContent = `वर्तमान: ${c.session} · ${c.course} Semester ${c.sem}`;
-      const snap = await getDoc(batchDocRef(c));
-      batchConfig = snap.exists() && snap.data().config ? { ...defaultConfig(), ...snap.data().config } : defaultConfig();
-      document.getElementById("cfg-asg-topic").value = batchConfig.asgTopic || "";
-      document.getElementById("cfg-yt-topic").value = batchConfig.ytTopic || "";
-      document.getElementById("cfg-mcq-raw").value = (batchConfig.mcqs || []).map(m => `${m.q} | ${m.opts.join(",")} | ${m.ans}`).join("\n");
-      document.getElementById("cfg-long-raw").value = (batchConfig.longQuestions || []).join("\n");
-      paintModeButtons();
+      const c = getCtx();
+      document.getElementById("admin-ctx").textContent = `शीट: ${c.session} · ${c.course} Sem ${c.sem}`;
+      const snap = await getDoc(cfgRef(c));
+      cfg = snap.exists() && snap.data().config ? { ...defaultCfg(), ...snap.data().config } : defaultCfg();
+      document.getElementById("cfg-asg").value = cfg.asgTopic || "";
+      document.getElementById("cfg-yt").value = cfg.ytTopic || "";
+      document.getElementById("cfg-mcq").value = (cfg.mcqs || []).map(m => `${m.q} | ${m.opts.join(",")} | ${m.ans}`).join("\n");
+      document.getElementById("cfg-long").value = (cfg.longQuestions || []).join("\n");
+      paintModes();
 
-      const stSnap = await getDocs(studentsColRef(c));
-      adminStudents = stSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderAdminTable();
+      const stSnap = await getDocs(stuCol(c));
+      sheetStudents = stSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderSheet();
     };
 
-    window.adminInstantLogin = async function() {
-      if (document.getElementById("admin-pass").value.trim() !== "1234") return showMsg("गलत पासवर्ड!", true);
+    window.adminLogin = async function() {
+      if (document.getElementById("admin-pin").value.trim() !== "1234") return showMsg("गलत PIN!", true);
       window.showSection("admin-dashboard");
       await onAdminContextChange();
     };
 
-    window.saveBatchConfig = async function() {
-      const c = getAdminCtx();
-      const mcqs = document.getElementById("cfg-mcq-raw").value.split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+    window.saveConfig = async function() {
+      const c = getCtx();
+      const mcqs = document.getElementById("cfg-mcq").value.split("\n").map(l => l.trim()).filter(Boolean).map(line => {
         const [q, opts, ans] = line.split("|").map(x => (x || "").trim());
         return { q, opts: (opts || "A,B,C").split(",").map(o => o.trim()), ans: Number(ans || 0) };
       });
-      batchConfig = {
-        activeMode: batchConfig.activeMode,
-        asgTopic: document.getElementById("cfg-asg-topic").value.trim(),
-        ytTopic: document.getElementById("cfg-yt-topic").value.trim(),
+      cfg = {
+        activeMode: cfg.activeMode,
+        asgTopic: document.getElementById("cfg-asg").value.trim(),
+        ytTopic: document.getElementById("cfg-yt").value.trim(),
         mcqs,
-        longQuestions: document.getElementById("cfg-long-raw").value.split("\n").map(l => l.trim()).filter(Boolean)
+        longQuestions: document.getElementById("cfg-long").value.split("\n").map(l => l.trim()).filter(Boolean)
       };
-      await setDoc(batchDocRef(c), { config: batchConfig }, { merge: true });
-      showMsg(`${c.session} · ${c.course} Sem ${c.sem} के लिए ${batchConfig.activeMode} लाइव हो गया!`);
-    };
-
-    window.addSingleStudent = async function() {
-      const c = getAdminCtx();
-      const name = document.getElementById("u-name").value.trim();
-      const father = document.getElementById("u-father").value.trim();
-      const dob = document.getElementById("u-dob").value.trim();
-      const paper = document.getElementById("u-paper").value.trim();
-      if (!name || !father || !dob) return showMsg("नाम, पिता का नाम और DOB भरें।", true);
-      await setDoc(doc(studentsColRef(c), "STU_" + Date.now()), { name, father, dob, paper, asgMarks: 0, mcqMarks: 0, longMarks: 0, ytMarks: 0 });
-      ["u-name","u-father","u-dob","u-paper"].forEach(k => document.getElementById(k).value = "");
-      await onAdminContextChange();
-      showMsg("छात्र सेव हो गया।");
+      await setDoc(cfgRef(c), { config: cfg }, { merge: true });
+      showMsg("कॉन्फ़िग सेव हो गई!");
     };
 
     const pick = (row, aliases) => {
@@ -319,93 +324,155 @@
       return "";
     };
 
-    window.importStudentsFile = async function() {
-      const c = getAdminCtx();
-      const inp = document.getElementById("u-excel");
-      if (!inp.files.length) return showMsg("Excel/CSV फ़ाइल चुनें।", true);
+    window.addStudent = async function() {
+      const c = getCtx();
+      const name = document.getElementById("u-name").value.trim();
+      const father = document.getElementById("u-father").value.trim();
+      const dob = document.getElementById("u-dob").value.trim();
+      const roll = document.getElementById("u-roll").value.trim();
+      const paper = document.getElementById("u-paper").value.trim();
+      if (!name || !father || !dob) return showMsg("नाम, पिता का नाम और DOB भरें।", true);
+      await setDoc(doc(stuCol(c), "STU_" + Date.now()), { name, father, dob, roll, paper, asgMarks: 0, mcqMarks: 0, longMarks: 0, ytMarks: 0 });
+      ["u-name","u-father","u-dob","u-roll","u-paper"].forEach(k => document.getElementById(k).value = "");
+      await onAdminContextChange();
+      showMsg("छात्र शीट में जुड़ गया।");
+    };
+
+    window.importRoster = async function() {
+      const c = getCtx();
+      const inp = document.getElementById("u-file");
+      if (!inp.files.length) return showMsg("फ़ाइल चुनें।", true);
       const wb = XLSX.read(new Uint8Array(await inp.files[0].arrayBuffer()), { type: "array" });
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-      let count = 0;
+      let n = 0;
       for (const r of rows) {
         const name = pick(r, ["name", "studentname", "fullname"]);
         const father = pick(r, ["father", "fathername", "fathersname"]);
         const dob = pick(r, ["dob", "dateofbirth"]);
         if (!name || !father || !dob) continue;
-        await setDoc(doc(studentsColRef(c), "STU_" + Date.now() + "_" + Math.floor(Math.random() * 100000)), {
-          name, father, dob, paper: pick(r, ["paper", "optionalpaper", "subject"]),
+        await setDoc(doc(stuCol(c), "STU_" + Date.now() + "_" + Math.floor(Math.random() * 100000)), {
+          name, father, dob,
+          roll: pick(r, ["roll", "rollno", "rollnumber"]),
+          paper: pick(r, ["paper", "optionalpaper", "subject"]),
           asgMarks: 0, mcqMarks: 0, longMarks: 0, ytMarks: 0
         });
-        count++;
+        n++;
       }
       inp.value = "";
       await onAdminContextChange();
-      showMsg(`${count} छात्र इम्पोर्ट हुए।`);
+      showMsg(`${n} छात्र इम्पोर्ट हुए।`);
     };
 
-    function renderAdminTable() {
-      document.getElementById("admin-result-tbody").innerHTML = adminStudents.map(s => {
+    // Similarity-based Roll Number assignment for students who lacked Roll initially
+    window.autoMatchRollNumbers = async function() {
+      const c = getCtx();
+      const inp = document.getElementById("roll-match-file");
+      if (!inp.files.length) return showMsg("Roll-List CSV/Excel चुनें।", true);
+      const wb = XLSX.read(new Uint8Array(await inp.files[0].arrayBuffer()), { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+      const rollRecords = rows.map(r => ({
+        name: pick(r, ["name", "studentname", "fullname"]),
+        father: pick(r, ["father", "fathername", "fathersname"]),
+        dob: pick(r, ["dob", "dateofbirth"]),
+        roll: pick(r, ["roll", "rollno", "rollnumber"])
+      })).filter(x => x.roll);
+
+      let matchedCount = 0;
+      for (const s of sheetStudents) {
+        if (s.roll) continue;
+        let best = { score: 0, roll: "" };
+        for (const rec of rollRecords) {
+          const score = studentSimilarity(s, rec);
+          if (score > best.score) best = { score, roll: rec.roll };
+        }
+        if (best.score >= 0.65 && best.roll) {
+          await updateDoc(doc(stuCol(c), s.id), { roll: best.roll, rollMatchScore: Number(best.score.toFixed(2)) });
+          matchedCount++;
+        }
+      }
+      inp.value = "";
+      await onAdminContextChange();
+      showMsg(`Similarity मैचिंग पूरी: ${matchedCount} छात्रों को रोल नंबर मिल गया।`);
+    };
+
+    function renderSheet() {
+      document.getElementById("sheet-tbody").innerHTML = sheetStudents.map(s => {
         const tot = (s.asgMarks||0)+(s.mcqMarks||0)+(s.longMarks||0)+(s.ytMarks||0);
+        const lockInfo = s.driveRetentionUntil ? `Locked till ${esc(s.driveRetentionUntil.slice(0,10))}` : "-";
         return `
           <tr class="border-b align-top">
-            <td class="p-2"><b>${esc(s.name)}</b><br/>पिता: ${esc(s.father)} | DOB: ${esc(s.dob)}<br/><span class="text-indigo-700">Paper: ${esc(s.paper || "-")}</span></td>
-            <td class="p-2 text-[11px] max-w-xs">
-              <div>ASG: ${esc(s.asgAnswer || "-")}</div>
-              <div>LONG: ${esc(s.longAnswer || "-")}</div>
-              <div>YT: ${esc(s.ytLink || "-")}</div>
+            <td class="p-2"><b>Roll: ${esc(s.roll || "Pending")}</b> · ${esc(s.name)}<br/><span class="text-slate-500">पिता: ${esc(s.father)} | DOB: ${esc(s.dob)}</span></td>
+            <td class="p-2 text-[11px]">
+              <div>${s.driveLink && isDriveUrl(s.driveLink) ? `<a href="${esc(s.driveLink)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline">Drive Link</a>` : "-"}</div>
+              <div class="text-amber-700">${esc(lockInfo)}</div>
+              <div>${s.ytLink && isYtUrl(s.ytLink) ? `<a href="${esc(s.ytLink)}" target="_blank" rel="noopener noreferrer" class="text-rose-600 underline">YouTube</a>` : "-"}</div>
             </td>
-            <td class="p-2"><input id="ra-${s.id}" type="number" value="${s.asgMarks||0}" class="w-12 border rounded px-1" /></td>
-            <td class="p-2"><input id="rm-${s.id}" type="number" value="${s.mcqMarks||0}" class="w-12 border rounded px-1" /></td>
-            <td class="p-2"><input id="rl-${s.id}" type="number" value="${s.longMarks||0}" class="w-12 border rounded px-1" /></td>
-            <td class="p-2"><input id="ry-${s.id}" type="number" value="${s.ytMarks||0}" class="w-12 border rounded px-1" /></td>
+            <td class="p-2"><input id="sa-${s.id}" type="number" value="${s.asgMarks||0}" class="w-12 border rounded px-1" /></td>
+            <td class="p-2"><input id="sm-${s.id}" type="number" value="${s.mcqMarks||0}" class="w-12 border rounded px-1" /></td>
+            <td class="p-2"><input id="sl-${s.id}" type="number" value="${s.longMarks||0}" class="w-12 border rounded px-1" /></td>
+            <td class="p-2"><input id="sy-${s.id}" type="number" value="${s.ytMarks||0}" class="w-12 border rounded px-1" /></td>
             <td class="p-2 font-bold">${tot}</td>
             <td class="p-2 space-x-1 whitespace-nowrap">
-              <button onclick="saveStudentMarks('${s.id}')" class="bg-emerald-600 text-white px-2 py-1 rounded">Save</button>
-              <button onclick="delStudent('${s.id}')" class="bg-red-500 text-white px-2 py-1 rounded">Del</button>
+              <button onclick="saveMarks('${s.id}')" class="bg-emerald-600 text-white px-2 py-1 rounded">Save</button>
+              <button onclick="delStu('${s.id}')" class="bg-red-500 text-white px-2 py-1 rounded">Del</button>
             </td>
           </tr>
         `;
       }).join("");
     }
 
-    window.saveStudentMarks = async function(id) {
-      const c = getAdminCtx();
-      await updateDoc(doc(studentsColRef(c), id), {
-        asgMarks: Number(document.getElementById(`ra-${id}`).value || 0),
-        mcqMarks: Number(document.getElementById(`rm-${id}`).value || 0),
-        longMarks: Number(document.getElementById(`rl-${id}`).value || 0),
-        ytMarks: Number(document.getElementById(`ry-${id}`).value || 0)
+    window.saveMarks = async function(id) {
+      const c = getCtx();
+      await updateDoc(doc(stuCol(c), id), {
+        asgMarks: Number(document.getElementById(`sa-${id}`).value || 0),
+        mcqMarks: Number(document.getElementById(`sm-${id}`).value || 0),
+        longMarks: Number(document.getElementById(`sl-${id}`).value || 0),
+        ytMarks: Number(document.getElementById(`sy-${id}`).value || 0)
       });
       await onAdminContextChange();
-      showMsg("अंक अपडेट हो गए!");
+      showMsg("अंक अपडेट हुए।");
     };
 
-    window.aiGradeAllBatch = async function() {
-      const c = getAdminCtx();
-      for (const s of adminStudents) {
-        await updateDoc(doc(studentsColRef(c), s.id), {
-          asgMarks: aiScore(s.asgAnswer, 15),
+    window.aiGradeSheet = async function() {
+      const c = getCtx();
+      for (const s of sheetStudents) {
+        await updateDoc(doc(stuCol(c), s.id), {
+          asgMarks: aiScore(s.driveLink || s.asgNote, 15),
           longMarks: aiScore(s.longAnswer, 20),
-          ytMarks: s.ytLink ? aiScore(s.ytLink, 10) : (s.ytMarks || 0)
+          ytMarks: aiScore(s.ytLink, 10)
         });
       }
       await onAdminContextChange();
-      showMsg("सभी छात्रों की AI जांच पूरी हुई!");
+      showMsg("AI ऑटो-चेक पूरा हुआ।");
     };
 
-    window.delStudent = async function(id) {
+    window.delStu = async function(id) {
       if (!confirm("डिलीट करें?")) return;
-      await deleteDoc(doc(studentsColRef(getAdminCtx()), id));
+      await deleteDoc(doc(stuCol(getCtx()), id));
       await onAdminContextChange();
     };
 
-    window.studentInstantLogin = async function() {
+    window.exportSheetCSV = function() {
+      const c = getCtx();
+      let csv = "Session,Course,Sem,Roll,Name,Father,DOB,DriveLink,RetentionUntil,YTLink,ASG,MCQ,LONG,YT,Total\n";
+      sheetStudents.forEach(s => {
+        const tot = (s.asgMarks||0)+(s.mcqMarks||0)+(s.longMarks||0)+(s.ytMarks||0);
+        csv += `"${c.session}","${c.course}","${c.sem}","${s.roll||""}","${s.name}","${s.father}","${s.dob}","${s.driveLink||""}","${s.driveRetentionUntil||""}","${s.ytLink||""}",${s.asgMarks||0},${s.mcqMarks||0},${s.longMarks||0},${s.ytMarks||0},${tot}\n`;
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `CIE_${c.session}_${c.batchId}.csv`;
+      a.click();
+    };
+
+    window.studentLogin = async function() {
       const name = document.getElementById("s-name").value.trim().toLowerCase();
       const father = document.getElementById("s-father").value.trim().toLowerCase();
       const dob = document.getElementById("s-dob").value.trim();
       if (!name || !father || !dob) return showMsg("नाम, पिता का नाम और DOB भरें।", true);
 
-      for (const c of ALL_BATCH_KEYS) {
-        const snap = await getDocs(studentsColRef(c));
+      for (const c of ALL_BATCHES) {
+        const snap = await getDocs(stuCol(c));
         const match = snap.docs.find(d => {
           const x = d.data();
           return (x.name || "").trim().toLowerCase() === name &&
@@ -413,98 +480,92 @@
                  (x.dob || "").trim() === dob;
         });
         if (match) {
-          const cfgSnap = await getDoc(batchDocRef(c));
-          const cfg = cfgSnap.exists() && cfgSnap.data().config ? cfgSnap.data().config : defaultConfig();
-          currentStudentCtx = { ctx: c, id: match.id, data: { id: match.id, ...match.data() }, cfg };
+          const cSnap = await getDoc(cfgRef(c));
+          stuSession = { c, id: match.id, data: { id: match.id, ...match.data() }, cfg: cSnap.exists() && cSnap.data().config ? cSnap.data().config : defaultCfg() };
           renderStudentPanel();
           window.showSection("student-dashboard");
           return;
         }
       }
-      showMsg("आपका रिकॉर्ड नहीं मिला।", true);
+      showMsg("रिकॉर्ड नहीं मिला।", true);
     };
 
     function renderStudentPanel() {
-      const { ctx: c, data: s, cfg } = currentStudentCtx;
-      document.getElementById("stu-name-heading").textContent = `${s.name} (पिता: ${s.father})`;
-      document.getElementById("stu-sub-heading").textContent = `${c.session} · ${c.course} Semester ${c.sem} · Optional Paper: ${s.paper || "-"}`;
+      const { c, data: s, cfg: bCfg } = stuSession;
+      document.getElementById("stu-heading").textContent = `${s.name} (Roll: ${s.roll || "Pending"})`;
+      document.getElementById("stu-meta").textContent = `${c.session} · ${c.course} Sem ${c.sem} · पिता: ${s.father}`;
 
-      const tot = (s.asgMarks||0)+(s.mcqMarks||0)+(s.longMarks||0)+(s.ytMarks||0);
       document.getElementById("sm-asg").textContent = s.asgMarks || 0;
       document.getElementById("sm-mcq").textContent = s.mcqMarks || 0;
       document.getElementById("sm-long").textContent = s.longMarks || 0;
       document.getElementById("sm-yt").textContent = s.ytMarks || 0;
-      document.getElementById("sm-tot").textContent = tot;
+      document.getElementById("sm-tot").textContent = (s.asgMarks||0)+(s.mcqMarks||0)+(s.longMarks||0)+(s.ytMarks||0);
 
-      const mode = cfg.activeMode || "ASSIGNMENT";
-      const box = document.getElementById("stu-active-task-box");
-
+      const area = document.getElementById("stu-task-area");
+      const mode = bCfg.activeMode || "ASSIGNMENT";
       if (mode === "MCQ") {
-        box.innerHTML = `<h3 class="font-bold text-emerald-800">MCQ प्रश्न पत्र</h3>` + (cfg.mcqs || []).map((m, i) => `
+        area.innerHTML = `<h3 class="font-bold text-emerald-800">MCQ टेस्ट</h3>` + (bCfg.mcqs || []).map((m, i) => `
           <div class="p-3 border rounded bg-slate-50 text-sm">
             <p class="font-semibold mb-1">Q${i+1}. ${esc(m.q)}</p>
-            ${m.opts.map((o, j) => `<label class="mr-4"><input type="radio" name="smcq-${i}" value="${j}" class="mr-1" />${esc(o)}</label>`).join("")}
+            ${m.opts.map((o, j) => `<label class="mr-4"><input type="radio" name="qm-${i}" value="${j}" class="mr-1" />${esc(o)}</label>`).join("")}
           </div>
-        `).join("") + `<button onclick="studentSubmitMCQ()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">MCQ सबमिट करें</button>`;
+        `).join("") + `<button onclick="submitMCQ()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">सबमिट करें</button>`;
       } else if (mode === "LONG") {
-        box.innerHTML = `<h3 class="font-bold text-purple-900">Long Type प्रश्न पत्र</h3>` + (cfg.longQuestions || []).map((q, i) => `<p class="text-sm font-medium">Q${i+1}. ${esc(q)}</p>`).join("") +
-          `<textarea id="stu-long-ans" rows="5" placeholder="अपना उत्तर यहाँ लिखें..." class="w-full border rounded-lg p-3 text-sm mt-2"></textarea>
-           <button onclick="studentSubmitLong()" class="bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">उत्तर सबमिट व AI चेक</button>`;
+        area.innerHTML = `<h3 class="font-bold text-purple-900">Long Answer प्रश्न</h3>` + (bCfg.longQuestions || []).map((q, i) => `<p class="text-sm font-medium">Q${i+1}. ${esc(q)}</p>`).join("") +
+          `<textarea id="st-long" rows="5" placeholder="उत्तर लिखें..." class="w-full border rounded-lg p-3 text-sm mt-2"></textarea>
+           <button onclick="submitLong()" class="bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">सबमिट व AI चेक</button>`;
       } else if (mode === "YOUTUBE") {
-        box.innerHTML = `<h3 class="font-bold text-rose-700">YouTube वीडियो लिंक सबमिट करें</h3>
-          <p class="text-xs text-slate-600">${esc(cfg.ytTopic || "")}</p>
-          <input id="stu-yt-inp" type="url" placeholder="https://youtu.be/..." class="w-full border rounded-lg px-3 py-2 text-sm" />
-          <button onclick="studentSubmitYT()" class="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">लिंक सेव करें</button>`;
+        area.innerHTML = `<h3 class="font-bold text-rose-700">YouTube वीडियो लिंक</h3>
+          <p class="text-xs text-slate-600">${esc(bCfg.ytTopic || "")}</p>
+          <input id="st-yt" type="url" value="${esc(s.ytLink || "")}" placeholder="https://youtu.be/..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <button onclick="submitYT()" class="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">लिंक सेव करें</button>`;
       } else {
-        box.innerHTML = `<h3 class="font-bold text-indigo-900">Assignment</h3>
-          <p class="text-xs text-slate-600">${esc(cfg.asgTopic || "")}</p>
-          <textarea id="stu-asg-ans" rows="5" placeholder="असाइनमेंट उत्तर यहाँ लिखें..." class="w-full border rounded-lg p-3 text-sm"></textarea>
-          <button onclick="studentSubmitASG()" class="bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">सबमिट व AI चेक</button>`;
+        const lockNote = s.driveRetentionUntil ? `2-साल लॉक सक्रिय (${s.driveRetentionUntil.slice(0,10)} तक)` : "जमा होने पर 2-साल लॉक लागू होगा";
+        area.innerHTML = `<h3 class="font-bold text-indigo-950">Google Drive Assignment सबमिशन</h3>
+          <p class="text-xs text-slate-600">${esc(bCfg.asgTopic || "")}</p>
+          <p class="text-xs text-amber-800 font-semibold">${esc(lockNote)}</p>
+          <input id="st-drive" type="url" value="${esc(s.driveLink || "")}" placeholder="https://drive.google.com/..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="st-note" type="text" value="${esc(s.asgNote || "")}" placeholder="असाइनमेंट शीर्षक / संक्षिप्त विवरण" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <button onclick="submitDrive()" class="bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Drive लिंक सेव करें</button>`;
       }
     }
 
-    window.studentSubmitMCQ = async function() {
-      const { ctx: c, id, data, cfg } = currentStudentCtx;
+    window.submitDrive = async function() {
+      const { c, id, data } = stuSession;
+      const driveLink = document.getElementById("st-drive").value.trim();
+      const asgNote = document.getElementById("st-note").value.trim();
+      if (!isDriveUrl(driveLink)) return showMsg("मान्य Google Drive लिंक (drive.google.com / docs.google.com) डालें।", true);
+      const retentionUntil = new Date(Date.now() + 730 * 24 * 60 * 60 * 1000).toISOString();
+      const asgMarks = aiScore(`${driveLink} ${asgNote}`, 15);
+      await updateDoc(doc(stuCol(c), id), { driveLink, asgNote, driveRetentionUntil: retentionUntil, asgMarks });
+      Object.assign(data, { driveLink, asgNote, driveRetentionUntil: retentionUntil, asgMarks });
+      renderStudentPanel();
+      showMsg("Drive लिंक सेव हो गया (2-साल लॉक रिकॉर्ड दर्ज)।");
+    };
+
+    window.submitMCQ = async function() {
+      const { c, id, data, cfg: bCfg } = stuSession;
       let score = 0;
-      (cfg.mcqs || []).forEach((m, i) => {
-        const sel = document.querySelector(`input[name="smcq-${i}"]:checked`);
-        if (sel && Number(sel.value) === m.ans) score += 5;
-      });
-      await updateDoc(doc(studentsColRef(c), id), { mcqMarks: score });
-      data.mcqMarks = score;
-      renderStudentPanel();
-      showMsg(`MCQ सबमिट: ${score} अंक`);
+      (bCfg.mcqs || []).forEach((m, i) => { const sel = document.querySelector(`input[name="qm-${i}"]:checked`); if (sel && Number(sel.value) === m.ans) score += 5; });
+      await updateDoc(doc(stuCol(c), id), { mcqMarks: score });
+      data.mcqMarks = score; renderStudentPanel(); showMsg(`MCQ स्कोर: ${score}`);
     };
 
-    window.studentSubmitASG = async function() {
-      const { ctx: c, id, data } = currentStudentCtx;
-      const ans = document.getElementById("stu-asg-ans").value.trim();
-      const score = aiScore(ans, 15);
-      await updateDoc(doc(studentsColRef(c), id), { asgAnswer: ans, asgMarks: score });
-      Object.assign(data, { asgAnswer: ans, asgMarks: score });
-      renderStudentPanel();
-      showMsg(`Assignment AI अंक: ${score}/15`);
+    window.submitLong = async function() {
+      const { c, id, data } = stuSession;
+      const longAnswer = document.getElementById("st-long").value.trim();
+      const longMarks = aiScore(longAnswer, 20);
+      await updateDoc(doc(stuCol(c), id), { longAnswer, longMarks });
+      Object.assign(data, { longAnswer, longMarks }); renderStudentPanel(); showMsg(`Long AI अंक: ${longMarks}/20`);
     };
 
-    window.studentSubmitLong = async function() {
-      const { ctx: c, id, data } = currentStudentCtx;
-      const ans = document.getElementById("stu-long-ans").value.trim();
-      const score = aiScore(ans, 20);
-      await updateDoc(doc(studentsColRef(c), id), { longAnswer: ans, longMarks: score });
-      Object.assign(data, { longAnswer: ans, longMarks: score });
-      renderStudentPanel();
-      showMsg(`Long Type AI अंक: ${score}/20`);
-    };
-
-    window.studentSubmitYT = async function() {
-      const { ctx: c, id, data } = currentStudentCtx;
-      const link = document.getElementById("stu-yt-inp").value.trim();
-      if (!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(link)) return showMsg("मान्य YouTube लिंक डालें।", true);
-      const score = aiScore(link, 10);
-      await updateDoc(doc(studentsColRef(c), id), { ytLink: link, ytMarks: score });
-      Object.assign(data, { ytLink: link, ytMarks: score });
-      renderStudentPanel();
-      showMsg(`YouTube लिंक सेव! AI अंक: ${score}/10`);
+    window.submitYT = async function() {
+      const { c, id, data } = stuSession;
+      const ytLink = document.getElementById("st-yt").value.trim();
+      if (!isYtUrl(ytLink)) return showMsg("मान्य YouTube लिंक डालें।", true);
+      const ytMarks = aiScore(ytLink, 10);
+      await updateDoc(doc(stuCol(c), id), { ytLink, ytMarks });
+      Object.assign(data, { ytLink, ytMarks }); renderStudentPanel(); showMsg(`YouTube AI अंक: ${ytMarks}/10`);
     };
   </script>
 </body>
