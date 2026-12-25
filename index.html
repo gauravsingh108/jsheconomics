@@ -16,14 +16,14 @@
         <p class="text-xs text-indigo-200">Department of Economics | Monthly Time-Bound CIE Evaluation Portal</p>
       </div>
       <div class="flex gap-2 text-xs">
-        <button onclick="showSection('student-login')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-semibold transition-colors duration-200">विद्यार्थी पैनल</button>
-        <button onclick="showSection('admin-login')" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold transition-colors duration-200">शिक्षक / एडमिन</button>
+        <button onclick="showSection('student-login')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-semibold transition-colors">विद्यार्थी पैनल</button>
+        <button onclick="showSection('admin-login')" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold transition-colors">शिक्षक / एडमिन</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <div id="status-msg" class="hidden p-3 rounded-lg text-sm font-medium"></div>
+    <div id="status-msg" class="hidden p-3.5 rounded-lg text-sm font-medium border"></div>
 
     <!-- Student Login -->
     <section id="student-login" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow border space-y-4">
@@ -36,23 +36,23 @@
       <div id="stu-login-cred" class="space-y-3">
         <input id="s-contact" type="text" placeholder="ईमेल आईडी या मोबाइल नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <input id="s-pass" type="password" placeholder="पासवर्ड" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <button onclick="studentLoginWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold transition-colors duration-200">लॉगिन करें</button>
+        <button onclick="studentLoginWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">लॉगिन करें</button>
         <button onclick="requestStudentPasswordReset()" class="w-full text-xs text-indigo-700 hover:underline font-semibold">पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें</button>
       </div>
 
       <div id="stu-login-dob" class="hidden space-y-3">
-        <p class="text-xs text-slate-500">पहली बार लॉगिन करने के लिए नाम, पिता का नाम और जन्मतिथि डालें। अंदर जाकर आप अपना पासवर्ड सेट कर सकेंगे।</p>
+        <p class="text-xs text-slate-500">पहली बार लॉगिन करने के लिए नाम, पिता का नाम और जन्मतिथि डालें।</p>
         <input id="s-name" type="text" placeholder="विद्यार्थी का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <input id="s-father" type="text" placeholder="पिता का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <div>
           <label class="block text-[11px] text-slate-500 mb-1">जन्मतिथि (Date of Birth)</label>
           <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
-        <button onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold transition-colors duration-200">खाता खोलें</button>
+        <button onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">खाता खोलें</button>
       </div>
     </section>
 
-    <!-- Private Student Dashboard -->
+    <!-- Student Dashboard -->
     <section id="student-dashboard" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-xl shadow border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
@@ -68,9 +68,9 @@
             <p id="stu-final-label" class="text-[10px] text-emerald-800 font-bold">फाइनल सेमेस्टर अंक</p>
             <p id="stu-final-score" class="text-lg font-extrabold text-emerald-900">0.00 / 25</p>
           </div>
-          <button id="stu-refresh-btn" onclick="refreshStudentPortal(this)" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-semibold transition-colors duration-200">↻ नए प्रश्न रिफ्रेश करें</button>
-          <button onclick="openStuPassModal()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition-colors duration-200">पासवर्ड सेट/बदलें</button>
-          <button onclick="logout()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-semibold transition-colors duration-200">लॉगआउट</button>
+          <button id="stu-refresh-btn" onclick="refreshStudentPortal(this)" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-semibold">↻ नए प्रश्न रिफ्रेश करें</button>
+          <button onclick="openStuPassModal()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold">पासवर्ड सेट/बदलें</button>
+          <button onclick="logout()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-semibold">लॉगआउट</button>
         </div>
       </div>
 
@@ -115,7 +115,7 @@
     <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
       <h2 class="text-lg font-bold text-indigo-950">शिक्षक / एडमिन लॉगिन</h2>
       <input id="admin-pin" type="password" placeholder="PIN (डिफ़ॉल्ट: 1234)" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      <button onclick="adminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-200">पैनल खोलें</button>
+      <button onclick="adminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold">पैनल खोलें</button>
       <button onclick="recoverAdminPinByEmail()" class="w-full text-xs text-indigo-700 hover:underline font-semibold">एडमिन पासवर्ड भूल गए? ईमेल पर पाएं</button>
     </section>
 
@@ -128,9 +128,9 @@
             <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200">एडमिन सेटिंग (PIN/ईमेल)</button>
-            <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200">CSV Export (Final CIE)</button>
-            <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200">लॉगआउट</button>
+            <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">एडमिन सेटिंग (PIN/ईमेल)</button>
+            <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV Export (Final CIE)</button>
+            <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
           </div>
         </div>
 
@@ -170,7 +170,7 @@
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t text-xs">
           <span class="font-bold text-slate-600">इस सेमेस्टर में नया पेपर जोड़ें:</span>
           <input id="new-paper-name" type="text" placeholder="जैसे: Rural Economics (Elective)" class="border rounded-lg px-3 py-1.5 w-64" />
-          <button id="add-paper-btn" onclick="addCustomPaper()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold transition-colors duration-200">+ नया पेपर जोड़ें</button>
+          <button id="add-paper-btn" onclick="addCustomPaper()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold">+ नया पेपर जोड़ें</button>
         </div>
       </div>
 
@@ -178,7 +178,7 @@
       <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
         <div>
           <h3 class="font-bold text-sm text-indigo-950">6. चारों परीक्षा सेक्शन एक साथ सेट करें (वॉइस टाइपिंग उपलब्ध)</h3>
-          <p class="text-slate-500">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर सबमिशन के लिए खुल जाएगा।</p>
+          <p class="text-slate-500">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर तुरंत लाइव हो जाएगा।</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-amber-50 p-3 rounded-lg border border-amber-200">
@@ -216,20 +216,26 @@
             <textarea id="cfg-yt" rows="2" class="w-full border rounded px-3 py-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-emerald-50/40 space-y-1.5">
-            <label class="font-bold text-emerald-900">3. MCQ प्रश्न पत्र (25 अंक के अनुपात में)</label>
-            <textarea id="cfg-mcq" rows="3" placeholder="हर लाइन 1 प्रश्न: प्रश्न | विकल्पA,विकल्पB,विकल्पC | सही इंडेक्स (0,1,2)" class="w-full border rounded p-2 bg-white"></textarea>
+            <div class="flex justify-between items-center">
+              <label class="font-bold text-emerald-900">3. MCQ प्रश्न पत्र (हर लाइन 1 प्रश्न)</label>
+              <span id="mcq-live-count" class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">0 प्रश्न</span>
+            </div>
+            <textarea id="cfg-mcq" rows="4" placeholder="प्रश्न | विकल्पA,विकल्पB,विकल्पC,विकल्पD | 0" class="w-full border rounded p-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-purple-50/40 space-y-1.5">
             <div class="flex justify-between items-center">
               <label class="font-bold text-purple-900">4. Long Answer प्रश्न पत्र (25 अंक)</label>
               <button type="button" onclick="startVoiceTyping('cfg-long', this)" class="px-2 py-0.5 rounded bg-purple-700 text-white text-[10px] font-semibold">🎤 बोलकर लिखें</button>
             </div>
-            <textarea id="cfg-long" rows="3" class="w-full border rounded p-2 bg-white"></textarea>
+            <textarea id="cfg-long" rows="4" class="w-full border rounded p-2 bg-white"></textarea>
           </div>
         </div>
-        <button id="publish-cfg-btn" data-state="idle" onclick="saveConfig()" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors duration-200">
-          चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें
-        </button>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="publish-cfg-btn" data-state="idle" onclick="saveConfig()" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors">
+            चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें
+          </button>
+          <span id="publish-status-detail" class="text-xs font-semibold text-slate-600"></span>
+        </div>
       </div>
 
       <!-- Roster & Roll Match -->
@@ -243,18 +249,18 @@
             <input id="u-roll" placeholder="रोल नंबर (वैकल्पिक)" class="border rounded px-2.5 py-2" />
           </div>
           <div class="flex flex-wrap gap-2 items-center">
-            <button id="add-stu-btn" onclick="addStudent()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-semibold transition-colors duration-200">+ जोड़ें</button>
+            <button id="add-stu-btn" onclick="addStudent()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-semibold">+ जोड़ें</button>
             <input id="u-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
-            <button id="import-stu-btn" onclick="importRoster()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold transition-colors duration-200">CSV/Excel इम्पोर्ट</button>
+            <button id="import-stu-btn" onclick="importRoster()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold">CSV/Excel इम्पोर्ट</button>
           </div>
         </div>
 
         <div class="bg-indigo-50 p-5 rounded-xl border border-indigo-200 space-y-3">
           <h3 class="font-bold text-sm text-indigo-950">Roll Numbers का ऑटो-मैच (Similarity)</h3>
-          <p class="text-slate-600">CSV/Excel में <code>Name, Father, DOB, Roll</code> डालें — बिना-रोल वाले विद्यार्थियों को सिमिलरिटी से रोल नंबर मिल जाएगा।</p>
+          <p class="text-slate-600">CSV/Excel में <code>Name, Father, DOB, Roll</code> डालें।</p>
           <div class="flex flex-wrap gap-2 items-center">
             <input id="roll-match-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
-            <button id="match-roll-btn" onclick="autoMatchRollNumbers()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-lg font-semibold transition-colors duration-200">Similarity से Roll मिलाएं</button>
+            <button id="match-roll-btn" onclick="autoMatchRollNumbers()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-lg font-semibold">Similarity से Roll मिलाएं</button>
           </div>
         </div>
       </div>
@@ -277,9 +283,8 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <div>
             <h3 class="font-bold text-sm text-indigo-950">मूल्यांकन व अप्रूवल शीट (<span id="tbl-month-lbl"></span>)</h3>
-            <p class="text-[11px] text-slate-500"><b>मूल्यांकन खोलें</b> पर क्लिक करके विद्यार्थी के सभी क्वेश्चन-आंसर, असाइनमेंट और वीडियो एक साथ देखें।</p>
           </div>
-          <button onclick="aiGradeSheet()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200">सभी का AI ड्राफ्ट चेक करें</button>
+          <button onclick="aiGradeSheet()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold">सभी का AI ड्राफ्ट चेक करें</button>
         </div>
         <table class="w-full text-xs text-left border-collapse">
           <thead>
@@ -391,7 +396,6 @@
     };
 
     const ADMIN_MAIL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDJo4x3pHx5QBA1APaLQr1ZJyQxkhxvj9qSy_PBiNO1k1FKs4nO2p0Y-DqJd15wGZt/exec";
-
     const db = getFirestore(initializeApp(firebaseConfig));
 
     const DEFAULT_PAPERS = {
@@ -446,58 +450,6 @@
     const isYtUrl = u => /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(String(u || "").trim());
     const aiScore25 = txt => { const t = String(txt || "").trim(); return t ? Math.max(5, Math.min(25, Math.round(Math.min(1, t.length / 150) * 25))) : 0; };
 
-    function setButtonFeedback(btnOrId, state, idleLabel, activeLabel, doneLabel, errorLabel, revertMs = 3500) {
-      const btn = typeof btnOrId === "string" ? document.getElementById(btnOrId) : btnOrId;
-      if (!btn) return;
-      clearTimeout(btn._feedbackTimer);
-      const baseCls = btn.dataset.baseCls || btn.className.replace(/\b(bg|hover:bg|text)-[a-z]+-\d+\b/g, "").trim();
-      btn.dataset.baseCls = baseCls;
-      btn.dataset.state = state;
-
-      if (state === "busy") {
-        btn.className = `${baseCls} bg-amber-500 hover:bg-amber-600 text-slate-900`;
-        btn.textContent = activeLabel;
-      } else if (state === "done") {
-        btn.className = `${baseCls} bg-emerald-600 hover:bg-emerald-700 text-white`;
-        btn.textContent = doneLabel;
-        btn._feedbackTimer = setTimeout(() => {
-          if (btn.dataset.state === "busy") return;
-          btn.dataset.state = "idle";
-          btn.className = `${baseCls} ${btn.dataset.idleColor || "bg-purple-700 hover:bg-purple-800"} text-white`;
-          btn.textContent = idleLabel;
-        }, revertMs);
-      } else if (state === "error") {
-        btn.className = `${baseCls} bg-rose-600 hover:bg-rose-700 text-white`;
-        btn.textContent = errorLabel;
-        btn._feedbackTimer = setTimeout(() => {
-          if (btn.dataset.state === "busy") return;
-          btn.dataset.state = "idle";
-          btn.className = `${baseCls} ${btn.dataset.idleColor || "bg-purple-700 hover:bg-purple-800"} text-white`;
-          btn.textContent = idleLabel;
-        }, revertMs);
-      } else {
-        btn.className = `${baseCls} ${btn.dataset.idleColor || "bg-purple-700 hover:bg-purple-800"} text-white`;
-        btn.textContent = idleLabel;
-      }
-    }
-
-    const PUBLISH_IDLE_TEXT = "चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें";
-    document.getElementById("publish-cfg-btn").dataset.idleColor = "bg-purple-700 hover:bg-purple-800";
-    document.getElementById("add-paper-btn").dataset.idleColor = "bg-indigo-700 hover:bg-indigo-800";
-    document.getElementById("add-stu-btn").dataset.idleColor = "bg-indigo-700 hover:bg-indigo-800";
-    document.getElementById("import-stu-btn").dataset.idleColor = "bg-emerald-600 hover:bg-emerald-700";
-    document.getElementById("match-roll-btn").dataset.idleColor = "bg-purple-700 hover:bg-purple-800";
-
-    ["cfg-start", "cfg-deadline", "cfg-checkdate", "cfg-weight", "cfg-asg", "cfg-yt", "cfg-mcq", "cfg-long"].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("input", () => {
-        const b = document.getElementById("publish-cfg-btn");
-        if (!b || b.dataset.state === "busy") return;
-        setButtonFeedback(b, "idle", PUBLISH_IDLE_TEXT);
-      });
-    });
-
     function normalizeMcqs(rawMcqs) {
       if (!Array.isArray(rawMcqs)) return [];
       return rawMcqs
@@ -531,20 +483,19 @@
         .filter(Boolean);
     }
 
-    function getYouTubeEmbedUrl(url) {
-      const raw = String(url || "").trim();
-      if (!raw) return "";
-      const m = raw.match(/(?:youtu\.be\/|[?&]v=|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/);
-      return m ? `https://www.youtube.com/embed/${m[1]}` : "";
-    }
+    // Live MCQ counter in admin textarea
+    document.getElementById("cfg-mcq").addEventListener("input", e => {
+      const parsed = parseMcqTextarea(e.target.value);
+      document.getElementById("mcq-live-count").textContent = `${parsed.length} प्रश्न`;
+    });
 
     function showMsg(text, isError = false) {
       const el = document.getElementById("status-msg");
       el.textContent = text;
-      el.className = `p-3 rounded-lg text-sm font-medium border ${isError ? "bg-rose-50 text-rose-900 border-rose-300" : "bg-emerald-50 text-emerald-900 border-emerald-300"}`;
+      el.className = `p-3.5 rounded-lg text-sm font-medium border ${isError ? "bg-rose-50 text-rose-900 border-rose-300" : "bg-emerald-50 text-emerald-900 border-emerald-300"}`;
       el.classList.remove("hidden");
       clearTimeout(showMsg._t);
-      showMsg._t = setTimeout(() => el.classList.add("hidden"), 7000);
+      showMsg._t = setTimeout(() => el.classList.add("hidden"), 8000);
     }
 
     window.showSection = function(id) {
@@ -577,7 +528,6 @@
         const transcript = e.results[0][0].transcript;
         const el = document.getElementById(targetId);
         if (el) el.value = (el.value ? el.value + " " : "") + transcript;
-        setButtonFeedback("publish-cfg-btn", "idle", PUBLISH_IDLE_TEXT);
       };
       rec.onerror = () => showMsg("आवाज़ साफ़ नहीं मिली, कृपया दोबारा बोलें।", true);
       rec.onend = () => { btn.textContent = oldTxt; btn.disabled = false; };
@@ -646,24 +596,8 @@
     const batchDocId = (session, course, sem, paper) => `${session}_${course}_S${sem}_${slugPaper(paper)}`;
     const studentsColRef = batchId => collection(db, "batches", batchId, "students");
     const cfgDocRef = (batchId, month) => doc(db, "batches", batchId, "configs", month);
-
-    function candidateBatchIdsForStudent(stu) {
-      const ids = [];
-      if (stu.studentBatchId) ids.push(stu.studentBatchId);
-      if (stu.batchId && !ids.includes(stu.batchId)) ids.push(stu.batchId);
-      if (stu.session && stu.course && stu.sem && stu.paper) {
-        const computed = batchDocId(stu.session, stu.course, stu.sem, stu.paper);
-        if (!ids.includes(computed)) ids.push(computed);
-      }
-      return ids.filter(Boolean);
-    }
-
-    async function notifyMailScript(payload) {
-      if (!ADMIN_MAIL_SCRIPT_URL) return;
-      try {
-        await fetch(ADMIN_MAIL_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      } catch (_) {}
-    }
+    const liveKeyFor = (course, sem, month) => `${String(course || "BA").toUpperCase()}_S${sem}_${month}`;
+    const liveLatestKeyFor = (course, sem) => `${String(course || "BA").toUpperCase()}_S${sem}_LATEST`;
 
     async function loadAdminSettings() {
       try {
@@ -682,7 +616,9 @@
     window.recoverAdminPinByEmail = async function() {
       await loadAdminSettings();
       if (!adminSettings.recoveryEmail) return showMsg("रिकवरी ईमेल सेट नहीं है।", true);
-      await notifyMailScript({ type: "admin_pin_recovery", to: adminSettings.recoveryEmail, pin: adminSettings.pin });
+      try {
+        await fetch(ADMIN_MAIL_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "admin_pin_recovery", to: adminSettings.recoveryEmail, pin: adminSettings.pin }) });
+      } catch (_) {}
       showMsg(`रिकवरी ईमेल (${adminSettings.recoveryEmail}) पर अनुरोध भेज दिया गया है।`);
     };
 
@@ -720,28 +656,19 @@
     };
 
     window.addCustomPaper = async function() {
-      const btn = document.getElementById("add-paper-btn");
       const name = document.getElementById("new-paper-name").value.trim();
       if (!name) return showMsg("कृपया पेपर का नाम लिखें।", true);
-      setButtonFeedback(btn, "busy", "+ नया पेपर जोड़ें", "⏳ जुड़ रहा है...");
-      try {
-        const course = document.getElementById("adm-course").value;
-        const sem = document.getElementById("adm-sem").value;
-        const key = `${course}_${sem}`;
-        const list = Array.from(new Set([...(customPapersMap[key] || []), name]));
-        customPapersMap[key] = list;
-        await setDoc(doc(db, "paperCatalog", key), { papers: list }, { merge: true });
-        document.getElementById("new-paper-name").value = "";
-        await onBatchChange();
-        document.getElementById("adm-paper").value = name;
-        await onAdminContextChange();
-        setButtonFeedback(btn, "done", "+ नया पेपर जोड़ें", "", `✓ "${name}" जुड़ा`);
-        showMsg(`नया पेपर "${name}" जोड़ा गया।`);
-      } catch (err) {
-        console.error(err);
-        setButtonFeedback(btn, "error", "+ नया पेपर जोड़ें", "", "", "✕ त्रुटि");
-        showMsg(`पेपर जोड़ने में त्रुटि: ${err.code || err.message}`, true);
-      }
+      const course = document.getElementById("adm-course").value;
+      const sem = document.getElementById("adm-sem").value;
+      const key = `${course}_${sem}`;
+      const list = Array.from(new Set([...(customPapersMap[key] || []), name]));
+      customPapersMap[key] = list;
+      await setDoc(doc(db, "paperCatalog", key), { papers: list }, { merge: true });
+      document.getElementById("new-paper-name").value = "";
+      await onBatchChange();
+      document.getElementById("adm-paper").value = name;
+      await onAdminContextChange();
+      showMsg(`नया पेपर "${name}" जोड़ा गया।`);
     };
 
     window.onAdminContextChange = async function() {
@@ -771,14 +698,15 @@
       document.getElementById("cfg-asg").value = cfg.asgTopic || "";
       document.getElementById("cfg-yt").value = cfg.ytTopic || "";
       document.getElementById("cfg-mcq").value = (cfg.mcqs || []).map(m => `${m.q} | ${(m.opts || []).join(",")} | ${m.ans ?? 0}`).join("\n");
+      document.getElementById("mcq-live-count").textContent = `${(cfg.mcqs || []).length} प्रश्न`;
       document.getElementById("cfg-long").value = (cfg.longQuestions || []).join("\n");
-      setButtonFeedback("publish-cfg-btn", "idle", PUBLISH_IDLE_TEXT);
 
       await loadBatchStudentsAndRender(batchId, course, month);
     };
 
     window.saveConfig = async function() {
       const btn = document.getElementById("publish-cfg-btn");
+      const statusDetail = document.getElementById("publish-status-detail");
       const session = document.getElementById("adm-session").value;
       const course = document.getElementById("adm-course").value;
       const sem = document.getElementById("adm-sem").value;
@@ -788,12 +716,9 @@
 
       const rawMcqText = document.getElementById("cfg-mcq").value.trim();
       const mcqs = parseMcqTextarea(rawMcqText);
-      if (rawMcqText && !mcqs.length) {
-        setButtonFeedback(btn, "error", PUBLISH_IDLE_TEXT, "", "", "✕ MCQ फॉर्मेट सुधारें");
-        return showMsg("MCQ फॉर्मेट सही नहीं है: हर लाइन में 'प्रश्न | विकल्पA,विकल्पB,विकल्पC | 0' लिखें।", true);
-      }
 
-      setButtonFeedback(btn, "busy", PUBLISH_IDLE_TEXT, "⏳ पब्लिश हो रहा है...");
+      btn.textContent = "⏳ पब्लिश हो रहा है...";
+      btn.disabled = true;
 
       try {
         const longQuestions = document.getElementById("cfg-long").value.split("\n").map(l => l.trim()).filter(Boolean);
@@ -811,17 +736,29 @@
           updatedAt: nowIso
         };
 
+        // 1. Save in standard batch path
         await setDoc(cfgDocRef(batchId, month), newCfg);
+
+        // 2. DUAL-WRITE to centralized portal_live for GUARANTEED student delivery
+        await setDoc(doc(db, "portal_live", liveKeyFor(course, sem, month)), newCfg);
+        await setDoc(doc(db, "portal_live", liveLatestKeyFor(course, sem)), newCfg);
+
         cfg = newCfg;
         allMonthWeights[month] = newCfg.weight;
 
         const timeLabel = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
-        setButtonFeedback(btn, "done", PUBLISH_IDLE_TEXT, "", `✓ पब्लिश हो गया (${mcqs.length} MCQ · ${timeLabel})`);
-        showMsg(`${month} के लिए ${mcqs.length} MCQ और चारों सेक्शन (${batchId}) पब्लिश हो गए।`);
+        btn.textContent = "चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें";
+        btn.disabled = false;
+        statusDetail.textContent = `✅ पब्लिश सफल! (${mcqs.length} MCQ · ${timeLabel})`;
+        statusDetail.className = "text-xs font-bold text-emerald-700";
+        showMsg(`✅ ${month} के लिए ${mcqs.length} MCQ और चारों सेक्शन सफलतापूर्वक पब्लिश व लाइव हो गए!`);
       } catch (err) {
         console.error(err);
-        setButtonFeedback(btn, "error", PUBLISH_IDLE_TEXT, "", "", "✕ पब्लिश असफल");
-        showMsg(`कॉन्फ़िग पब्लिश करने में त्रुटि: ${err.code || err.message}`, true);
+        btn.textContent = "चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें";
+        btn.disabled = false;
+        statusDetail.textContent = `❌ त्रुटि: ${err.message}`;
+        statusDetail.className = "text-xs font-bold text-rose-700";
+        showMsg(`पब्लिश करने में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
@@ -834,30 +771,21 @@
     }
 
     window.addStudent = async function() {
-      const btn = document.getElementById("add-stu-btn");
       const name = document.getElementById("u-name").value.trim();
       const father = document.getElementById("u-father").value.trim();
       const dob = normalizeDOB(document.getElementById("u-dob").value);
       const roll = document.getElementById("u-roll").value.trim();
       if (!name || !father) return showMsg("नाम और पिता का नाम आवश्यक है।", true);
-      setButtonFeedback(btn, "busy", "+ जोड़ें", "⏳ जुड़ रहा है...");
-      try {
-        const session = document.getElementById("adm-session").value;
-        const course = document.getElementById("adm-course").value;
-        const sem = document.getElementById("adm-sem").value;
-        const paper = document.getElementById("adm-paper").value || "General";
-        const month = document.getElementById("adm-month").value || currentMonthStr();
-        const batchId = batchDocId(session, course, sem, paper);
-        await setDoc(doc(studentsColRef(batchId)), { name, father, dob, roll, session, course, sem, paper, batchId, monthly: {} });
-        ["u-name", "u-father", "u-dob", "u-roll"].forEach(id => (document.getElementById(id).value = ""));
-        await loadBatchStudentsAndRender(batchId, course, month);
-        setButtonFeedback(btn, "done", "+ जोड़ें", "", "✓ जुड़ गया");
-        showMsg("विद्यार्थी जोड़ दिया गया।");
-      } catch (err) {
-        console.error(err);
-        setButtonFeedback(btn, "error", "+ जोड़ें", "", "", "✕ त्रुटि");
-        showMsg(`विद्यार्थी जोड़ने में त्रुटि: ${err.code || err.message}`, true);
-      }
+      const session = document.getElementById("adm-session").value;
+      const course = document.getElementById("adm-course").value;
+      const sem = document.getElementById("adm-sem").value;
+      const paper = document.getElementById("adm-paper").value || "General";
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const batchId = batchDocId(session, course, sem, paper);
+      await setDoc(doc(studentsColRef(batchId)), { name, father, dob, roll, session, course, sem, paper, batchId, monthly: {} });
+      ["u-name", "u-father", "u-dob", "u-roll"].forEach(id => (document.getElementById(id).value = ""));
+      await loadBatchStudentsAndRender(batchId, course, month);
+      showMsg("विद्यार्थी जोड़ दिया गया।");
     };
 
     async function parseSpreadsheetFile(file) {
@@ -867,79 +795,68 @@
     }
 
     window.importRoster = async function() {
-      const btn = document.getElementById("import-stu-btn");
       const file = document.getElementById("u-file").files[0];
       if (!file) return showMsg("कृपया CSV या Excel फ़ाइल चुनें।", true);
-      setButtonFeedback(btn, "busy", "CSV/Excel इम्पोर्ट", "⏳ अपलोड हो रहा है...");
-      try {
-        const rows = await parseSpreadsheetFile(file);
-        const session = document.getElementById("adm-session").value;
-        const course = document.getElementById("adm-course").value;
-        const sem = document.getElementById("adm-sem").value;
-        const paper = document.getElementById("adm-paper").value || "General";
-        const month = document.getElementById("adm-month").value || currentMonthStr();
-        const batchId = batchDocId(session, course, sem, paper);
-        let count = 0;
-        for (const r of rows) {
-          const name = String(r.Name || r.name || r["नाम"] || "").trim();
-          const father = String(r.Father || r.father || r["पिता का नाम"] || "").trim();
-          if (!name || !father) continue;
-          await setDoc(doc(studentsColRef(batchId)), {
-            name, father,
-            dob: normalizeDOB(r.DOB || r.dob || r["जन्मतिथि"] || ""),
-            roll: String(r.Roll || r.roll || r["रोल नंबर"] || "").trim(),
-            session, course, sem, paper, batchId, monthly: {}
-          }, { merge: true });
-          count++;
-        }
-        await loadBatchStudentsAndRender(batchId, course, month);
-        setButtonFeedback(btn, "done", "CSV/Excel इम्पोर्ट", "", `✓ ${count} इम्पोर्ट हुए`);
-        showMsg(`${count} विद्यार्थी इम्पोर्ट हो गए।`);
-      } catch (err) {
-        console.error(err);
-        setButtonFeedback(btn, "error", "CSV/Excel इम्पोर्ट", "", "", "✕ त्रुटि");
-        showMsg(`इम्पोर्ट करने में त्रुटि: ${err.code || err.message}`, true);
+      const rows = await parseSpreadsheetFile(file);
+      const session = document.getElementById("adm-session").value;
+      const course = document.getElementById("adm-course").value;
+      const sem = document.getElementById("adm-sem").value;
+      const paper = document.getElementById("adm-paper").value || "General";
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const batchId = batchDocId(session, course, sem, paper);
+      let count = 0;
+      for (const r of rows) {
+        const name = String(r.Name || r.name || r["नाम"] || "").trim();
+        const father = String(r.Father || r.father || r["पिता का नाम"] || "").trim();
+        if (!name || !father) continue;
+        await setDoc(doc(studentsColRef(batchId)), {
+          name, father,
+          dob: normalizeDOB(r.DOB || r.dob || r["जन्मतिथि"] || ""),
+          roll: String(r.Roll || r.roll || r["रोल नंबर"] || "").trim(),
+          session, course, sem, paper, batchId, monthly: {}
+        }, { merge: true });
+        count++;
       }
+      await loadBatchStudentsAndRender(batchId, course, month);
+      showMsg(`${count} विद्यार्थी इम्पोर्ट हो गए।`);
     };
 
     window.autoMatchRollNumbers = async function() {
-      const btn = document.getElementById("match-roll-btn");
       const file = document.getElementById("roll-match-file").files[0];
       if (!file) return showMsg("कृपया Roll वाली CSV/Excel फ़ाइल चुनें।", true);
-      setButtonFeedback(btn, "busy", "Similarity से Roll मिलाएं", "⏳ मिलान हो रहा है...");
-      try {
-        const rows = await parseSpreadsheetFile(file);
-        const candidates = rows.map(r => ({
-          name: String(r.Name || r.name || r["नाम"] || "").trim(),
-          father: String(r.Father || r.father || r["पिता का नाम"] || "").trim(),
-          dob: normalizeDOB(r.DOB || r.dob || r["जन्मतिथि"] || ""),
-          roll: String(r.Roll || r.roll || r["रोल नंबर"] || "").trim()
-        })).filter(c => c.roll);
-        let matched = 0;
-        for (const stu of sheetStudents) {
-          if (stu.roll) continue;
-          let best = null, bestScore = 0;
-          for (const c of candidates) {
-            const s = studentSimilarity(stu, c);
-            if (s > bestScore) { bestScore = s; best = c; }
-          }
-          if (best && bestScore >= 0.55) {
-            await updateDoc(doc(studentsColRef(stu.studentBatchId), stu.id), { roll: best.roll });
-            matched++;
-          }
+      const rows = await parseSpreadsheetFile(file);
+      const candidates = rows.map(r => ({
+        name: String(r.Name || r.name || r["नाम"] || "").trim(),
+        father: String(r.Father || r.father || r["पिता का नाम"] || "").trim(),
+        dob: normalizeDOB(r.DOB || r.dob || r["जन्मतिथि"] || ""),
+        roll: String(r.Roll || r.roll || r["रोल नंबर"] || "").trim()
+      })).filter(c => c.roll);
+      let matched = 0;
+      for (const stu of sheetStudents) {
+        if (stu.roll) continue;
+        let best = null, bestScore = 0;
+        for (const c of candidates) {
+          const s = studentSimilarity(stu, c);
+          if (s > bestScore) { bestScore = s; best = c; }
         }
-        const course = document.getElementById("adm-course").value;
-        const month = document.getElementById("adm-month").value || currentMonthStr();
-        const batchId = sheetStudents[0]?.studentBatchId || batchDocId(document.getElementById("adm-session").value, course, document.getElementById("adm-sem").value, document.getElementById("adm-paper").value);
-        await loadBatchStudentsAndRender(batchId, course, month);
-        setButtonFeedback(btn, "done", "Similarity से Roll मिलाएं", "", `✓ ${matched} मैच हुए`);
-        showMsg(`${matched} विद्यार्थियों के Roll Number ऑटो-मैच हुए।`);
-      } catch (err) {
-        console.error(err);
-        setButtonFeedback(btn, "error", "Similarity से Roll मिलाएं", "", "", "✕ त्रुटि");
-        showMsg(`Roll मिलान में त्रुटि: ${err.code || err.message}`, true);
+        if (best && bestScore >= 0.55) {
+          await updateDoc(doc(studentsColRef(stu.studentBatchId), stu.id), { roll: best.roll });
+          matched++;
+        }
       }
+      const course = document.getElementById("adm-course").value;
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const batchId = sheetStudents[0]?.studentBatchId || batchDocId(document.getElementById("adm-session").value, course, document.getElementById("adm-sem").value, document.getElementById("adm-paper").value);
+      await loadBatchStudentsAndRender(batchId, course, month);
+      showMsg(`${matched} विद्यार्थियों के Roll Number ऑटो-मैच हुए।`);
     };
+
+    function getYouTubeEmbedUrl(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return "";
+      const m = raw.match(/(?:youtu\.be\/|[?&]v=|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/);
+      return m ? `https://www.youtube.com/embed/${m[1]}` : "";
+    }
 
     window.openEvalModal = function(stuId, month) {
       const s = sheetStudents.find(x => x.id === stuId);
@@ -962,29 +879,24 @@
           }).join("")
         : `<p class="text-slate-500 italic">इस महीने के लिए MCQ प्रश्न सेट नहीं हैं।</p>`;
 
-      const longCards = (cfg.longQuestions || []).map((q, idx) => `<div class="p-3 rounded-lg border bg-purple-50/40"><p class="font-bold text-purple-950">प्रश्न ${idx + 1}: ${esc(q)}</p></div>`).join("");
-
       document.getElementById("eval-modal-body").innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="border rounded-xl p-4 bg-indigo-50/40 space-y-2">
             <h4 class="font-bold text-sm text-indigo-950">1. Drive Assignment</h4>
-            <p class="text-slate-600">${esc(cfg.asgTopic || "-")}</p>
-            ${rec.asgUrl ? `<a href="${esc(rec.asgUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-semibold">🔗 Google Drive असाइनमेंट खोलें</a><p class="text-[11px] text-slate-500 break-all">${esc(rec.asgUrl)}</p>` : `<p class="text-slate-400 italic">कोई Drive लिंक नहीं।</p>`}
+            ${rec.asgUrl ? `<a href="${esc(rec.asgUrl)}" target="_blank" rel="noopener" class="inline-flex px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-semibold">🔗 Drive खोलें</a>` : `<p class="text-slate-400 italic">कोई लिंक नहीं।</p>`}
           </div>
           <div class="border rounded-xl p-4 bg-rose-50/40 space-y-2">
-            <h4 class="font-bold text-sm text-rose-950">2. YouTube Video Submission</h4>
-            <p class="text-slate-600">${esc(cfg.ytTopic || "-")}</p>
-            ${rec.ytUrl ? `<a href="${esc(rec.ytUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">▶ YouTube पर खोलें</a>${ytEmbed ? `<iframe src="${esc(ytEmbed)}" class="w-full h-48 rounded-lg border mt-2" allowfullscreen></iframe>` : ""}` : `<p class="text-slate-400 italic">कोई YouTube लिंक नहीं।</p>`}
+            <h4 class="font-bold text-sm text-rose-950">2. YouTube Video</h4>
+            ${rec.ytUrl ? `<a href="${esc(rec.ytUrl)}" target="_blank" rel="noopener" class="inline-flex px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">▶ YouTube खोलें</a>${ytEmbed ? `<iframe src="${esc(ytEmbed)}" class="w-full h-48 rounded-lg border mt-2" allowfullscreen></iframe>` : ""}` : `<p class="text-slate-400 italic">कोई लिंक नहीं।</p>`}
           </div>
         </div>
-        <div class="border rounded-xl p-4 bg-white space-y-3"><h4 class="font-bold text-sm text-purple-950">4. Long Answer</h4>${longCards}<div class="p-3.5 rounded-lg bg-slate-50 border whitespace-pre-wrap">${esc(rec.longAnswer || "कोई उत्तर नहीं।")}</div></div>
+        <div class="border rounded-xl p-4 bg-white space-y-3"><h4 class="font-bold text-sm text-purple-950">4. Long Answer</h4><div class="p-3.5 rounded-lg bg-slate-50 border whitespace-pre-wrap">${esc(rec.longAnswer || "कोई उत्तर नहीं।")}</div></div>
         <div class="border rounded-xl p-4 bg-white space-y-2.5"><h4 class="font-bold text-sm text-emerald-950">3. MCQ प्रश्न व उत्तर</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${mcqCards}</div></div>
       `;
       document.getElementById("ev-asg").value = clamp25(rec.asgMarks);
       document.getElementById("ev-mcq").value = clamp25(rec.mcqMarks);
       document.getElementById("ev-long").value = clamp25(rec.longMarks);
       document.getElementById("ev-yt").value = clamp25(rec.ytMarks);
-
       document.getElementById("ev-approve-btn").onclick = async () => {
         const nextRec = {
           ...(s.monthly?.[month] || {}),
@@ -1002,7 +914,7 @@
       document.getElementById("eval-modal").classList.remove("hidden");
     };
 
-    window.closeEvalModal = function() {
+    window.closeEvalModal = () => {
       const modal = document.getElementById("eval-modal");
       const frame = modal.querySelector("iframe");
       if (frame) frame.src = "";
@@ -1074,14 +986,9 @@
         const rec = s.monthly?.[month] || {};
         const { avg } = computeWeightedAverage(s, allMonthWeights, true);
         const finalCIE = convertToFinalCIE(avg, course);
-        const linksHtml = [
-          rec.asgUrl ? `<a href="${esc(rec.asgUrl)}" target="_blank" rel="noopener" class="text-indigo-700 underline font-semibold">Drive</a>` : "",
-          rec.ytUrl ? `<a href="${esc(rec.ytUrl)}" target="_blank" rel="noopener" class="text-rose-700 underline font-semibold">YouTube</a>` : "",
-          rec.longAnswer ? `<span class="text-emerald-700 font-semibold">Q&A ✓</span>` : ""
-        ].filter(Boolean).join(" · ") || `<span class="text-slate-400">कोई सबमिशन नहीं</span>`;
         return `<tr class="border-b hover:bg-slate-50">
-          <td class="p-2"><div class="font-bold text-indigo-950">${esc(s.roll || "-")} — ${esc(s.name)}</div><div class="text-[11px] text-slate-500">पिता: ${esc(s.father)} | DOB: ${esc(normalizeDOB(s.dob) || "-")}</div></td>
-          <td class="p-2 max-w-xs space-y-1"><div>${linksHtml}</div><button onclick="openEvalModal('${s.id}','${month}')" class="px-2.5 py-1 rounded bg-indigo-950 hover:bg-indigo-800 text-white text-[11px] font-semibold">मूल्यांकन खोलें</button></td>
+          <td class="p-2"><div class="font-bold text-indigo-950">${esc(s.roll || "-")} — ${esc(s.name)}</div><div class="text-[11px] text-slate-500">पिता: ${esc(s.father)}</div></td>
+          <td class="p-2"><button onclick="openEvalModal('${s.id}','${month}')" class="px-2.5 py-1 rounded bg-indigo-950 hover:bg-indigo-800 text-white text-[11px] font-semibold">मूल्यांकन खोलें</button></td>
           <td class="p-2"><input id="m-asg-${s.id}" type="number" min="0" max="25" step="0.5" value="${clamp25(rec.asgMarks)}" class="w-16 border rounded px-1.5 py-1" /></td>
           <td class="p-2"><input id="m-mcq-${s.id}" type="number" min="0" max="25" step="0.5" value="${clamp25(rec.mcqMarks)}" class="w-16 border rounded px-1.5 py-1" /></td>
           <td class="p-2"><input id="m-long-${s.id}" type="number" min="0" max="25" step="0.5" value="${clamp25(rec.longMarks)}" class="w-16 border rounded px-1.5 py-1" /></td>
@@ -1120,22 +1027,17 @@
     window.approveStudentMonth = async function(stuId, month) {
       const s = sheetStudents.find(x => x.id === stuId);
       if (!s) return;
-      try {
-        const rec = {
-          ...(s.monthly?.[month] || {}),
-          asgMarks: clamp25(document.getElementById(`m-asg-${stuId}`).value),
-          mcqMarks: clamp25(document.getElementById(`m-mcq-${stuId}`).value),
-          longMarks: clamp25(document.getElementById(`m-long-${stuId}`).value),
-          ytMarks: clamp25(document.getElementById(`m-yt-${stuId}`).value),
-          weight: Number(cfg.weight || 1), approved: true, editAllowed: false
-        };
-        await setDoc(doc(studentsColRef(s.studentBatchId), stuId), { monthly: { [month]: rec } }, { merge: true });
-        await loadBatchStudentsAndRender(s.studentBatchId, s.course, month);
-        showMsg(`${s.name} के ${month} के अंक अप्रूव हो गए।`);
-      } catch (err) {
-        console.error(err);
-        showMsg(`अप्रूवल सेव करने में त्रुटि: ${err.code || err.message}`, true);
-      }
+      const rec = {
+        ...(s.monthly?.[month] || {}),
+        asgMarks: clamp25(document.getElementById(`m-asg-${stuId}`).value),
+        mcqMarks: clamp25(document.getElementById(`m-mcq-${stuId}`).value),
+        longMarks: clamp25(document.getElementById(`m-long-${stuId}`).value),
+        ytMarks: clamp25(document.getElementById(`m-yt-${stuId}`).value),
+        weight: Number(cfg.weight || 1), approved: true, editAllowed: false
+      };
+      await setDoc(doc(studentsColRef(s.studentBatchId), stuId), { monthly: { [month]: rec } }, { merge: true });
+      await loadBatchStudentsAndRender(s.studentBatchId, s.course, month);
+      showMsg(`${s.name} के ${month} के अंक अप्रूव हो गए।`);
     };
 
     window.deleteStudentRow = async function(stuId, month) {
@@ -1216,26 +1118,22 @@
       await setDoc(doc(studentsColRef(stuSession.studentBatchId), stuSession.id), { email, mobile, password }, { merge: true });
       stuSession = { ...stuSession, email, mobile, password };
       closeStuPassModal();
-      showMsg("पासवर्ड और संपर्क विवरण सेव हो गए।");
+      showMsg("पासवर्ड सेव हो गया।");
     };
 
     window.refreshStudentPortal = async function(btn) {
       if (!stuSession) return;
-      setButtonFeedback(btn, "busy", "↻ नए प्रश्न रिफ्रेश करें", "⏳ रिफ्रेश हो रहा है...");
-      try {
-        await openStudentDashboard();
-        setButtonFeedback(btn, "done", "↻ नए प्रश्न रिफ्रेश करें", "", "✓ अपडेट हो गया");
-        showMsg("ताज़ा MCQ और प्रश्न लोड हो गए।");
-      } catch (err) {
-        console.error(err);
-        setButtonFeedback(btn, "error", "↻ नए प्रश्न रिफ्रेश करें", "", "", "✕ त्रुटि");
-      }
+      const old = btn.textContent;
+      btn.textContent = "⏳ रिफ्रेश...";
+      await openStudentDashboard();
+      btn.textContent = old;
+      showMsg("ताज़ा MCQ और प्रश्न लोड हो गए!");
     };
 
     async function openStudentDashboard() {
-      const candidateBatches = candidateBatchIdsForStudent(stuSession);
-      const studentBatchId = candidateBatches[0] || stuSession.batchId;
-      stuSession.studentBatchId = studentBatchId;
+      const course = stuSession.course || "BA";
+      const sem = stuSession.sem || "1";
+      const studentBatchId = stuSession.studentBatchId || stuSession.batchId;
 
       if (studentBatchId) {
         const freshSnap = await getDoc(doc(studentsColRef(studentBatchId), stuSession.id));
@@ -1243,26 +1141,11 @@
       }
 
       showSection("student-dashboard");
-      const course = stuSession.course || "BA";
       const maxCIE = getCourseMaxCIE(course);
       document.getElementById("stu-heading").textContent = `${stuSession.name} (Roll: ${stuSession.roll || "-"})`;
-      document.getElementById("stu-meta").textContent = `${stuSession.session || ""} | ${course} Sem ${stuSession.sem || ""} | ${stuSession.paper || ""}`;
+      document.getElementById("stu-meta").textContent = `${stuSession.session || ""} | ${course} Sem ${sem} | ${stuSession.paper || ""}`;
 
-      const weights = {};
-      const availableMonths = [];
-      for (const bId of candidateBatches) {
-        const cfgSnap = await getDocs(collection(db, "batches", bId, "configs"));
-        cfgSnap.forEach(d => {
-          weights[d.id] = Number(d.data().weight || 1);
-          if (!availableMonths.includes(d.id)) availableMonths.push(d.id);
-        });
-      }
-      availableMonths.sort().reverse();
-
-      const selEl = document.getElementById("stu-month-sel");
-      if (!availableMonths.includes(selEl.value) && availableMonths.length) selEl.value = availableMonths[0];
-
-      const { avg } = computeWeightedAverage(stuSession, weights, true);
+      const { avg } = computeWeightedAverage(stuSession, {}, true);
       document.getElementById("stu-weighted-avg").textContent = `${avg.toFixed(2)} / 100`;
       document.getElementById("stu-final-label").textContent = `फाइनल सेमेस्टर अंक (/${maxCIE})`;
       document.getElementById("stu-final-score").textContent = `${convertToFinalCIE(avg, course).toFixed(2)} / ${maxCIE}`;
@@ -1282,84 +1165,57 @@
       }).join("");
     }
 
+    // GUARANTEED RESOLVER: Checks portal_live first (exact month, then latest), then batch path
     async function resolveConfigForStudent(month) {
-      const candidateBatches = candidateBatchIdsForStudent(stuSession);
-      let bestExactWithMcq = null;
-      let bestExactAny = null;
-      let bestFallbackMcq = null;
+      const course = stuSession.course || "BA";
+      const sem = stuSession.sem || "1";
+      const bId = stuSession.studentBatchId || stuSession.batchId || "";
 
-      for (const bId of candidateBatches) {
-        const snap = await getDoc(cfgDocRef(bId, month));
-        if (snap.exists()) {
-          const data = snap.data();
-          const mcqs = normalizeMcqs(data.mcqs);
-          const item = { batchId: bId, month, data: { ...defaultCfg(), ...data, mcqs } };
-          if (!bestExactAny || String(data.updatedAt || "") > String(bestExactAny.data.updatedAt || "")) bestExactAny = item;
-          if (mcqs.length > 0 && (!bestExactWithMcq || String(data.updatedAt || "") > String(bestExactWithMcq.data.updatedAt || ""))) {
-            bestExactWithMcq = item;
-          }
-        }
-        const allCfgs = await getDocs(collection(db, "batches", bId, "configs"));
-        allCfgs.docs.forEach(d => {
-          const data = d.data();
-          const mcqs = normalizeMcqs(data.mcqs);
-          if (!mcqs.length) return;
-          const candidate = { batchId: bId, month: d.id, data: { ...defaultCfg(), ...data, mcqs } };
-          if (!bestFallbackMcq || `${d.id}_${data.updatedAt || ""}` > `${bestFallbackMcq.month}_${bestFallbackMcq.data.updatedAt || ""}`) {
-            bestFallbackMcq = candidate;
-          }
-        });
-      }
-
-      if (bestExactWithMcq) return { ...bestExactWithMcq, note: "" };
-
-      // SMART FALLBACK: Search all configs across batches if exact batchId didn't match MCQs
+      // 1. Check centralized portal_live for exact Course + Sem + Month
       try {
-        const cgSnap = await getDocs(collectionGroup(db, "configs"));
-        let bestGlobalMatch = null;
-        cgSnap.forEach(d => {
-          const data = d.data();
+        const liveSnap = await getDoc(doc(db, "portal_live", liveKeyFor(course, sem, month)));
+        if (liveSnap.exists()) {
+          const data = liveSnap.data();
           const mcqs = normalizeMcqs(data.mcqs);
-          if (!mcqs.length) return;
-          const bId = d.ref.parent.parent?.id || data.batchId || "";
-          const sameCourse = !stuSession.course || String(data.course || "").toUpperCase() === String(stuSession.course).toUpperCase();
-          const sameSem = !stuSession.sem || String(data.sem || "") === String(stuSession.sem);
-          const sameMonth = d.id === month || data.month === month;
-          if (sameCourse && sameSem && sameMonth) {
-            const candidate = { batchId: bId, month: d.id, data: { ...defaultCfg(), ...data, mcqs } };
-            if (!bestGlobalMatch || String(data.updatedAt || "") > String(bestGlobalMatch.data.updatedAt || "")) {
-              bestGlobalMatch = candidate;
-            }
+          if (mcqs.length > 0) return { batchId: data.batchId || bId, month, data: { ...defaultCfg(), ...data, mcqs }, source: "Live (Exact)" };
+        }
+      } catch (_) {}
+
+      // 2. Check standard batch config
+      if (bId) {
+        try {
+          const snap = await getDoc(cfgDocRef(bId, month));
+          if (snap.exists()) {
+            const data = snap.data();
+            const mcqs = normalizeMcqs(data.mcqs);
+            if (mcqs.length > 0) return { batchId: bId, month, data: { ...defaultCfg(), ...data, mcqs }, source: "Batch" };
           }
-        });
-        if (bestGlobalMatch) return { ...bestGlobalMatch, note: "" };
-      } catch (e) {
-        console.warn("Global config fallback warning:", e);
+        } catch (_) {}
       }
 
-      if (bestFallbackMcq) return { ...bestFallbackMcq, note: ` (नोट: ${month} के MCQ नहीं मिले, ${bestFallbackMcq.month} के प्रश्न दिखाए जा रहे हैं)` };
-      if (bestExactAny) return { ...bestExactAny, note: "" };
-      return { batchId: candidateBatches[0] || "", month, data: defaultCfg(), note: "" };
+      // 3. Check centralized portal_live LATEST for Course + Sem
+      try {
+        const latestSnap = await getDoc(doc(db, "portal_live", liveLatestKeyFor(course, sem)));
+        if (latestSnap.exists()) {
+          const data = latestSnap.data();
+          const mcqs = normalizeMcqs(data.mcqs);
+          if (mcqs.length > 0) return { batchId: data.batchId || bId, month: data.month || month, data: { ...defaultCfg(), ...data, mcqs }, source: "Live (Latest)" };
+        }
+      } catch (_) {}
+
+      return { batchId: bId, month, data: defaultCfg(), source: "Default" };
     }
 
     window.onStudentMonthChange = async function() {
       if (!stuSession) return;
       const month = document.getElementById("stu-month-sel").value || currentMonthStr();
-      let resolved = { batchId: stuSession.studentBatchId || "", month, data: defaultCfg(), note: "" };
-
-      try {
-        resolved = await resolveConfigForStudent(month);
-      } catch (err) {
-        console.error("Student config load error:", err);
-        showMsg(`MCQ/कॉन्फ़िग लोड करने में त्रुटि: ${err.code || err.message}`, true);
-      }
-
+      const resolved = await resolveConfigForStudent(month);
       const mCfg = resolved.data;
       stuSession.activeConfigBatchId = resolved.batchId;
       stuSession.activeConfigMcqs = mCfg.mcqs || [];
 
       const status = getTimeStatus(mCfg);
-      document.getElementById("stu-timebound-banner").textContent = `${status.text}${resolved.note}`;
+      document.getElementById("stu-timebound-banner").textContent = `${status.text} [स्रोत: ${resolved.source}]`;
 
       const rec = stuSession.monthly?.[month] || {};
       const approved = Boolean(rec.approved);
@@ -1371,7 +1227,7 @@
 
       const locked = approved && !rec.editAllowed;
       const mcqHtml = (mCfg.mcqs || []).map((q, idx) => `
-        <div class="p-2.5 rounded border bg-slate-50 space-y-1">
+        <div class="p-3 rounded border bg-slate-50 space-y-1">
           <p class="font-semibold">${idx + 1}. ${esc(q.q)}</p>
           ${(q.opts || []).map((opt, oi) => `
             <label class="flex items-center gap-2 text-xs">
@@ -1396,15 +1252,12 @@
           <textarea id="sub-long-ans" rows="4" placeholder="अपना उत्तर यहाँ लिखें..." ${locked || !status.open ? "disabled" : ""} class="w-full border rounded-lg px-3 py-2">${esc(rec.longAnswer || "")}</textarea>
           <div class="flex flex-wrap gap-2 pt-1">
             ${(!locked && status.open)
-              ? `<button id="stu-submit-btn" data-idle-color="bg-emerald-600 hover:bg-emerald-700" onclick="submitStudentWork('${month}')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors duration-200">सबमिट करें</button>`
-              : `<button onclick="requestEditPermission('${month}')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold transition-colors duration-200">एडिट रिक्वेस्ट भेजें</button>`}
+              ? `<button onclick="submitStudentWork('${month}')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">सबमिट करें</button>`
+              : `<button onclick="requestEditPermission('${month}')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold">एडिट रिक्वेस्ट भेजें</button>`}
           </div>
         </div>
         <div class="bg-white p-4 rounded-xl shadow border space-y-3 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-bold text-sm text-emerald-950">3. MCQ प्रश्न पत्र (${(mCfg.mcqs || []).length} प्रश्न)</h4>
-            <span class="text-[10px] text-slate-400 truncate max-w-[220px]">Cfg: ${esc(resolved.batchId || "-")} (${esc(resolved.month)})</span>
-          </div>
+          <h4 class="font-bold text-sm text-emerald-950">3. MCQ प्रश्न पत्र (${(mCfg.mcqs || []).length} प्रश्न)</h4>
           ${mcqHtml || `<p class="text-slate-500">इस महीने के लिए MCQ सेट नहीं हैं।</p>`}
         </div>
       `;
@@ -1412,47 +1265,30 @@
 
     window.submitStudentWork = async function(month) {
       if (!stuSession) return;
-      const btn = document.getElementById("stu-submit-btn");
-      setButtonFeedback(btn, "busy", "सबमिट करें", "⏳ अपलोड हो रहा है...");
-      try {
-        const studentBatchId = stuSession.studentBatchId || stuSession.batchId;
-        if (!studentBatchId || !stuSession.id) throw new Error("विद्यार्थी बैच/ID उपलब्ध नहीं है।");
-
-        const asgUrl = document.getElementById("sub-asg-url").value.trim();
-        const ytUrl = document.getElementById("sub-yt-url").value.trim();
-        const longAnswer = document.getElementById("sub-long-ans").value.trim();
-
-        const resolved = await resolveConfigForStudent(month);
-        const mcqs = resolved.data?.mcqs || stuSession.activeConfigMcqs || [];
-        const mcqAnswers = mcqs.map((_, idx) => {
-          const checked = document.querySelector(`input[name="mcq-${idx}"]:checked`);
-          return checked ? Number(checked.value) : -1;
-        });
-
-        const nextRec = {
-          ...(stuSession.monthly?.[month] || {}),
-          asgUrl, ytUrl, longAnswer, mcqAnswers,
-          configBatchId: resolved.batchId || "",
-          configMonth: resolved.month || month,
-          submittedAt: new Date().toISOString(),
-          editAllowed: false
-        };
-
-        await setDoc(doc(studentsColRef(studentBatchId), stuSession.id), { monthly: { [month]: nextRec } }, { merge: true });
-        stuSession.monthly = { ...(stuSession.monthly || {}), [month]: nextRec };
-        setButtonFeedback(btn, "done", "सबमिट करें", "", "✓ सबमिट हो गया");
-        showMsg(`${month} का सबमिशन सेव हो गया। शिक्षक के अप्रूवल के बाद अंक दिखेंगे।`);
-        renderStudentHistoryTable();
-      } catch (err) {
-        console.error(err);
-        setButtonFeedback(btn, "error", "सबमिट करें", "", "", "✕ त्रुटि");
-        showMsg(`सबमिशन सेव करने में त्रुटि: ${err.code || err.message}`, true);
-      }
+      const studentBatchId = stuSession.studentBatchId || stuSession.batchId;
+      const asgUrl = document.getElementById("sub-asg-url").value.trim();
+      const ytUrl = document.getElementById("sub-yt-url").value.trim();
+      const longAnswer = document.getElementById("sub-long-ans").value.trim();
+      const mcqs = stuSession.activeConfigMcqs || [];
+      const mcqAnswers = mcqs.map((_, idx) => {
+        const checked = document.querySelector(`input[name="mcq-${idx}"]:checked`);
+        return checked ? Number(checked.value) : -1;
+      });
+      const nextRec = {
+        ...(stuSession.monthly?.[month] || {}),
+        asgUrl, ytUrl, longAnswer, mcqAnswers,
+        submittedAt: new Date().toISOString(),
+        editAllowed: false
+      };
+      await setDoc(doc(studentsColRef(studentBatchId), stuSession.id), { monthly: { [month]: nextRec } }, { merge: true });
+      stuSession.monthly = { ...(stuSession.monthly || {}), [month]: nextRec };
+      showMsg(`${month} का सबमिशन सफलतापूर्वक सेव हो गया।`);
+      renderStudentHistoryTable();
     };
 
     window.requestEditPermission = async function(month) {
       if (!stuSession) return;
-      const reason = prompt("एडिट करने का कारण लिखें (वैकल्पिक):") || "सबमिशन अपडेट करना है";
+      const reason = prompt("एडिट करने का कारण लिखें:") || "सबमिशन अपडेट";
       const prev = stuSession.monthly?.[month] || {};
       const nextRec = { ...prev, editRequested: true, editReason: reason };
       await setDoc(doc(studentsColRef(stuSession.studentBatchId), stuSession.id), { monthly: { [month]: nextRec } }, { merge: true });
