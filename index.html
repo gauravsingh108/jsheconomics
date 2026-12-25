@@ -382,6 +382,8 @@
       measurementId: "G-ZNX3DNWPYW"
     };
 
+    const ADMIN_MAIL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDJo4x3pHx5QBA1APaLQr1ZJyQxkhxvj9qSy_PBiNO1k1FKs4nO2p0Y-DqJd15wGZt/exec";
+
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -575,10 +577,17 @@
       if (!recEmail) {
         return showMsg("अभी कोई रिकवरी ईमेल सेट नहीं है। डिफ़ॉल्ट PIN 1234 से लॉगिन कर 'एडमिन सेटिंग' में ईमेल सेव करें।", true);
       }
-      const subject = encodeURIComponent("CIE Portal - Admin Password Recovery");
-      const body = encodeURIComponent(`नमस्ते,\n\nआपके J.S. Hindu P.G. College CIE Portal का एडमिन PIN/पासवर्ड है: ${savedPin}\n\nधन्यवाद।`);
-      window.location.href = `mailto:${recEmail}?subject=${subject}&body=${body}`;
-      showMsg(`रिकवरी ईमेल (${recEmail}) के लिए मेल ड्राफ्ट खुल गया है।`);
+      try {
+        await fetch(ADMIN_MAIL_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: recEmail, pin: savedPin })
+        });
+        showMsg(`आपके रिकवरी ईमेल (${recEmail}) पर एडमिन PIN भेज दिया गया है। कृपया अपना इनबॉक्स/स्पैम फोल्डर जांचें।`);
+      } catch (err) {
+        showMsg("ईमेल भेजने में समस्या आई। कृपया बाद में प्रयास करें।", true);
+      }
     };
 
     window.openAdminSettingsModal = async function() {
