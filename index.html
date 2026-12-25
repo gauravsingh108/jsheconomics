@@ -425,7 +425,7 @@
       startAt: "", deadlineAt: "", checkDate: "", weight: 1,
       asgTopic: "असाइनमेंट का Google Drive लिंक सबमिट करें। (25 अंक)",
       ytTopic: "अर्थशास्त्र विषय पर YouTube वीडियो लिंक दें। (25 अंक)",
-      mcqs: [{ q: "मांग का नियम क्या दर्शाता है?", opts: ["सीधा संबंध", "विपरीत संबंध", "स्थिरता"], ans: 1 }],
+      mcqs: [],
       longQuestions: ["भारतीय अर्थव्यवस्था की प्रमुख चुनौतियों का विश्लेषण कीजिए।"]
     });
 
@@ -482,8 +482,7 @@
     }
 
     const PUBLISH_IDLE_TEXT = "चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें";
-    const pubBtn = document.getElementById("publish-cfg-btn");
-    pubBtn.dataset.idleColor = "bg-purple-700 hover:bg-purple-800";
+    document.getElementById("publish-cfg-btn").dataset.idleColor = "bg-purple-700 hover:bg-purple-800";
     document.getElementById("add-paper-btn").dataset.idleColor = "bg-indigo-700 hover:bg-indigo-800";
     document.getElementById("add-stu-btn").dataset.idleColor = "bg-indigo-700 hover:bg-indigo-800";
     document.getElementById("import-stu-btn").dataset.idleColor = "bg-emerald-600 hover:bg-emerald-700";
@@ -542,7 +541,7 @@
       el.className = `p-3 rounded-lg text-sm font-medium border ${isError ? "bg-rose-50 text-rose-900 border-rose-300" : "bg-emerald-50 text-emerald-900 border-emerald-300"}`;
       el.classList.remove("hidden");
       clearTimeout(showMsg._t);
-      showMsg._t = setTimeout(() => el.classList.add("hidden"), 6000);
+      showMsg._t = setTimeout(() => el.classList.add("hidden"), 7000);
     }
 
     window.showSection = function(id) {
@@ -647,12 +646,13 @@
 
     function candidateBatchIdsForStudent(stu) {
       const ids = [];
-      if (stu.batchId) ids.push(stu.batchId);
+      if (stu.studentBatchId) ids.push(stu.studentBatchId);
+      if (stu.batchId && !ids.includes(stu.batchId)) ids.push(stu.batchId);
       if (stu.session && stu.course && stu.sem && stu.paper) {
         const computed = batchDocId(stu.session, stu.course, stu.sem, stu.paper);
         if (!ids.includes(computed)) ids.push(computed);
       }
-      return ids;
+      return ids.filter(Boolean);
     }
 
     async function notifyMailScript(payload) {
@@ -737,7 +737,7 @@
       } catch (err) {
         console.error(err);
         setButtonFeedback(btn, "error", "+ नया पेपर जोड़ें", "", "", "✕ त्रुटि");
-        showMsg("पेपर जोड़ने में त्रुटि आई।", true);
+        showMsg(`पेपर जोड़ने में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
@@ -814,17 +814,17 @@
 
         const timeLabel = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
         setButtonFeedback(btn, "done", PUBLISH_IDLE_TEXT, "", `✓ पब्लिश हो गया (${mcqs.length} MCQ · ${timeLabel})`);
-        showMsg(`${month} के लिए ${mcqs.length} MCQ और चारों सेक्शन पब्लिश हो गए।`);
+        showMsg(`${month} के लिए ${mcqs.length} MCQ और चारों सेक्शन (${batchId}) पब्लिश हो गए।`);
       } catch (err) {
         console.error(err);
         setButtonFeedback(btn, "error", PUBLISH_IDLE_TEXT, "", "", "✕ पब्लिश असफल");
-        showMsg("कॉन्फ़िग पब्लिश करने में त्रुटि आई।", true);
+        showMsg(`कॉन्फ़िग पब्लिश करने में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
     async function loadBatchStudentsAndRender(batchId, course, month) {
       const snap = await getDocs(studentsColRef(batchId));
-      sheetStudents = snap.docs.map(d => ({ id: d.id, batchId, course, ...d.data() }));
+      sheetStudents = snap.docs.map(d => ({ id: d.id, batchId, studentBatchId: batchId, course, ...d.data() }));
       sheetStudents.sort((a, b) => String(a.roll || "999999").localeCompare(String(b.roll || "999999"), undefined, { numeric: true }));
       renderEditRequests(month);
       renderSheetTable(course, month);
@@ -853,7 +853,7 @@
       } catch (err) {
         console.error(err);
         setButtonFeedback(btn, "error", "+ जोड़ें", "", "", "✕ त्रुटि");
-        showMsg("विद्यार्थी जोड़ने में त्रुटि आई।", true);
+        showMsg(`विद्यार्थी जोड़ने में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
@@ -895,7 +895,7 @@
       } catch (err) {
         console.error(err);
         setButtonFeedback(btn, "error", "CSV/Excel इम्पोर्ट", "", "", "✕ त्रुटि");
-        showMsg("इम्पोर्ट करने में त्रुटि आई।", true);
+        showMsg(`इम्पोर्ट करने में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
@@ -921,20 +921,20 @@
             if (s > bestScore) { bestScore = s; best = c; }
           }
           if (best && bestScore >= 0.55) {
-            await updateDoc(doc(studentsColRef(stu.batchId), stu.id), { roll: best.roll });
+            await updateDoc(doc(studentsColRef(stu.studentBatchId), stu.id), { roll: best.roll });
             matched++;
           }
         }
         const course = document.getElementById("adm-course").value;
         const month = document.getElementById("adm-month").value || currentMonthStr();
-        const batchId = sheetStudents[0]?.batchId || batchDocId(document.getElementById("adm-session").value, course, document.getElementById("adm-sem").value, document.getElementById("adm-paper").value);
+        const batchId = sheetStudents[0]?.studentBatchId || batchDocId(document.getElementById("adm-session").value, course, document.getElementById("adm-sem").value, document.getElementById("adm-paper").value);
         await loadBatchStudentsAndRender(batchId, course, month);
         setButtonFeedback(btn, "done", "Similarity से Roll मिलाएं", "", `✓ ${matched} मैच हुए`);
         showMsg(`${matched} विद्यार्थियों के Roll Number ऑटो-मैच हुए।`);
       } catch (err) {
         console.error(err);
         setButtonFeedback(btn, "error", "Similarity से Roll मिलाएं", "", "", "✕ त्रुटि");
-        showMsg("Roll मिलान में त्रुटि आई।", true);
+        showMsg(`Roll मिलान में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
@@ -991,9 +991,9 @@
           ytMarks: clamp25(document.getElementById("ev-yt").value),
           weight: Number(cfg.weight || 1), approved: true, editAllowed: false
         };
-        await updateDoc(doc(studentsColRef(s.batchId), s.id), { [`monthly.${month}`]: nextRec });
+        await setDoc(doc(studentsColRef(s.studentBatchId), s.id), { monthly: { [month]: nextRec } }, { merge: true });
         closeEvalModal();
-        await loadBatchStudentsAndRender(s.batchId, s.course, month);
+        await loadBatchStudentsAndRender(s.studentBatchId, s.course, month);
         showMsg(`${s.name} का मूल्यांकन सेव और अप्रूव हो गया।`);
       };
       document.getElementById("eval-modal").classList.remove("hidden");
@@ -1022,14 +1022,14 @@
       const id = document.getElementById("ed-id").value;
       const s = sheetStudents.find(x => x.id === id);
       if (!s) return;
-      await updateDoc(doc(studentsColRef(s.batchId), id), {
+      await updateDoc(doc(studentsColRef(s.studentBatchId), id), {
         name: document.getElementById("ed-name").value.trim(),
         father: document.getElementById("ed-father").value.trim(),
         roll: document.getElementById("ed-roll").value.trim(),
         dob: normalizeDOB(document.getElementById("ed-dob").value)
       });
       closeEditModal();
-      await loadBatchStudentsAndRender(s.batchId, s.course, document.getElementById("adm-month").value || currentMonthStr());
+      await loadBatchStudentsAndRender(s.studentBatchId, s.course, document.getElementById("adm-month").value || currentMonthStr());
       showMsg("विद्यार्थी की जानकारी अपडेट हो गई।");
     };
 
@@ -1044,8 +1044,8 @@
       const s = sheetStudents.find(x => x.id === stuId);
       if (!s) return;
       const rec = { ...(s.monthly?.[month] || {}), editRequested: false, editAllowed: allow, approved: allow ? false : Boolean(s.monthly?.[month]?.approved) };
-      await updateDoc(doc(studentsColRef(s.batchId), stuId), { [`monthly.${month}`]: rec });
-      await loadBatchStudentsAndRender(s.batchId, s.course, month);
+      await setDoc(doc(studentsColRef(s.studentBatchId), stuId), { monthly: { [month]: rec } }, { merge: true });
+      await loadBatchStudentsAndRender(s.studentBatchId, s.course, month);
       showMsg(allow ? "एडिट की अनुमति दे दी गई।" : "एडिट रिक्वेस्ट अस्वीकार कर दी गई।");
     };
 
@@ -1108,9 +1108,9 @@
         let correct = 0;
         (cfg.mcqs || []).forEach((q, idx) => { if (Number(mcqAnswers[idx]) === Number(q.ans)) correct++; });
         const mcqMarks = cfg.mcqs?.length ? Number(((correct / cfg.mcqs.length) * 25).toFixed(2)) : (rec.mcqMarks ?? 0);
-        await updateDoc(doc(studentsColRef(s.batchId), s.id), { [`monthly.${month}`]: { ...rec, asgMarks, ytMarks, longMarks, mcqMarks, weight: cfg.weight || 1 } });
+        await setDoc(doc(studentsColRef(s.studentBatchId), s.id), { monthly: { [month]: { ...rec, asgMarks, ytMarks, longMarks, mcqMarks, weight: cfg.weight || 1 } } }, { merge: true });
       }
-      await loadBatchStudentsAndRender(sheetStudents[0].batchId, course, month);
+      await loadBatchStudentsAndRender(sheetStudents[0].studentBatchId, course, month);
       showMsg("सभी विद्यार्थियों के AI ड्राफ्ट अंक तैयार हो गए।");
     };
 
@@ -1126,20 +1126,20 @@
           ytMarks: clamp25(document.getElementById(`m-yt-${stuId}`).value),
           weight: Number(cfg.weight || 1), approved: true, editAllowed: false
         };
-        await updateDoc(doc(studentsColRef(s.batchId), stuId), { [`monthly.${month}`]: rec });
-        await loadBatchStudentsAndRender(s.batchId, s.course, month);
+        await setDoc(doc(studentsColRef(s.studentBatchId), stuId), { monthly: { [month]: rec } }, { merge: true });
+        await loadBatchStudentsAndRender(s.studentBatchId, s.course, month);
         showMsg(`${s.name} के ${month} के अंक अप्रूव हो गए।`);
       } catch (err) {
         console.error(err);
-        showMsg("अप्रूवल सेव करने में त्रुटि आई।", true);
+        showMsg(`अप्रूवल सेव करने में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
     window.deleteStudentRow = async function(stuId, month) {
       const s = sheetStudents.find(x => x.id === stuId);
       if (!s || !confirm(`क्या आप ${s.name} को हटाना चाहते हैं?`)) return;
-      await deleteDoc(doc(studentsColRef(s.batchId), stuId));
-      await loadBatchStudentsAndRender(s.batchId, s.course, month);
+      await deleteDoc(doc(studentsColRef(s.studentBatchId), stuId));
+      await loadBatchStudentsAndRender(s.studentBatchId, s.course, month);
       showMsg("विद्यार्थी रिकॉर्ड हटा दिया गया।");
     };
 
@@ -1160,7 +1160,7 @@
       const snap = await getDocs(collectionGroup(db, "students"));
       for (const d of snap.docs) {
         const batchId = d.ref.parent.parent?.id || "";
-        const student = { id: d.id, batchId, ...d.data() };
+        const student = { id: d.id, batchId, studentBatchId: batchId, ...d.data() };
         if (predicate(student)) return student;
       }
       return null;
@@ -1191,7 +1191,7 @@
       const contact = document.getElementById("s-contact").value.trim();
       if (!contact) return showMsg("पहले ईमेल या मोबाइल नंबर डालें।", true);
       const found = await findStudentAcrossBatches(s => String(s.email || "").toLowerCase() === contact.toLowerCase() || String(s.mobile || "").toLowerCase() === contact.toLowerCase());
-      await setDoc(doc(collection(db, "passwordResetRequests")), { contact, studentName: found?.name || "", studentId: found?.id || "", batchId: found?.batchId || "", status: "pending", createdAt: new Date().toISOString() });
+      await setDoc(doc(collection(db, "passwordResetRequests")), { contact, studentName: found?.name || "", studentId: found?.id || "", batchId: found?.studentBatchId || found?.batchId || "", status: "pending", createdAt: new Date().toISOString() });
       showMsg("पासवर्ड रीसेट रिक्वेस्ट एडमिन को भेज दी गई है।");
     };
 
@@ -1210,7 +1210,7 @@
       const mobile = document.getElementById("sp-mobile").value.trim();
       const password = document.getElementById("sp-pass").value.trim();
       if (password.length < 4) return showMsg("पासवर्ड कम से कम 4 अक्षर का होना चाहिए।", true);
-      await updateDoc(doc(studentsColRef(stuSession.batchId), stuSession.id), { email, mobile, password });
+      await setDoc(doc(studentsColRef(stuSession.studentBatchId), stuSession.id), { email, mobile, password }, { merge: true });
       stuSession = { ...stuSession, email, mobile, password };
       closeStuPassModal();
       showMsg("पासवर्ड और संपर्क विवरण सेव हो गए।");
@@ -1231,11 +1231,13 @@
 
     async function openStudentDashboard() {
       const candidateBatches = candidateBatchIdsForStudent(stuSession);
-      const activeBatchId = candidateBatches[0] || stuSession.batchId;
-      stuSession.batchId = activeBatchId;
+      const studentBatchId = candidateBatches[0] || stuSession.batchId;
+      stuSession.studentBatchId = studentBatchId;
 
-      const freshSnap = await getDoc(doc(studentsColRef(activeBatchId), stuSession.id));
-      if (freshSnap.exists()) stuSession = { ...stuSession, ...freshSnap.data(), batchId: activeBatchId };
+      if (studentBatchId) {
+        const freshSnap = await getDoc(doc(studentsColRef(studentBatchId), stuSession.id));
+        if (freshSnap.exists()) stuSession = { ...stuSession, ...freshSnap.data(), studentBatchId };
+      }
 
       showSection("student-dashboard");
       const course = stuSession.course || "BA";
@@ -1277,47 +1279,59 @@
       }).join("");
     }
 
+    async function resolveConfigForStudent(month) {
+      const candidateBatches = candidateBatchIdsForStudent(stuSession);
+      let bestExactWithMcq = null;
+      let bestExactAny = null;
+      let bestFallbackMcq = null;
+
+      for (const bId of candidateBatches) {
+        const snap = await getDoc(cfgDocRef(bId, month));
+        if (snap.exists()) {
+          const data = snap.data();
+          const mcqs = normalizeMcqs(data.mcqs);
+          const item = { batchId: bId, month, data: { ...defaultCfg(), ...data, mcqs } };
+          if (!bestExactAny || String(data.updatedAt || "") > String(bestExactAny.data.updatedAt || "")) bestExactAny = item;
+          if (mcqs.length > 0 && (!bestExactWithMcq || String(data.updatedAt || "") > String(bestExactWithMcq.data.updatedAt || ""))) {
+            bestExactWithMcq = item;
+          }
+        }
+        const allCfgs = await getDocs(collection(db, "batches", bId, "configs"));
+        allCfgs.docs.forEach(d => {
+          const data = d.data();
+          const mcqs = normalizeMcqs(data.mcqs);
+          if (!mcqs.length) return;
+          const candidate = { batchId: bId, month: d.id, data: { ...defaultCfg(), ...data, mcqs } };
+          if (!bestFallbackMcq || `${d.id}_${data.updatedAt || ""}` > `${bestFallbackMcq.month}_${bestFallbackMcq.data.updatedAt || ""}`) {
+            bestFallbackMcq = candidate;
+          }
+        });
+      }
+
+      if (bestExactWithMcq) return { ...bestExactWithMcq, note: "" };
+      if (bestFallbackMcq) return { ...bestFallbackMcq, note: ` (नोट: ${month} के MCQ नहीं मिले, ${bestFallbackMcq.month} के प्रश्न दिखाए जा रहे हैं)` };
+      if (bestExactAny) return { ...bestExactAny, note: "" };
+      return { batchId: candidateBatches[0] || "", month, data: defaultCfg(), note: "" };
+    }
+
     window.onStudentMonthChange = async function() {
       if (!stuSession) return;
       const month = document.getElementById("stu-month-sel").value || currentMonthStr();
-      const candidateBatches = candidateBatchIdsForStudent(stuSession);
-      let mCfg = defaultCfg();
-      let resolvedBatchId = candidateBatches[0] || stuSession.batchId;
-      let fallbackNote = "";
+      let resolved = { batchId: stuSession.studentBatchId || "", month, data: defaultCfg(), note: "" };
 
       try {
-        let matchedSnap = null;
-        for (const bId of candidateBatches) {
-          const snap = await getDoc(cfgDocRef(bId, month));
-          if (snap.exists()) { matchedSnap = snap; resolvedBatchId = bId; break; }
-        }
-
-        if (matchedSnap) {
-          const data = matchedSnap.data();
-          mCfg = { ...defaultCfg(), ...data, mcqs: normalizeMcqs(data.mcqs) };
-        } else {
-          for (const bId of candidateBatches) {
-            const allCfgs = await getDocs(collection(db, "batches", bId, "configs"));
-            const foundDoc = allCfgs.docs
-              .map(d => ({ id: d.id, data: d.data(), mcqs: normalizeMcqs(d.data().mcqs) }))
-              .sort((a, b) => b.id.localeCompare(a.id))
-              .find(x => x.mcqs.length > 0);
-            if (foundDoc) {
-              mCfg = { ...defaultCfg(), ...foundDoc.data, mcqs: foundDoc.mcqs };
-              resolvedBatchId = bId;
-              fallbackNote = ` (नोट: ${month} के लिए अलग कॉन्फ़िग नहीं मिली, ${foundDoc.id} के MCQ दिखाए जा रहे हैं)`;
-              break;
-            }
-          }
-        }
+        resolved = await resolveConfigForStudent(month);
       } catch (err) {
         console.error("Student config load error:", err);
-        showMsg("MCQ/कॉन्फ़िग लोड करने में त्रुटि आई।", true);
+        showMsg(`MCQ/कॉन्फ़िग लोड करने में त्रुटि: ${err.code || err.message}`, true);
       }
 
-      stuSession.batchId = resolvedBatchId;
+      const mCfg = resolved.data;
+      stuSession.activeConfigBatchId = resolved.batchId;
+      stuSession.activeConfigMcqs = mCfg.mcqs || [];
+
       const status = getTimeStatus(mCfg);
-      document.getElementById("stu-timebound-banner").textContent = `${status.text}${fallbackNote}`;
+      document.getElementById("stu-timebound-banner").textContent = `${status.text}${resolved.note}`;
 
       const rec = stuSession.monthly?.[month] || {};
       const approved = Boolean(rec.approved);
@@ -1359,9 +1373,9 @@
           </div>
         </div>
         <div class="bg-white p-4 rounded-xl shadow border space-y-3 text-xs">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h4 class="font-bold text-sm text-emerald-950">3. MCQ प्रश्न पत्र (${(mCfg.mcqs || []).length} प्रश्न)</h4>
-            <span class="text-[10px] text-slate-400">Batch: ${esc(resolvedBatchId)}</span>
+            <span class="text-[10px] text-slate-400 truncate max-w-[220px]">Cfg: ${esc(resolved.batchId || "-")} (${esc(resolved.month)})</span>
           </div>
           ${mcqHtml || `<p class="text-slate-500">इस महीने के लिए MCQ सेट नहीं हैं।</p>`}
         </div>
@@ -1373,17 +1387,30 @@
       const btn = document.getElementById("stu-submit-btn");
       setButtonFeedback(btn, "busy", "सबमिट करें", "⏳ अपलोड हो रहा है...");
       try {
+        const studentBatchId = stuSession.studentBatchId || stuSession.batchId;
+        if (!studentBatchId || !stuSession.id) throw new Error("विद्यार्थी बैच/ID उपलब्ध नहीं है।");
+
         const asgUrl = document.getElementById("sub-asg-url").value.trim();
         const ytUrl = document.getElementById("sub-yt-url").value.trim();
         const longAnswer = document.getElementById("sub-long-ans").value.trim();
-        const cfgSnap = await getDoc(cfgDocRef(stuSession.batchId, month));
-        const mcqs = cfgSnap.exists() ? normalizeMcqs(cfgSnap.data().mcqs) : [];
+
+        const resolved = await resolveConfigForStudent(month);
+        const mcqs = resolved.data?.mcqs || stuSession.activeConfigMcqs || [];
         const mcqAnswers = mcqs.map((_, idx) => {
           const checked = document.querySelector(`input[name="mcq-${idx}"]:checked`);
           return checked ? Number(checked.value) : -1;
         });
-        const nextRec = { ...(stuSession.monthly?.[month] || {}), asgUrl, ytUrl, longAnswer, mcqAnswers, submittedAt: new Date().toISOString(), editAllowed: false };
-        await updateDoc(doc(studentsColRef(stuSession.batchId), stuSession.id), { [`monthly.${month}`]: nextRec });
+
+        const nextRec = {
+          ...(stuSession.monthly?.[month] || {}),
+          asgUrl, ytUrl, longAnswer, mcqAnswers,
+          configBatchId: resolved.batchId || "",
+          configMonth: resolved.month || month,
+          submittedAt: new Date().toISOString(),
+          editAllowed: false
+        };
+
+        await setDoc(doc(studentsColRef(studentBatchId), stuSession.id), { monthly: { [month]: nextRec } }, { merge: true });
         stuSession.monthly = { ...(stuSession.monthly || {}), [month]: nextRec };
         setButtonFeedback(btn, "done", "सबमिट करें", "", "✓ सबमिट हो गया");
         showMsg(`${month} का सबमिशन सेव हो गया। शिक्षक के अप्रूवल के बाद अंक दिखेंगे।`);
@@ -1391,7 +1418,7 @@
       } catch (err) {
         console.error(err);
         setButtonFeedback(btn, "error", "सबमिट करें", "", "", "✕ त्रुटि");
-        showMsg("सबमिशन सेव करने में त्रुटि आई।", true);
+        showMsg(`सबमिशन सेव करने में त्रुटि: ${err.code || err.message}`, true);
       }
     };
 
@@ -1400,7 +1427,7 @@
       const reason = prompt("एडिट करने का कारण लिखें (वैकल्पिक):") || "सबमिशन अपडेट करना है";
       const prev = stuSession.monthly?.[month] || {};
       const nextRec = { ...prev, editRequested: true, editReason: reason };
-      await updateDoc(doc(studentsColRef(stuSession.batchId), stuSession.id), { [`monthly.${month}`]: nextRec });
+      await setDoc(doc(studentsColRef(stuSession.studentBatchId), stuSession.id), { monthly: { [month]: nextRec } }, { merge: true });
       stuSession.monthly = { ...(stuSession.monthly || {}), [month]: nextRec };
       showMsg("एडिट रिक्वेस्ट शिक्षक को भेज दी गई है।");
     };
