@@ -515,17 +515,20 @@
 
     function parseMcqTextarea(text) {
       return String(text || "")
-        .split("\n")
+        .split(/\r?\n/)
         .map(line => line.trim())
         .filter(Boolean)
         .map(line => {
           const parts = line.split("|").map(s => s.trim());
+          if (parts.length < 2) return null;
           const q = parts[0] || "";
-          const opts = (parts[1] || "").split(/[,،]/).map(o => o.trim()).filter(Boolean);
-          const ans = opts.length ? Math.max(0, Math.min(opts.length - 1, Number(parts[2] ?? 0) || 0)) : 0;
-          return { q, opts, ans };
+          const optsStr = parts[1] || "";
+          const opts = optsStr.split(/[,،]+/).map(o => o.trim()).filter(Boolean);
+          const rawAns = parts[2] !== undefined ? parseInt(parts[2], 10) : 0;
+          const ans = opts.length ? Math.max(0, Math.min(opts.length - 1, isNaN(rawAns) ? 0 : rawAns)) : 0;
+          return q && opts.length >= 2 ? { q, opts, ans } : null;
         })
-        .filter(m => m.q && m.opts.length >= 2);
+        .filter(Boolean);
     }
 
     function getYouTubeEmbedUrl(url) {
@@ -808,7 +811,7 @@
           updatedAt: nowIso
         };
 
-        await setDoc(cfgDocRef(batchId, month), newCfg, { merge: true });
+        await setDoc(cfgDocRef(batchId, month), newCfg);
         cfg = newCfg;
         allMonthWeights[month] = newCfg.weight;
 
@@ -1309,6 +1312,31 @@
       }
 
       if (bestExactWithMcq) return { ...bestExactWithMcq, note: "" };
+
+      // SMART FALLBACK: Search all configs across batches if exact batchId didn't match MCQs
+      try {
+        const cgSnap = await getDocs(collectionGroup(db, "configs"));
+        let bestGlobalMatch = null;
+        cgSnap.forEach(d => {
+          const data = d.data();
+          const mcqs = normalizeMcqs(data.mcqs);
+          if (!mcqs.length) return;
+          const bId = d.ref.parent.parent?.id || data.batchId || "";
+          const sameCourse = !stuSession.course || String(data.course || "").toUpperCase() === String(stuSession.course).toUpperCase();
+          const sameSem = !stuSession.sem || String(data.sem || "") === String(stuSession.sem);
+          const sameMonth = d.id === month || data.month === month;
+          if (sameCourse && sameSem && sameMonth) {
+            const candidate = { batchId: bId, month: d.id, data: { ...defaultCfg(), ...data, mcqs } };
+            if (!bestGlobalMatch || String(data.updatedAt || "") > String(bestGlobalMatch.data.updatedAt || "")) {
+              bestGlobalMatch = candidate;
+            }
+          }
+        });
+        if (bestGlobalMatch) return { ...bestGlobalMatch, note: "" };
+      } catch (e) {
+        console.warn("Global config fallback warning:", e);
+      }
+
       if (bestFallbackMcq) return { ...bestFallbackMcq, note: ` (नोट: ${month} के MCQ नहीं मिले, ${bestFallbackMcq.month} के प्रश्न दिखाए जा रहे हैं)` };
       if (bestExactAny) return { ...bestExactAny, note: "" };
       return { batchId: candidateBatches[0] || "", month, data: defaultCfg(), note: "" };
