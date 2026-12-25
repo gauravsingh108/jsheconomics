@@ -6,6 +6,33 @@
   <title>NEP-2020 CIE Monthly Evaluation Portal | J.S. Hindu P.G. College, Amroha</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    .mic-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .mic-wrap > input, .mic-wrap > textarea { padding-right: 2.35rem !important; width: 100%; }
+    .inline-mic-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      z-index: 10;
+    }
+    .mic-wrap.is-textarea .inline-mic-btn { top: 8px; transform: none; }
+    .inline-mic-btn:hover { background: #4338ca; color: #fff; }
+    .inline-mic-btn.listening { background: #e11d48; color: #fff; border-color: #be123c; animation: pulseMic 1s infinite; }
+    @keyframes pulseMic { 0%, 100% { box-shadow: 0 0 0 0 rgba(225,29,72,0.5); } 50% { box-shadow: 0 0 0 6px rgba(225,29,72,0); } }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
 
@@ -174,7 +201,7 @@
 
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t text-xs">
           <span class="font-bold text-slate-600" data-i18n="addPaperHint">इस सेमेस्टर में नया पेपर जोड़ें:</span>
-          <input id="new-paper-name" type="text" placeholder="जैसे: Rural Economics (Elective)" class="border rounded-lg px-3 py-1.5 w-64" />
+          <div class="w-64"><input id="new-paper-name" type="text" placeholder="जैसे: Rural Economics (Elective)" class="border rounded-lg px-3 py-1.5 w-full" /></div>
           <button id="add-paper-btn" onclick="addCustomPaper()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold" data-i18n="addPaperBtn">+ नया पेपर जोड़ें</button>
         </div>
       </div>
@@ -182,7 +209,7 @@
       <!-- Simultaneous 4-Task Setup Builder -->
       <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
         <div>
-          <h3 class="font-bold text-sm text-indigo-950" data-i18n="setupTitle">6. चारों परीक्षा सेक्शन एक साथ सेट करें (बोलकर लिखने की सुविधा उपलब्ध)</h3>
+          <h3 class="font-bold text-sm text-indigo-950" data-i18n="setupTitle">6. चारों परीक्षा सेक्शन एक साथ सेट करें (हर बॉक्स में 🎤 माइक उपलब्ध)</h3>
           <p class="text-slate-500" data-i18n="setupSub">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर तुरंत लाइव हो जाएगा।</p>
         </div>
 
@@ -207,34 +234,22 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="border rounded-lg p-3 bg-indigo-50/40 space-y-1.5">
-            <div class="flex justify-between items-center">
-              <label class="font-bold text-indigo-900" data-i18n="lblAsgSec">1. Drive Assignment टॉपिक व निर्देश (25 अंक)</label>
-              <button type="button" onclick="startVoiceTyping('cfg-asg', this)" class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-semibold" data-i18n="voiceBtn">🎤 बोलकर लिखें</button>
-            </div>
+            <label class="font-bold text-indigo-900" data-i18n="lblAsgSec">1. Drive Assignment टॉपिक व निर्देश (25 अंक)</label>
             <textarea id="cfg-asg" rows="2" class="w-full border rounded px-3 py-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-rose-50/40 space-y-1.5">
-            <div class="flex justify-between items-center">
-              <label class="font-bold text-rose-900" data-i18n="lblYtSec">2. YouTube Video विषय व निर्देश (25 अंक)</label>
-              <button type="button" onclick="startVoiceTyping('cfg-yt', this)" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-semibold" data-i18n="voiceBtn">🎤 बोलकर लिखें</button>
-            </div>
+            <label class="font-bold text-rose-900" data-i18n="lblYtSec">2. YouTube Video विषय व निर्देश (25 अंक)</label>
             <textarea id="cfg-yt" rows="2" class="w-full border rounded px-3 py-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-emerald-50/40 space-y-1.5">
             <div class="flex justify-between items-center gap-2">
               <label class="font-bold text-emerald-900" data-i18n="lblMcqSec">3. MCQ प्रश्न पत्र (हर लाइन 1 प्रश्न)</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="startVoiceTyping('cfg-mcq', this)" class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-semibold" data-i18n="voiceBtn">🎤 बोलकर लिखें</button>
-                <span id="mcq-live-count" class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">0 प्रश्न</span>
-              </div>
+              <span id="mcq-live-count" class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">0 प्रश्न</span>
             </div>
             <textarea id="cfg-mcq" rows="4" placeholder="प्रश्न | विकल्पA,विकल्पB,विकल्पC,विकल्पD | 0" class="w-full border rounded p-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-purple-50/40 space-y-1.5">
-            <div class="flex justify-between items-center">
-              <label class="font-bold text-purple-900" data-i18n="lblLongSec">4. Long Answer प्रश्न पत्र (25 अंक)</label>
-              <button type="button" onclick="startVoiceTyping('cfg-long', this)" class="px-2 py-0.5 rounded bg-purple-700 text-white text-[10px] font-semibold" data-i18n="voiceBtn">🎤 बोलकर लिखें</button>
-            </div>
+            <label class="font-bold text-purple-900" data-i18n="lblLongSec">4. Long Answer प्रश्न पत्र (25 अंक)</label>
             <textarea id="cfg-long" rows="4" class="w-full border rounded p-2 bg-white"></textarea>
           </div>
         </div>
@@ -406,6 +421,61 @@
     const ADMIN_MAIL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDJo4x3pHx5QBA1APaLQr1ZJyQxkhxvj9qSy_PBiNO1k1FKs4nO2p0Y-DqJd15wGZt/exec";
     const db = getFirestore(initializeApp(firebaseConfig));
 
+    // ---------- AUTO INLINE MIC ON EVERY TEXT INPUT / TEXTAREA ----------
+    function attachMicToInput(el) {
+      if (!el || el.dataset.micAttached === "1") return;
+      const tag = el.tagName.toLowerCase();
+      const type = (el.getAttribute("type") || "text").toLowerCase();
+      const allowed = tag === "textarea" || ["text", "search", "email", "tel", "url"].includes(type);
+      if (!allowed) return;
+      el.dataset.micAttached = "1";
+
+      const wrap = document.createElement("div");
+      wrap.className = `mic-wrap ${tag === "textarea" ? "is-textarea" : ""}`;
+      el.parentNode.insertBefore(wrap, el);
+      wrap.appendChild(el);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "inline-mic-btn";
+      btn.title = currentLang === "hi" ? "बोलकर लिखें" : "Voice Type";
+      btn.textContent = "🎤";
+      btn.onclick = (e) => {
+        e.preventDefault();
+        if (el.disabled || el.readOnly) return;
+        startVoiceTypingEl(el, btn);
+      };
+      wrap.appendChild(btn);
+    }
+
+    function attachMicToAllInputs(root = document) {
+      root.querySelectorAll("input, textarea").forEach(attachMicToInput);
+    }
+
+    function startVoiceTypingEl(el, btn) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showMsg(currentLang === "hi" ? "आपका ब्राउज़र वॉइस टाइपिंग सपोर्ट नहीं करता। कृपया Google Chrome इस्तेमाल करें।" : "Voice typing is not supported in this browser. Please use Google Chrome.", true);
+      const rec = new SR();
+      rec.lang = document.getElementById("voice-lang-sel").value || (currentLang === "hi" ? "hi-IN" : "en-IN");
+      rec.interimResults = false;
+      btn.classList.add("listening");
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        const isMcq = el.id === "cfg-mcq";
+        el.value = (el.value ? el.value + (isMcq ? "\n" : " ") : "") + transcript;
+        el.focus();
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      rec.onerror = () => showMsg(currentLang === "hi" ? "आवाज़ साफ़ नहीं मिली, कृपया दोबारा बोलें।" : "Could not capture speech clearly, please try again.", true);
+      rec.onend = () => { btn.classList.remove("listening"); };
+      rec.start();
+    }
+
+    // Automatically attach mics to all existing inputs and any dynamically added ones
+    attachMicToAllInputs(document);
+    const micObserver = new MutationObserver(() => attachMicToAllInputs(document));
+    micObserver.observe(document.body, { childList: true, subtree: true });
+
     // ---------- Bilingual UI Dictionary (Hindi + English) ----------
     let currentLang = "hi";
     const I18N = {
@@ -425,12 +495,12 @@
         adminSettingsBtn: "एडमिन सेटिंग (PIN/ईमेल)", lblSession: "1. सेशन (Year)", lblCourse: "2. कोर्स",
         lblSem: "3. सेमेस्टर", lblPaper: "4. पेपर", lblMonth: "5. महीना (Month)",
         addPaperHint: "इस सेमेस्टर में नया पेपर जोड़ें:", addPaperBtn: "+ नया पेपर जोड़ें",
-        setupTitle: "6. चारों परीक्षा सेक्शन एक साथ सेट करें (बोलकर लिखने की सुविधा उपलब्ध)",
+        setupTitle: "6. चारों परीक्षा सेक्शन एक साथ सेट करें (हर बॉक्स में 🎤 माइक उपलब्ध)",
         setupSub: "जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर तुरंत लाइव हो जाएगा।",
         lblStart: "सबमिशन प्रारंभ तिथि", lblDeadline: "अंतिम तिथि (Deadline)", lblCheckDate: "चेकिंग की अंतिम तिथि",
         lblWeight: "महीने का वेटेज (Weight)", lblAsgSec: "1. Drive Assignment टॉपिक व निर्देश (25 अंक)",
         lblYtSec: "2. YouTube Video विषय व निर्देश (25 अंक)", lblMcqSec: "3. MCQ प्रश्न पत्र (हर लाइन 1 प्रश्न)",
-        lblLongSec: "4. Long Answer प्रश्न पत्र (25 अंक)", voiceBtn: "🎤 बोलकर लिखें",
+        lblLongSec: "4. Long Answer प्रश्न पत्र (25 अंक)",
         publishBtn: "चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें",
         addStuTitle: "विद्यार्थी मैन्युअल जोड़ें / Excel अपलोड करें", addBtn: "+ जोड़ें",
         importBtn: "CSV/Excel इम्पोर्ट", rollMatchTitle: "Roll Numbers का ऑटो-मैच (Similarity)",
@@ -454,12 +524,12 @@
         adminSettingsBtn: "Admin Settings (PIN/Email)", lblSession: "1. Session (Year)", lblCourse: "2. Course",
         lblSem: "3. Semester", lblPaper: "4. Paper", lblMonth: "5. Month",
         addPaperHint: "Add new paper in this semester:", addPaperBtn: "+ Add Paper",
-        setupTitle: "6. Setup All 4 Evaluation Sections (Voice Typing Available)",
+        setupTitle: "6. Setup All 4 Evaluation Sections (🎤 Mic inside every box)",
         setupSub: "Topics/questions you enter here go live on the student dashboard immediately.",
         lblStart: "Submission Start Date", lblDeadline: "Deadline", lblCheckDate: "Checking Deadline",
         lblWeight: "Month Weight", lblAsgSec: "1. Drive Assignment Topic & Instructions (25 Marks)",
         lblYtSec: "2. YouTube Video Topic & Instructions (25 Marks)", lblMcqSec: "3. MCQ Paper (1 question per line)",
-        lblLongSec: "4. Long Answer Questions (25 Marks)", voiceBtn: "🎤 Voice Type",
+        lblLongSec: "4. Long Answer Questions (25 Marks)",
         publishBtn: "Save & Publish All 4 Sections",
         addStuTitle: "Add Student Manually / Upload Excel", addBtn: "+ Add",
         importBtn: "Import CSV/Excel", rollMatchTitle: "Auto-Match Roll Numbers (Similarity)",
@@ -593,29 +663,6 @@
       closeEvalModal();
       showSection("student-login");
       showMsg(currentLang === "hi" ? "लॉगआउट हो गया।" : "Logged out.");
-    };
-
-    // ---------- Bilingual Voice Typing (Hindi + English) ----------
-    window.startVoiceTyping = function(targetId, btn) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return showMsg(currentLang === "hi" ? "आपका ब्राउज़र वॉइस टाइपिंग सपोर्ट नहीं करता। कृपया Google Chrome इस्तेमाल करें।" : "Voice typing is not supported in this browser. Please use Google Chrome.", true);
-      const rec = new SR();
-      rec.lang = document.getElementById("voice-lang-sel").value || (currentLang === "hi" ? "hi-IN" : "en-IN");
-      rec.interimResults = false;
-      const oldTxt = btn.textContent;
-      btn.textContent = currentLang === "hi" ? "🎙️ सुन रहा हूँ..." : "🎙️ Listening...";
-      btn.disabled = true;
-      rec.onresult = e => {
-        const transcript = e.results[0][0].transcript;
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.value = (el.value ? el.value + (targetId === "cfg-mcq" ? "\n" : " ") : "") + transcript;
-          el.dispatchEvent(new Event("input"));
-        }
-      };
-      rec.onerror = () => showMsg(currentLang === "hi" ? "आवाज़ साफ़ नहीं मिली, कृपया दोबारा बोलें।" : "Could not capture speech clearly, please try again.", true);
-      rec.onend = () => { btn.textContent = oldTxt; btn.disabled = false; };
-      rec.start();
     };
 
     window.switchStuLoginTab = function(tab) {
@@ -1324,10 +1371,7 @@
           <input id="sub-asg-url" type="url" value="${esc(rec.asgUrl || "")}" placeholder="Paste Google Drive link" ${locked || !status.open ? "disabled" : ""} class="w-full border rounded-lg px-3 py-2" />
           <p class="text-slate-600"><b>YouTube:</b> ${esc(mCfg.ytTopic || "-")}</p>
           <input id="sub-yt-url" type="url" value="${esc(rec.ytUrl || "")}" placeholder="Paste YouTube video link" ${locked || !status.open ? "disabled" : ""} class="w-full border rounded-lg px-3 py-2" />
-          <div class="flex justify-between items-center pt-2">
-            <h4 class="font-bold text-sm text-purple-950">4. Long Answer</h4>
-            ${(!locked && status.open) ? `<button type="button" onclick="startVoiceTyping('sub-long-ans', this)" class="px-2.5 py-1 rounded bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-semibold">${I18N[currentLang].voiceBtn}</button>` : ""}
-          </div>
+          <h4 class="font-bold text-sm text-purple-950 pt-2">4. Long Answer</h4>
           <ul class="text-slate-700 space-y-1">${longHtml}</ul>
           <textarea id="sub-long-ans" rows="4" placeholder="Write or speak your answer here..." ${locked || !status.open ? "disabled" : ""} class="w-full border rounded-lg px-3 py-2">${esc(rec.longAnswer || "")}</textarea>
           <div class="flex flex-wrap gap-2 pt-1">
