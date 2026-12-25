@@ -74,7 +74,6 @@
         <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200"><p class="text-xs text-indigo-800 font-semibold">मासिक कुल (/100)</p><p id="sm-tot" class="text-2xl font-bold text-indigo-950">-</p></div>
       </div>
 
-      <!-- All 4 Tasks visible simultaneously -->
       <div id="stu-task-area" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
 
       <div class="bg-white p-5 rounded-xl shadow border overflow-x-auto space-y-2">
@@ -112,8 +111,8 @@
             <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold"></p>
           </div>
           <div class="flex gap-2">
-            <button onclick="exportSheetCSV()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV Export (Final CIE)</button>
-            <button onclick="logout()" class="bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
+            <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV Export (Final CIE)</button>
+            <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
           </div>
         </div>
 
@@ -159,11 +158,9 @@
 
       <!-- Simultaneous 4-Task Setup Builder -->
       <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-bold text-sm text-indigo-950">6. चारों परीक्षा सेक्शन एक साथ सेट करें (सभी विद्यार्थियों को तुरंत दिखेंगे)</h3>
-            <p class="text-slate-500">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर सबमिशन के लिए खुल जाएगा।</p>
-          </div>
+        <div>
+          <h3 class="font-bold text-sm text-indigo-950">6. चारों परीक्षा सेक्शन एक साथ सेट करें (सभी विद्यार्थियों को तुरंत दिखेंगे)</h3>
+          <p class="text-slate-500">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर सबमिशन के लिए खुल जाएगा।</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-amber-50 p-3 rounded-lg border border-amber-200">
@@ -218,9 +215,9 @@
             <input id="u-paper" placeholder="पेपर / नोट" class="border rounded px-2.5 py-2 sm:col-span-2" />
           </div>
           <div class="flex flex-wrap gap-2 items-center">
-            <button onclick="addStudent()" class="bg-indigo-700 text-white px-4 py-2 rounded-lg font-semibold">+ जोड़ें</button>
+            <button onclick="addStudent()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-semibold">+ जोड़ें</button>
             <input id="u-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
-            <button onclick="importRoster()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg font-semibold">CSV/Excel इम्पोर्ट</button>
+            <button onclick="importRoster()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold">CSV/Excel इम्पोर्ट</button>
           </div>
         </div>
 
@@ -229,15 +226,17 @@
           <p class="text-slate-600">CSV/Excel में <code>Name, Father, DOB, Roll</code> डालें — बिना-रोल वाले विद्यार्थियों को सिमिलरिटी से रोल नंबर मिल जाएगा।</p>
           <div class="flex flex-wrap gap-2 items-center">
             <input id="roll-match-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
-            <button onclick="autoMatchRollNumbers()" class="bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold">Similarity से Roll मिलाएं</button>
+            <button onclick="autoMatchRollNumbers()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-lg font-semibold">Similarity से Roll मिलाएं</button>
           </div>
         </div>
       </div>
 
-      <!-- Pending Edit Requests Panel -->
-      <div id="edit-requests-box" class="bg-amber-50 p-4 rounded-xl border border-amber-300 space-y-2 hidden">
+      <!-- Pending Edit Requests Panel (ALWAYS VISIBLE) -->
+      <div id="edit-requests-box" class="bg-amber-50 p-4 rounded-xl border border-amber-300 space-y-2">
         <h3 class="font-bold text-sm text-amber-950">विद्यार्थियों से प्राप्त एडिट रिक्वेस्ट (Pending Requests)</h3>
-        <div id="edit-requests-list" class="space-y-2 text-xs"></div>
+        <div id="edit-requests-list" class="space-y-2 text-xs">
+          <p class="text-amber-800 italic">इस महीने के लिए अभी कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>
+        </div>
       </div>
 
       <!-- Evaluation Sheet Table -->
@@ -245,7 +244,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <div>
             <h3 class="font-bold text-sm text-indigo-950">मूल्यांकन व अप्रूवल शीट (<span id="tbl-month-lbl"></span>)</h3>
-            <p class="text-[11px] text-slate-500">AI पहले ड्राफ्ट अंक देता है। जब आप <b>OK & Approve</b> दबाते हैं, तभी अंक फाइनल होकर विद्यार्थी को दिखते हैं।</p>
+            <p class="text-[11px] text-slate-500">AI ड्राफ्ट चेक से अंक तैयार होते हैं। जब आप <b>OK & Approve</b> दबाते हैं, तभी अंक फाइनल होकर विद्यार्थी को दिखते हैं।</p>
           </div>
           <button onclick="aiGradeSheet()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold">सभी का AI ड्राफ्ट चेक करें</button>
         </div>
@@ -270,9 +269,39 @@
     </section>
   </main>
 
+  <!-- Edit Student Modal -->
+  <div id="edit-stu-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
+      <h3 class="font-bold text-indigo-950 text-base">विद्यार्थी की जानकारी एडिट करें</h3>
+      <input id="ed-id" type="hidden" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">नाम</label>
+        <input id="ed-name" type="text" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">पिता का नाम</label>
+        <input id="ed-father" type="text" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">रोल नंबर</label>
+          <input id="ed-roll" type="text" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">जन्मतिथि (DOB)</label>
+          <input id="ed-dob" type="date" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold">रद्द करें</button>
+        <button onclick="saveEditedStudent()" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collectionGroup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collectionGroup, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDTlG9GUi4SUMXT_roHWkp-vbNKmzmkbWM",
@@ -614,19 +643,17 @@
         });
       });
 
-      const box = document.getElementById("edit-requests-box");
       const list = document.getElementById("edit-requests-list");
       if (!reqs.length) {
-        box.classList.add("hidden");
+        list.innerHTML = `<p class="text-amber-800 italic">इस महीने के लिए अभी कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>`;
         return;
       }
-      box.classList.remove("hidden");
       list.innerHTML = reqs.map(r => `
         <div class="bg-white p-2.5 rounded border flex flex-wrap justify-between items-center gap-2">
           <div><b>${esc(r.name)}</b> (Roll: ${esc(r.roll)}) ने <b>${esc(r.sec.toUpperCase())}</b> एडिट करने की अनुमति मांगी है: <span class="text-slate-600">"${esc(r.reason)}"</span></div>
           <div class="space-x-1">
-            <button onclick="allowStudentEdit('${r.stuId}','${r.sec}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-semibold">Allow Edit</button>
-            <button onclick="rejectStudentEdit('${r.stuId}','${r.sec}')" class="bg-red-500 text-white px-2.5 py-1 rounded font-semibold">Reject</button>
+            <button onclick="allowStudentEdit('${r.stuId}','${r.sec}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-semibold">Allow Edit</button>
+            <button onclick="rejectStudentEdit('${r.stuId}','${r.sec}')" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded font-semibold">Reject</button>
           </div>
         </div>
       `).join("");
@@ -634,13 +661,9 @@
 
     window.allowStudentEdit = async function(stuId, sec) {
       const c = getCtx();
-      const s = sheetStudents.find(x => x.id === stuId);
-      const prev = (s && s.monthly && s.monthly[c.month]) || {};
-      const nextReqs = { ...(prev.editRequests || {}), [sec]: { status: "approved" } };
-      const nextUnlocks = { ...(prev.unlocked || {}), [sec]: true };
       await updateDoc(doc(stuCol(c), stuId), {
-        [`monthly.${c.month}.editRequests`]: nextReqs,
-        [`monthly.${c.month}.unlocked`]: nextUnlocks
+        [`monthly.${c.month}.editRequests.${sec}.status`]: "approved",
+        [`monthly.${c.month}.unlocked.${sec}`]: true
       });
       await onAdminContextChange();
       showMsg(`${sec.toUpperCase()} एडिट करने की अनुमति दे दी गई।`);
@@ -648,11 +671,8 @@
 
     window.rejectStudentEdit = async function(stuId, sec) {
       const c = getCtx();
-      const s = sheetStudents.find(x => x.id === stuId);
-      const prev = (s && s.monthly && s.monthly[c.month]) || {};
-      const nextReqs = { ...(prev.editRequests || {}), [sec]: { status: "rejected" } };
       await updateDoc(doc(stuCol(c), stuId), {
-        [`monthly.${c.month}.editRequests`]: nextReqs
+        [`monthly.${c.month}.editRequests.${sec}.status`]: "rejected"
       });
       await onAdminContextChange();
       showMsg(`रिक्वेस्ट अस्वीकार कर दी गई।`);
@@ -675,7 +695,7 @@
             <td class="p-2">
               <b>Roll: ${esc(s.roll || "Pending")}</b> · ${esc(s.name)}<br/>
               <span class="text-slate-500">पिता: ${esc(s.father)} | DOB: ${esc(normalizeDOB(s.dob))}</span><br/>
-              <button onclick="editStudentInfo('${s.id}')" class="text-[10px] text-indigo-600 underline mt-0.5">Edit Info</button>
+              <button onclick="openEditModal('${s.id}')" class="text-[10px] text-indigo-600 underline mt-0.5">Edit Info</button>
             </td>
             <td class="p-2 text-[11px] space-y-0.5">
               <div>${mRec.driveLink && isDriveUrl(mRec.driveLink) ? `<a href="${esc(mRec.driveLink)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">Drive Link</a>` : "Drive: -"}</div>
@@ -699,42 +719,44 @@
       }).join("");
     }
 
-    window.editStudentInfo = async function(id) {
+    window.openEditModal = function(id) {
       const s = sheetStudents.find(x => x.id === id);
       if (!s) return;
-      const newName = prompt("नाम:", s.name);
-      if (newName === null) return;
-      const newFather = prompt("पिता का नाम:", s.father);
-      if (newFather === null) return;
-      const newRoll = prompt("रोल नंबर:", s.roll || "");
-      if (newRoll === null) return;
-      const newDob = prompt("जन्मतिथि (YYYY-MM-DD):", normalizeDOB(s.dob));
-      if (newDob === null) return;
-      await updateDoc(doc(stuCol(getCtx()), id), {
-        name: newName.trim(),
-        father: newFather.trim(),
-        roll: newRoll.trim(),
-        dob: normalizeDOB(newDob)
-      });
+      document.getElementById("ed-id").value = s.id;
+      document.getElementById("ed-name").value = s.name || "";
+      document.getElementById("ed-father").value = s.father || "";
+      document.getElementById("ed-roll").value = s.roll || "";
+      document.getElementById("ed-dob").value = normalizeDOB(s.dob);
+      document.getElementById("edit-stu-modal").classList.remove("hidden");
+    };
+
+    window.closeEditModal = function() {
+      document.getElementById("edit-stu-modal").classList.add("hidden");
+    };
+
+    window.saveEditedStudent = async function() {
+      const id = document.getElementById("ed-id").value;
+      const name = document.getElementById("ed-name").value.trim();
+      const father = document.getElementById("ed-father").value.trim();
+      const roll = document.getElementById("ed-roll").value.trim();
+      const dob = normalizeDOB(document.getElementById("ed-dob").value);
+      if (!name || !father || !dob) return showMsg("नाम, पिता और DOB आवश्यक हैं।", true);
+      await updateDoc(doc(stuCol(getCtx()), id), { name, father, roll, dob });
+      window.closeEditModal();
       await onAdminContextChange();
       showMsg("विद्यार्थी की जानकारी अपडेट हो गई।");
     };
 
     window.saveMarks = async function(id, approve = true) {
       const c = getCtx();
-      const s = sheetStudents.find(x => x.id === id);
-      const prev = (s && s.monthly && s.monthly[c.month]) || {};
       await updateDoc(doc(stuCol(c), id), {
-        [`monthly.${c.month}`]: {
-          ...prev,
-          weight: Number(cfg.weight || 1),
-          asgMarks: clamp25(document.getElementById(`sa-${id}`).value),
-          mcqMarks: clamp25(document.getElementById(`sm-${id}`).value),
-          longMarks: clamp25(document.getElementById(`sl-${id}`).value),
-          ytMarks: clamp25(document.getElementById(`sy-${id}`).value),
-          approved: approve,
-          checkedAt: new Date().toISOString()
-        }
+        [`monthly.${c.month}.weight`]: Number(cfg.weight || 1),
+        [`monthly.${c.month}.asgMarks`]: clamp25(document.getElementById(`sa-${id}`).value),
+        [`monthly.${c.month}.mcqMarks`]: clamp25(document.getElementById(`sm-${id}`).value),
+        [`monthly.${c.month}.longMarks`]: clamp25(document.getElementById(`sl-${id}`).value),
+        [`monthly.${c.month}.ytMarks`]: clamp25(document.getElementById(`sy-${id}`).value),
+        [`monthly.${c.month}.approved`]: approve,
+        [`monthly.${c.month}.checkedAt`]: new Date().toISOString()
       });
       await onAdminContextChange();
       showMsg(approve ? "अंक स्वीकृत (Approved) होकर विद्यार्थी को दिखने लगे!" : "ड्राफ्ट अंक सेव हुए।");
@@ -745,15 +767,12 @@
       for (const s of sheetStudents) {
         const prev = (s.monthly && s.monthly[c.month]) || {};
         await updateDoc(doc(stuCol(c), s.id), {
-          [`monthly.${c.month}`]: {
-            ...prev,
-            weight: Number(cfg.weight || 1),
-            asgMarks: prev.driveLink ? aiScore25(`${prev.driveLink} ${prev.asgNote || ""}`) : (prev.asgMarks || 0),
-            longMarks: prev.longAnswer ? aiScore25(prev.longAnswer) : (prev.longMarks || 0),
-            ytMarks: prev.ytLink ? aiScore25(prev.ytLink) : (prev.ytMarks || 0),
-            approved: false,
-            checkedAt: new Date().toISOString()
-          }
+          [`monthly.${c.month}.weight`]: Number(cfg.weight || 1),
+          [`monthly.${c.month}.asgMarks`]: prev.driveLink ? aiScore25(`${prev.driveLink} ${prev.asgNote || ""}`) : (prev.asgMarks || 0),
+          [`monthly.${c.month}.longMarks`]: prev.longAnswer ? aiScore25(prev.longAnswer) : (prev.longMarks || 0),
+          [`monthly.${c.month}.ytMarks`]: prev.ytLink ? aiScore25(prev.ytLink) : (prev.ytMarks || 0),
+          [`monthly.${c.month}.approved`]: false,
+          [`monthly.${c.month}.checkedAt`]: new Date().toISOString()
         });
       }
       await onAdminContextChange();
@@ -789,13 +808,24 @@
       const dob = normalizeDOB(document.getElementById("s-dob").value);
       if (!name || !father || !dob) return showMsg("नाम, पिता का नाम और DOB भरें।", true);
 
-      const allSnap = await getDocs(collectionGroup(db, "students"));
-      const match = allSnap.docs.find(d => {
-        const x = d.data();
-        return (x.name || "").trim().toLowerCase() === name &&
-               (x.father || "").trim().toLowerCase() === father &&
-               normalizeDOB(x.dob) === dob;
-      });
+      let match = null;
+      try {
+        const q = query(collectionGroup(db, "students"), where("dob", "==", dob));
+        const qSnap = await getDocs(q);
+        match = qSnap.docs.find(d => {
+          const x = d.data();
+          return (x.name || "").trim().toLowerCase() === name &&
+                 (x.father || "").trim().toLowerCase() === father;
+        });
+      } catch (e) {
+        const allSnap = await getDocs(collectionGroup(db, "students"));
+        match = allSnap.docs.find(d => {
+          const x = d.data();
+          return (x.name || "").trim().toLowerCase() === name &&
+                 (x.father || "").trim().toLowerCase() === father &&
+                 normalizeDOB(x.dob) === dob;
+        });
+      }
 
       if (match) {
         const x = match.data();
@@ -938,13 +968,22 @@
         : `<tr><td colspan="7" class="p-3 text-slate-500 text-center">अभी कोई मासिक रिकॉर्ड उपलब्ध नहीं है।</td></tr>`;
     }
 
-    async function saveStudentMonthlyPatch(patch) {
+    async function saveStudentFields(fieldUpdates, localPatch) {
       const { c, id, data, activeMonth, monthlyConfigs } = stuSession;
       const bCfg = monthlyConfigs[activeMonth] || defaultCfg();
+      const base = {};
+      base[`monthly.${activeMonth}.weight`] = Number(bCfg.weight || 1);
+      base[`monthly.${activeMonth}.submittedAt`] = new Date().toISOString();
+      Object.keys(fieldUpdates).forEach(k => {
+        base[`monthly.${activeMonth}.${k}`] = fieldUpdates[k];
+      });
+      await updateDoc(doc(stuCol(c), id), base);
+
       const prev = (data.monthly && data.monthly[activeMonth]) || {};
-      const next = { ...prev, ...patch, weight: Number(bCfg.weight || 1), submittedAt: new Date().toISOString() };
-      await updateDoc(doc(stuCol(c), id), { [`monthly.${activeMonth}`]: next });
-      data.monthly = { ...(data.monthly || {}), [activeMonth]: next };
+      data.monthly = {
+        ...(data.monthly || {}),
+        [activeMonth]: { ...prev, ...localPatch, weight: Number(bCfg.weight || 1), submittedAt: new Date().toISOString() }
+      };
       renderStudentPanel();
     }
 
@@ -953,8 +992,9 @@
       if (!reason || !reason.trim()) return;
       const { data, activeMonth } = stuSession;
       const prev = (data.monthly && data.monthly[activeMonth]) || {};
-      const nextReqs = { ...(prev.editRequests || {}), [sec]: { status: "pending", reason: reason.trim(), at: new Date().toISOString() } };
-      await saveStudentMonthlyPatch({ editRequests: nextReqs });
+      const reqObj = { status: "pending", reason: reason.trim(), at: new Date().toISOString() };
+      const nextReqs = { ...(prev.editRequests || {}), [sec]: reqObj };
+      await saveStudentFields({ [`editRequests.${sec}`]: reqObj }, { editRequests: nextReqs });
       showMsg("आपकी एडिट रिक्वेस्ट शिक्षक को भेज दी गई है।");
     };
 
@@ -964,13 +1004,11 @@
       if (!isDriveUrl(driveLink)) return showMsg("मान्य Google Drive लिंक डालें।", true);
       const { data, activeMonth } = stuSession;
       const prev = (data.monthly && data.monthly[activeMonth]) || {};
-      const nextUnlocked = { ...(prev.unlocked || {}), asg: false };
-      await saveStudentMonthlyPatch({
-        driveLink, asgNote,
-        asgMarks: aiScore25(`${driveLink} ${asgNote}`),
-        unlocked: nextUnlocked,
-        approved: false
-      });
+      const marks = aiScore25(`${driveLink} ${asgNote}`);
+      await saveStudentFields(
+        { driveLink, asgNote, asgMarks: marks, "unlocked.asg": false, approved: false },
+        { driveLink, asgNote, asgMarks: marks, unlocked: { ...(prev.unlocked || {}), asg: false }, approved: false }
+      );
       showMsg("Drive लिंक जमा हो गया। शिक्षक द्वारा जांच कर Approve करने पर अंक दिखेंगे।");
     };
 
@@ -984,12 +1022,10 @@
       });
       const mcqMarks = mcqs.length ? Math.round((correct / mcqs.length) * 25) : 0;
       const prev = (data.monthly && data.monthly[activeMonth]) || {};
-      const nextUnlocked = { ...(prev.unlocked || {}), mcq: false };
-      await saveStudentMonthlyPatch({
-        mcqMarks, mcqSubmitted: true,
-        unlocked: nextUnlocked,
-        approved: false
-      });
+      await saveStudentFields(
+        { mcqMarks, mcqSubmitted: true, "unlocked.mcq": false, approved: false },
+        { mcqMarks, mcqSubmitted: true, unlocked: { ...(prev.unlocked || {}), mcq: false }, approved: false }
+      );
       showMsg("MCQ टेस्ट जमा हो गया। शिक्षक अप्रूवल के बाद आपका स्कोर अपडेट हो जाएगा।");
     };
 
@@ -998,13 +1034,11 @@
       if (!longAnswer) return showMsg("कृपया उत्तर लिखें।", true);
       const { data, activeMonth } = stuSession;
       const prev = (data.monthly && data.monthly[activeMonth]) || {};
-      const nextUnlocked = { ...(prev.unlocked || {}), long: false };
-      await saveStudentMonthlyPatch({
-        longAnswer,
-        longMarks: aiScore25(longAnswer),
-        unlocked: nextUnlocked,
-        approved: false
-      });
+      const marks = aiScore25(longAnswer);
+      await saveStudentFields(
+        { longAnswer, longMarks: marks, "unlocked.long": false, approved: false },
+        { longAnswer, longMarks: marks, unlocked: { ...(prev.unlocked || {}), long: false }, approved: false }
+      );
       showMsg("Long Answer जमा हो गया। शिक्षक अप्रूवल के बाद अंक दिखेंगे।");
     };
 
@@ -1013,13 +1047,11 @@
       if (!isYtUrl(ytLink)) return showMsg("मान्य YouTube लिंक डालें।", true);
       const { data, activeMonth } = stuSession;
       const prev = (data.monthly && data.monthly[activeMonth]) || {};
-      const nextUnlocked = { ...(prev.unlocked || {}), yt: false };
-      await saveStudentMonthlyPatch({
-        ytLink,
-        ytMarks: aiScore25(ytLink),
-        unlocked: nextUnlocked,
-        approved: false
-      });
+      const marks = aiScore25(ytLink);
+      await saveStudentFields(
+        { ytLink, ytMarks: marks, "unlocked.yt": false, approved: false },
+        { ytLink, ytMarks: marks, unlocked: { ...(prev.unlocked || {}), yt: false }, approved: false }
+      );
       showMsg("YouTube लिंक जमा हो गया। शिक्षक अप्रूवल के बाद अंक दिखेंगे।");
     };
   </script>
