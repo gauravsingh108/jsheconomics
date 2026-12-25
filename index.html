@@ -26,16 +26,32 @@
     <div id="status-msg" class="hidden p-3 rounded-lg text-sm font-medium"></div>
 
     <!-- Student Login -->
-    <section id="student-login" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
+    <section id="student-login" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow border space-y-4">
       <h2 class="text-lg font-bold text-indigo-950">विद्यार्थी लॉगिन</h2>
-      <p class="text-xs text-slate-500">नाम, पिता का नाम और जन्मतिथि डालें। आप केवल अपना ही रिकॉर्ड देख सकते हैं।</p>
-      <input id="s-name" type="text" placeholder="विद्यार्थी का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      <input id="s-father" type="text" placeholder="पिता का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      <div>
-        <label class="block text-[11px] text-slate-500 mb-1">जन्मतिथि (Date of Birth)</label>
-        <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="flex rounded-lg overflow-hidden border text-xs font-semibold">
+        <button id="tab-cred" onclick="switchStuLoginTab('cred')" class="flex-1 py-2 bg-emerald-600 text-white">ईमेल / मोबाइल + पासवर्ड</button>
+        <button id="tab-dob" onclick="switchStuLoginTab('dob')" class="flex-1 py-2 bg-slate-100 text-slate-700">नाम + पिता + DOB</button>
       </div>
-      <button onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">खाता खोलें</button>
+
+      <!-- Email/Mobile + Password -->
+      <div id="stu-login-cred" class="space-y-3">
+        <input id="s-contact" type="text" placeholder="ईमेल आईडी या मोबाइल नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="s-pass" type="password" placeholder="पासवर्ड" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <button onclick="studentLoginWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">लॉगिन करें</button>
+        <button onclick="requestStudentPasswordReset()" class="w-full text-xs text-indigo-700 hover:underline font-semibold">पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें</button>
+      </div>
+
+      <!-- First-time Name + Father + DOB -->
+      <div id="stu-login-dob" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">पहली बार लॉगिन करने के लिए नाम, पिता का नाम और जन्मतिथि डालें। अंदर जाकर आप अपना पासवर्ड सेट कर सकेंगे।</p>
+        <input id="s-name" type="text" placeholder="विद्यार्थी का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="s-father" type="text" placeholder="पिता का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <div>
+          <label class="block text-[11px] text-slate-500 mb-1">जन्मतिथि (Date of Birth)</label>
+          <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">खाता खोलें</button>
+      </div>
     </section>
 
     <!-- Private Student Dashboard -->
@@ -54,6 +70,7 @@
             <p id="stu-final-label" class="text-[10px] text-emerald-800 font-bold">फाइनल सेमेस्टर अंक</p>
             <p id="stu-final-score" class="text-lg font-extrabold text-emerald-900">0.00 / 25</p>
           </div>
+          <button onclick="openStuPassModal()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold">पासवर्ड सेट/बदलें</button>
           <button onclick="logout()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-semibold">लॉगआउट</button>
         </div>
       </div>
@@ -100,6 +117,7 @@
       <h2 class="text-lg font-bold text-indigo-950">शिक्षक / एडमिन लॉगिन</h2>
       <input id="admin-pin" type="password" placeholder="PIN (डिफ़ॉल्ट: 1234)" class="w-full border rounded-lg px-3 py-2 text-sm" />
       <button onclick="adminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold">पैनल खोलें</button>
+      <button onclick="recoverAdminPinByEmail()" class="w-full text-xs text-indigo-700 hover:underline font-semibold">एडमिन पासवर्ड भूल गए? ईमेल पर पाएं</button>
     </section>
 
     <!-- Admin Dashboard -->
@@ -110,7 +128,8 @@
             <h2 class="text-xl font-bold text-indigo-950">शिक्षक नियंत्रण व अप्रूवल पैनल</h2>
             <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold"></p>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">एडमिन सेटिंग (PIN/ईमेल)</button>
             <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV Export (Final CIE)</button>
             <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold">लॉगआउट</button>
           </div>
@@ -156,10 +175,10 @@
         </div>
       </div>
 
-      <!-- Simultaneous 4-Task Setup Builder -->
+      <!-- Simultaneous 4-Task Setup Builder with Voice Typing -->
       <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
         <div>
-          <h3 class="font-bold text-sm text-indigo-950">6. चारों परीक्षा सेक्शन एक साथ सेट करें (सभी विद्यार्थियों को तुरंत दिखेंगे)</h3>
+          <h3 class="font-bold text-sm text-indigo-950">6. चारों परीक्षा सेक्शन एक साथ सेट करें (वॉइस टाइपिंग उपलब्ध)</h3>
           <p class="text-slate-500">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर सबमिशन के लिए खुल जाएगा।</p>
         </div>
 
@@ -184,11 +203,17 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="border rounded-lg p-3 bg-indigo-50/40 space-y-1.5">
-            <label class="font-bold text-indigo-900">1. Drive Assignment टॉपिक व निर्देश (25 अंक)</label>
+            <div class="flex justify-between items-center">
+              <label class="font-bold text-indigo-900">1. Drive Assignment टॉपिक व निर्देश (25 अंक)</label>
+              <button type="button" onclick="startVoiceTyping('cfg-asg', this)" class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-semibold">🎤 बोलकर लिखें</button>
+            </div>
             <textarea id="cfg-asg" rows="2" placeholder="असाइनमेंट का टॉपिक, लिंक या निर्देश लिखें..." class="w-full border rounded px-3 py-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-rose-50/40 space-y-1.5">
-            <label class="font-bold text-rose-900">2. YouTube Video विषय व निर्देश (25 अंक)</label>
+            <div class="flex justify-between items-center">
+              <label class="font-bold text-rose-900">2. YouTube Video विषय व निर्देश (25 अंक)</label>
+              <button type="button" onclick="startVoiceTyping('cfg-yt', this)" class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-semibold">🎤 बोलकर लिखें</button>
+            </div>
             <textarea id="cfg-yt" rows="2" placeholder="YouTube वीडियो का विषय या कोई रेफरेंस लिंक लिखें..." class="w-full border rounded px-3 py-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-emerald-50/40 space-y-1.5">
@@ -196,7 +221,10 @@
             <textarea id="cfg-mcq" rows="3" placeholder="हर लाइन 1 प्रश्न: प्रश्न | विकल्पA,विकल्पB,विकल्पC | सही इंडेक्स (0,1,2)" class="w-full border rounded p-2 bg-white"></textarea>
           </div>
           <div class="border rounded-lg p-3 bg-purple-50/40 space-y-1.5">
-            <label class="font-bold text-purple-900">4. Long Answer प्रश्न पत्र (25 अंक)</label>
+            <div class="flex justify-between items-center">
+              <label class="font-bold text-purple-900">4. Long Answer प्रश्न पत्र (25 अंक)</label>
+              <button type="button" onclick="startVoiceTyping('cfg-long', this)" class="px-2 py-0.5 rounded bg-purple-700 text-white text-[10px] font-semibold">🎤 बोलकर लिखें</button>
+            </div>
             <textarea id="cfg-long" rows="3" placeholder="हर लाइन 1 प्रश्न लिखें..." class="w-full border rounded p-2 bg-white"></textarea>
           </div>
         </div>
@@ -228,6 +256,14 @@
             <input id="roll-match-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
             <button onclick="autoMatchRollNumbers()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-lg font-semibold">Similarity से Roll मिलाएं</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Pending Password Reset Requests -->
+      <div id="pass-requests-box" class="bg-sky-50 p-4 rounded-xl border border-sky-300 space-y-2">
+        <h3 class="font-bold text-sm text-sky-950">विद्यार्थियों की पासवर्ड रीसेट रिक्वेस्ट (Password Requests)</h3>
+        <div id="pass-requests-list" class="space-y-2 text-xs">
+          <p class="text-sky-800 italic">अभी कोई पेंडिंग पासवर्ड रिक्वेस्ट नहीं है।</p>
         </div>
       </div>
 
@@ -295,6 +331,39 @@
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold">रद्द करें</button>
         <button onclick="saveEditedStudent()" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Set Password Modal -->
+  <div id="stu-pass-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
+      <h3 class="font-bold text-indigo-950 text-base">अपना ईमेल, मोबाइल और पासवर्ड सेट करें</h3>
+      <input id="sp-email" type="email" placeholder="ईमेल आईडी (वैकल्पिक)" class="w-full border rounded-lg px-3 py-2" />
+      <input id="sp-mobile" type="tel" placeholder="मोबाइल नंबर (वैकल्पिक)" class="w-full border rounded-lg px-3 py-2" />
+      <input id="sp-pass" type="password" placeholder="नया पासवर्ड (कम से कम 4 अक्षर)" class="w-full border rounded-lg px-3 py-2" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeStuPassModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-xs font-semibold">रद्द करें</button>
+        <button onclick="saveStudentPassword()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Settings Modal -->
+  <div id="adm-set-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
+      <h3 class="font-bold text-indigo-950 text-base">एडमिन PIN व रिकवरी ईमेल सेटिंग</h3>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">नया एडमिन PIN / पासवर्ड</label>
+        <input id="adm-new-pin" type="text" placeholder="जैसे: 1234" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">रिकवरी ईमेल आईडी</label>
+        <input id="adm-rec-email" type="email" placeholder="yourname@gmail.com" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAdminSettingsModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-xs font-semibold">रद्द करें</button>
+        <button onclick="saveAdminSettings()" class="px-4 py-2 rounded-lg bg-indigo-700 text-white text-xs font-semibold">सेव करें</button>
       </div>
     </div>
   </div>
@@ -369,6 +438,33 @@
     const aiScore25 = txt => {
       const t = (txt || "").trim();
       return t ? Math.max(5, Math.min(25, Math.round(Math.min(1, t.length / 150) * 25))) : 0;
+    };
+
+    // Voice Typing (Web Speech API)
+    window.startVoiceTyping = function(targetId, btn) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showMsg("आपका ब्राउज़र वॉइस टाइपिंग सपोर्ट नहीं करता। कृपया Google Chrome इस्तेमाल करें।", true);
+      const rec = new SR();
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+      const oldTxt = btn.textContent;
+      btn.textContent = "🎙️ सुन रहा हूँ...";
+      btn.disabled = true;
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        const el = document.getElementById(targetId);
+        if (el) el.value = (el.value ? el.value + " " : "") + transcript;
+      };
+      rec.onerror = () => showMsg("आवाज़ साफ़ नहीं मिली, कृपया दोबारा बोलें।", true);
+      rec.onend = () => { btn.textContent = oldTxt; btn.disabled = false; };
+      rec.start();
+    };
+
+    window.switchStuLoginTab = function(tab) {
+      document.getElementById("stu-login-cred").classList.toggle("hidden", tab !== "cred");
+      document.getElementById("stu-login-dob").classList.toggle("hidden", tab !== "dob");
+      document.getElementById("tab-cred").className = `flex-1 py-2 ${tab === "cred" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
+      document.getElementById("tab-dob").className = `flex-1 py-2 ${tab === "dob" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
     };
 
     function normalizeDOB(val) {
@@ -458,9 +554,48 @@
       return { ...b, paperName, month, batchId: `${b.course}_SEM${b.sem}__${slugPaper(paperName)}` };
     };
 
+    const adminSettingsRef = () => doc(db, "portal_meta", "admin_settings");
     const paperListRef = (course, sem) => doc(db, "portal_meta", `papers_${course}_${sem}`);
     const cfgRef = c => doc(db, "sessions", c.session, "batches", c.batchId);
     const stuCol = c => collection(db, "sessions", c.session, "batches", c.batchId, "students");
+
+    window.adminLogin = async function() {
+      const entered = document.getElementById("admin-pin").value.trim();
+      const snap = await getDoc(adminSettingsRef());
+      const savedPin = (snap.exists() && snap.data().pin) ? String(snap.data().pin) : "1234";
+      if (entered !== savedPin) return showMsg("गलत PIN / पासवर्ड!", true);
+      window.showSection("admin-dashboard");
+      await onBatchChange();
+    };
+
+    window.recoverAdminPinByEmail = async function() {
+      const snap = await getDoc(adminSettingsRef());
+      const savedPin = (snap.exists() && snap.data().pin) ? String(snap.data().pin) : "1234";
+      const recEmail = (snap.exists() && snap.data().recoveryEmail) ? snap.data().recoveryEmail : "";
+      if (!recEmail) {
+        return showMsg("अभी कोई रिकवरी ईमेल सेट नहीं है। डिफ़ॉल्ट PIN 1234 से लॉगिन कर 'एडमिन सेटिंग' में ईमेल सेव करें।", true);
+      }
+      const subject = encodeURIComponent("CIE Portal - Admin Password Recovery");
+      const body = encodeURIComponent(`नमस्ते,\n\nआपके J.S. Hindu P.G. College CIE Portal का एडमिन PIN/पासवर्ड है: ${savedPin}\n\nधन्यवाद।`);
+      window.location.href = `mailto:${recEmail}?subject=${subject}&body=${body}`;
+      showMsg(`रिकवरी ईमेल (${recEmail}) के लिए मेल ड्राफ्ट खुल गया है।`);
+    };
+
+    window.openAdminSettingsModal = async function() {
+      const snap = await getDoc(adminSettingsRef());
+      document.getElementById("adm-new-pin").value = (snap.exists() && snap.data().pin) ? snap.data().pin : "1234";
+      document.getElementById("adm-rec-email").value = (snap.exists() && snap.data().recoveryEmail) ? snap.data().recoveryEmail : "";
+      document.getElementById("adm-set-modal").classList.remove("hidden");
+    };
+    window.closeAdminSettingsModal = () => document.getElementById("adm-set-modal").classList.add("hidden");
+    window.saveAdminSettings = async function() {
+      const pin = document.getElementById("adm-new-pin").value.trim();
+      const recoveryEmail = document.getElementById("adm-rec-email").value.trim();
+      if (!pin) return showMsg("कृपया PIN दर्ज करें।", true);
+      await setDoc(adminSettingsRef(), { pin, recoveryEmail }, { merge: true });
+      window.closeAdminSettingsModal();
+      showMsg("एडमिन PIN व रिकवरी ईमेल सेव हो गया।");
+    };
 
     window.onBatchChange = async function() {
       const b = getBatchCtx();
@@ -514,14 +649,9 @@
 
       const stSnap = await getDocs(stuCol(c));
       sheetStudents = stSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderPasswordRequests();
       renderEditRequests();
       renderSheet();
-    };
-
-    window.adminLogin = async function() {
-      if (document.getElementById("admin-pin").value.trim() !== "1234") return showMsg("गलत PIN!", true);
-      window.showSection("admin-dashboard");
-      await onBatchChange();
     };
 
     window.saveConfig = async function() {
@@ -630,6 +760,32 @@
       showMsg(`Similarity मैचिंग पूरी: ${matchedCount} विद्यार्थियों को रोल नंबर मिल गया।`);
     };
 
+    function renderPasswordRequests() {
+      const reqs = sheetStudents.filter(s => s.passwordResetRequested);
+      const list = document.getElementById("pass-requests-list");
+      if (!reqs.length) {
+        list.innerHTML = `<p class="text-sky-800 italic">अभी कोई पेंडिंग पासवर्ड रिक्वेस्ट नहीं है।</p>`;
+        return;
+      }
+      list.innerHTML = reqs.map(s => `
+        <div class="bg-white p-2.5 rounded border flex flex-wrap justify-between items-center gap-2">
+          <div><b>${esc(s.name)}</b> (Roll: ${esc(s.roll || "Pending")}) · ईमेल/मोबाइल: ${esc(s.email || s.mobile || "-")}</div>
+          <button onclick="adminResetStuPass('${s.id}')" class="bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded font-semibold">नया पासवर्ड सेट करें</button>
+        </div>
+      `).join("");
+    }
+
+    window.adminResetStuPass = async function(stuId) {
+      const newPass = prompt("विद्यार्थी के लिए नया पासवर्ड लिखें:");
+      if (!newPass || !newPass.trim()) return;
+      await updateDoc(doc(stuCol(getCtx()), stuId), {
+        password: newPass.trim(),
+        passwordResetRequested: false
+      });
+      await onAdminContextChange();
+      showMsg("विद्यार्थी का नया पासवर्ड अपडेट हो गया। आप उसे यह पासवर्ड दे सकते हैं।");
+    };
+
     function renderEditRequests() {
       const c = getCtx();
       const reqs = [];
@@ -695,6 +851,7 @@
             <td class="p-2">
               <b>Roll: ${esc(s.roll || "Pending")}</b> · ${esc(s.name)}<br/>
               <span class="text-slate-500">पिता: ${esc(s.father)} | DOB: ${esc(normalizeDOB(s.dob))}</span><br/>
+              <span class="text-[10px] text-sky-700">${esc(s.email || s.mobile || "No Email/Mob")}</span><br/>
               <button onclick="openEditModal('${s.id}')" class="text-[10px] text-indigo-600 underline mt-0.5">Edit Info</button>
             </td>
             <td class="p-2 text-[11px] space-y-0.5">
@@ -729,11 +886,7 @@
       document.getElementById("ed-dob").value = normalizeDOB(s.dob);
       document.getElementById("edit-stu-modal").classList.remove("hidden");
     };
-
-    window.closeEditModal = function() {
-      document.getElementById("edit-stu-modal").classList.add("hidden");
-    };
-
+    window.closeEditModal = () => document.getElementById("edit-stu-modal").classList.add("hidden");
     window.saveEditedStudent = async function() {
       const id = document.getElementById("ed-id").value;
       const name = document.getElementById("ed-name").value.trim();
@@ -802,6 +955,59 @@
       a.click();
     };
 
+    async function openStudentSession(match) {
+      const x = match.data();
+      const pathParts = match.ref.path.split("/");
+      const c = x.batchMeta || {
+        session: pathParts[1],
+        batchId: pathParts[3],
+        course: pathParts[3].split("_")[0],
+        sem: (pathParts[3].split("SEM")[1] || "").split("__")[0]
+      };
+      const cSnap = await getDoc(cfgRef(c));
+      const monthlyConfigs = (cSnap.exists() && cSnap.data().monthlyConfigs) || {};
+      stuSession = {
+        c: { ...c, paperName: x.paper || (cSnap.exists() && cSnap.data().paperName) || "Paper" },
+        id: match.id,
+        data: { id: match.id, ...x },
+        monthlyConfigs,
+        activeMonth: currentMonthStr()
+      };
+      document.getElementById("stu-month-sel").value = stuSession.activeMonth;
+      renderStudentPanel();
+      window.showSection("student-dashboard");
+    }
+
+    window.studentLoginWithPassword = async function() {
+      const contact = document.getElementById("s-contact").value.trim().toLowerCase();
+      const pass = document.getElementById("s-pass").value.trim();
+      if (!contact || !pass) return showMsg("ईमेल/मोबाइल और पासवर्ड दोनों भरें।", true);
+
+      const allSnap = await getDocs(collectionGroup(db, "students"));
+      const match = allSnap.docs.find(d => {
+        const x = d.data();
+        const em = (x.email || "").trim().toLowerCase();
+        const mob = (x.mobile || "").trim().toLowerCase();
+        return (em === contact || mob === contact) && String(x.password || "") === pass;
+      });
+      if (match) return openStudentSession(match);
+      showMsg("गलत ईमेल/मोबाइल या पासवर्ड। पहली बार लॉगिन करने के लिए 'नाम + पिता + DOB' टैब चुनें।", true);
+    };
+
+    window.requestStudentPasswordReset = async function() {
+      const contact = document.getElementById("s-contact").value.trim().toLowerCase();
+      if (!contact) return showMsg("कृपया पहले अपना ईमेल आईडी या मोबाइल नंबर ऊपर बॉक्स में लिखें।", true);
+
+      const allSnap = await getDocs(collectionGroup(db, "students"));
+      const match = allSnap.docs.find(d => {
+        const x = d.data();
+        return (x.email || "").trim().toLowerCase() === contact || (x.mobile || "").trim().toLowerCase() === contact;
+      });
+      if (!match) return showMsg("इस ईमेल/मोबाइल से कोई खाता नहीं मिला।", true);
+      await updateDoc(match.ref, { passwordResetRequested: true });
+      showMsg("पासवर्ड रीसेट रिक्वेस्ट शिक्षक/एडमिन को भेज दी गई है। वे आपको नया पासवर्ड देंगे।");
+    };
+
     window.studentLogin = async function() {
       const name = document.getElementById("s-name").value.trim().toLowerCase();
       const father = document.getElementById("s-father").value.trim().toLowerCase();
@@ -826,31 +1032,32 @@
                  normalizeDOB(x.dob) === dob;
         });
       }
-
-      if (match) {
-        const x = match.data();
-        const pathParts = match.ref.path.split("/");
-        const c = x.batchMeta || {
-          session: pathParts[1],
-          batchId: pathParts[3],
-          course: pathParts[3].split("_")[0],
-          sem: (pathParts[3].split("SEM")[1] || "").split("__")[0]
-        };
-        const cSnap = await getDoc(cfgRef(c));
-        const monthlyConfigs = (cSnap.exists() && cSnap.data().monthlyConfigs) || {};
-        stuSession = {
-          c: { ...c, paperName: x.paper || (cSnap.exists() && cSnap.data().paperName) || "Paper" },
-          id: match.id,
-          data: { id: match.id, ...x },
-          monthlyConfigs,
-          activeMonth: currentMonthStr()
-        };
-        document.getElementById("stu-month-sel").value = stuSession.activeMonth;
-        renderStudentPanel();
-        window.showSection("student-dashboard");
-        return;
-      }
+      if (match) return openStudentSession(match);
       showMsg("रिकॉर्ड नहीं मिला। कृपया नाम, पिता का नाम और जन्मतिथि जांचें।", true);
+    };
+
+    window.openStuPassModal = function() {
+      const { data } = stuSession;
+      document.getElementById("sp-email").value = data.email || "";
+      document.getElementById("sp-mobile").value = data.mobile || "";
+      document.getElementById("sp-pass").value = data.password || "";
+      document.getElementById("stu-pass-modal").classList.remove("hidden");
+    };
+    window.closeStuPassModal = () => document.getElementById("stu-pass-modal").classList.add("hidden");
+    window.saveStudentPassword = async function() {
+      const email = document.getElementById("sp-email").value.trim();
+      const mobile = document.getElementById("sp-mobile").value.trim();
+      const password = document.getElementById("sp-pass").value.trim();
+      if ((!email && !mobile) || password.length < 4) {
+        return showMsg("ईमेल या मोबाइल नंबर और कम से कम 4 अक्षर का पासवर्ड डालें।", true);
+      }
+      const { c, id, data } = stuSession;
+      await updateDoc(doc(stuCol(c), id), { email, mobile, password, passwordResetRequested: false });
+      data.email = email;
+      data.mobile = mobile;
+      data.password = password;
+      window.closeStuPassModal();
+      showMsg("आपका ईमेल/मोबाइल और पासवर्ड सेव हो गया। अगली बार इसी से लॉगिन करें।");
     };
 
     window.onStudentMonthChange = function() {
@@ -941,9 +1148,12 @@
         </div>
 
         <div class="bg-white p-4 rounded-xl shadow border space-y-2">
-          <h3 class="font-bold text-purple-900 text-sm">4. Long Answer प्रश्न (/25)</h3>
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold text-purple-900 text-sm">4. Long Answer प्रश्न (/25)</h3>
+            <button type="button" onclick="startVoiceTyping('st-long', this)" ${longDis} class="px-2.5 py-1 rounded bg-purple-700 disabled:bg-slate-400 text-white text-[11px] font-semibold">🎤 बोलकर लिखें</button>
+          </div>
           ${(bCfg.longQuestions || []).map((q, i) => `<p class="text-xs font-medium">Q${i + 1}. ${esc(q)}</p>`).join("")}
-          <textarea id="st-long" rows="4" ${longDis} placeholder="अपना उत्तर यहाँ लिखें..." class="w-full border rounded-lg p-2 text-xs">${esc(mRec.longAnswer || "")}</textarea>
+          <textarea id="st-long" rows="4" ${longDis} placeholder="अपना उत्तर यहाँ लिखें या माइक दबाकर बोलें..." class="w-full border rounded-lg p-2 text-xs">${esc(mRec.longAnswer || "")}</textarea>
           <button onclick="submitLong()" ${longDis} class="bg-purple-700 disabled:bg-slate-400 text-white px-4 py-1.5 rounded-lg text-xs font-semibold">${longDone && !unlocked.long ? "जमा हो चुका (लॉक्ड)" : "सबमिट करें"}</button>
           ${renderEditControl("long", longDone, unlocked.long, (reqs.long || {}).status)}
         </div>
