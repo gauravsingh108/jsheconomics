@@ -91,7 +91,7 @@
         </div>
       </div>
 
-      <!-- Added Paper Selector + Month Selector -->
+      <!-- Paper Selector + Month Selector -->
       <div class="bg-white p-4 rounded-xl shadow border flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
@@ -379,20 +379,71 @@
 
     const DEFAULT_PAPERS = {
       BA: {
-        1: ["Microeconomics I", "Indian Economy"],
-        2: ["Macroeconomics I", "Monetary Economics"],
-        3: ["Microeconomics II", "Public Finance"],
-        4: ["Macroeconomics II", "International Trade"],
-        5: ["Development Economics", "Statistical Methods"],
-        6: ["Environmental Economics", "History of Economic Thought"]
+        1: [
+          "A080101T - Principle of Micro Economics"
+        ],
+        2: [
+          "A080201T - Principles of Macro Economics"
+        ],
+        3: [
+          "A080301T - History of Economic Thought"
+        ],
+        4: [
+          "A080401T - Money, Banking and Public Finance"
+        ],
+        5: [
+          "A080501T - Environmental Economics, Economic Growth and Development",
+          "A080502T - Elementary Statistics (Optional)",
+          "A080503T - Demography (Optional)",
+          "A080504R - Computer Application in Economics (Project)"
+        ],
+        6: [
+          "A080601T - Indian Economy & Economy of Uttar Pradesh",
+          "A080602T - Ethics and Economics (Optional)",
+          "A080603T - Elementary Mathematics (Optional)",
+          "A080604R - Dissertation/Project"
+        ]
       },
       MA: {
-        1: ["Advanced Microeconomic Theory", "Quantitative Methods"],
-        2: ["Advanced Macroeconomic Theory", "Economics of Growth"],
-        3: ["International Economics", "Public Economics"],
-        4: ["Econometrics", "Indian Economic Policy"],
-        5: ["Seminar / Elective I", "Research Methodology"],
-        6: ["Dissertation / Elective II", "Contemporary Issues"]
+        1: [
+          "ECOCC I - Microeconomics - I",
+          "ECOCC II - Macroeconomics - I",
+          "ECOCC III - Economics of Growth & Development",
+          "ECOCC IV - Quantitative Methods",
+          "ECOMEL I (i) - Rural Development (Minor Elective)",
+          "ECOMEL I (ii) - Economics of Infrastructure (Minor Elective)",
+          "ECOVIVA I - Viva-Voce I"
+        ],
+        2: [
+          "ECOCC V - Microeconomics - II",
+          "ECOCC VI - Macroeconomics - II",
+          "ECOCC VII - Research Methodology",
+          "ECOCC VIII - History of Economic Thought",
+          "ECOMEL II (i) - International Regional Economic Cooperation (Minor Elective)",
+          "ECOMEL II (ii) - Economics of Education & Health (Minor Elective)",
+          "ECORP I - Seminar Paper Presentation & Viva-Voce"
+        ],
+        3: [
+          "ECOCC IX - Public Economics",
+          "ECOCC X - Indian Economic Policy",
+          "ECOCC XI - Agriculture Economics",
+          "ECOCEL I (i) - Advanced Statistics (Core Elective)",
+          "ECOCEL I (ii) - India's Foreign Trade (Core Elective)",
+          "ECOCEL I (iii) - Industrial Economics & Entrepreneurship (Core Elective)",
+          "ECOMEL III (i) - Natural Resource Economics (Minor Elective)",
+          "ECOMEL III (ii) - Gender Economics (Minor Elective)",
+          "ECOVIVA II - Viva-Voce II"
+        ],
+        4: [
+          "ECOCC XII - Financial Institutions & Markets",
+          "ECOCC XIII - International Economics",
+          "ECOCC XIV - Demography",
+          "ECOCEL II (i) - Econometrics (Core Elective)",
+          "ECOCEL II (ii) - Labour Economics (Core Elective)",
+          "ECOCEL II (iii) - Environmental Economics (Core Elective)",
+          "ECOMEL IV - Minor Open Elective",
+          "ECORP II - Dissertation & Viva-Voce"
+        ]
       }
     };
 
@@ -511,6 +562,17 @@
       const sel = document.getElementById("adm-session");
       const years = ["2024-25", "2025-26", "2026-27", "2027-28"];
       sel.innerHTML = years.map(y => `<option value="${y}" ${y === "2026-27" ? "selected" : ""}>${y}</option>`).join("");
+    }
+
+    function updateSemesterOptions() {
+      const course = document.getElementById("adm-course").value;
+      const semSel = document.getElementById("adm-sem");
+      const maxSem = course === "MA" ? 4 : 6;
+      const prev = Number(semSel.value) || 1;
+      semSel.innerHTML = Array.from({ length: maxSem }, (_, i) => i + 1)
+        .map(s => `<option value="${s}">Semester ${s}</option>`)
+        .join("");
+      semSel.value = prev <= maxSem ? String(prev) : "1";
     }
 
     function applyI18n() {
@@ -638,6 +700,7 @@
     };
 
     window.onBatchChange = async () => {
+      updateSemesterOptions();
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       await loadCustomPapers(bId);
       renderPaperSelect();
@@ -948,17 +1011,14 @@
       const course = parts[1] || "BA";
       const sem = Number((parts[2] || "S1").replace("S", ""));
 
-      // 1. Fetch custom papers for batch
       const batchSnap = await getDoc(doc(db, "batches", currentStudent.batchId));
       const extraPapers = (batchSnap.exists() && Array.isArray(batchSnap.data().customPapers?.[sem])) ? batchSnap.data().customPapers[sem] : [];
 
-      // 2. Fetch ALL published configs for this batch
       const cfgAllSnap = await getDocs(collection(db, "configs"));
       studentBatchConfigs = cfgAllSnap.docs
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(c => c.batchId === currentStudent.batchId);
 
-      // Sort latest published first
       studentBatchConfigs.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
 
       const basePapers = DEFAULT_PAPERS[course]?.[sem] || ["General Economics"];
@@ -970,7 +1030,6 @@
       paperSel.innerHTML = allPapers.map(p => `<option value="${p}">${p}</option>`).join("");
 
       const monthSel = document.getElementById("stu-month-sel");
-      // Auto-select latest published paper & month if available
       if (!prevPaper && studentBatchConfigs.length > 0) {
         paperSel.value = studentBatchConfigs[0].paper;
         monthSel.value = studentBatchConfigs[0].month || currentMonthStr();
@@ -1003,7 +1062,6 @@
       const course = parts[1] || "BA";
       const paper = document.getElementById("stu-paper-sel").value || "General Economics";
 
-      // Direct lookup + fallback from synced batch configs
       let cfg = studentBatchConfigs.find(c => c.paper === paper && c.month === month);
       if (!cfg) {
         const cfgSnap = await getDoc(doc(db, "configs", cfgDocId(currentStudent.batchId, paper, month)));
@@ -1095,6 +1153,7 @@
     };
 
     populateSessions();
+    updateSemesterOptions();
     document.getElementById("adm-month").value = currentMonthStr();
     document.getElementById("stu-month-sel").value = currentMonthStr();
     applyI18n();
