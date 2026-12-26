@@ -44,7 +44,6 @@
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
     <div id="status-msg" class="hidden p-3.5 rounded-lg text-sm font-medium border"></div>
 
-    <!-- Student Login -->
     <section id="student-login" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow border space-y-4">
       <h2 class="text-lg font-bold text-indigo-950" data-i18n="stuLoginTitle">विद्यार्थी लॉगिन</h2>
       <div class="flex rounded-lg overflow-hidden border text-xs font-semibold">
@@ -54,7 +53,7 @@
       <div id="stu-login-cred" class="space-y-3">
         <input id="s-contact" type="text" placeholder="ईमेल आईडी या मोबाइल नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <input id="s-pass" type="password" placeholder="पासवर्ड" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <button data-submit-btn onclick="studentLoginWithPassword(this)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="loginBtn">लॉगिन करें</button>
+        <button data-submit-btn onclick="studentLoginWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="loginBtn">लॉगिन करें</button>
         <button data-submit-btn onclick="requestStudentPasswordReset(this)" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotPass">पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें</button>
       </div>
       <div id="stu-login-dob" class="hidden space-y-3">
@@ -65,11 +64,10 @@
           <label class="block text-[11px] text-slate-500 mb-1" data-i18n="dobLabel">जन्मतिथि (Date of Birth)</label>
           <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
-        <button data-submit-btn onclick="studentLogin(this)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="openAccount">खाता खोलें</button>
+        <button data-submit-btn onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="openAccount">खाता खोलें</button>
       </div>
     </section>
 
-    <!-- Student Dashboard -->
     <section id="student-dashboard" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-xl shadow border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
@@ -91,7 +89,6 @@
         </div>
       </div>
 
-      <!-- Paper Selector + Month Selector -->
       <div class="bg-white p-4 rounded-xl shadow border flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
@@ -135,7 +132,6 @@
       </div>
     </section>
 
-    <!-- Admin Login -->
     <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
       <h2 class="text-lg font-bold text-indigo-950" data-i18n="adminLoginTitle">शिक्षक / एडमिन लॉगिन</h2>
       <input id="admin-pin" type="password" placeholder="PIN (डिफ़ॉल्ट / Default: 1234)" class="w-full border rounded-lg px-3 py-2 text-sm" />
@@ -143,7 +139,6 @@
       <button data-submit-btn onclick="recoverAdminPinByEmail(this)" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotAdminPin">एडमिन पासवर्ड भूल गए? ईमेल पर पाएं</button>
     </section>
 
-    <!-- Admin Dashboard -->
     <section id="admin-dashboard" class="hidden space-y-6">
       <div class="bg-white p-5 rounded-xl shadow border space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -194,7 +189,6 @@
         </div>
       </div>
 
-      <!-- Simultaneous 4-Task Setup Builder -->
       <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
         <div>
           <h3 class="font-bold text-sm text-indigo-950" data-i18n="setupTitle">6. चारों परीक्षा सेक्शन एक साथ सेट करें (हर बॉक्स में 🎤 माइक उपलब्ध)</h3>
@@ -221,7 +215,6 @@
         </div>
       </div>
 
-      <!-- Roster & Roll Match -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
         <div class="bg-white p-5 rounded-xl shadow border space-y-3">
           <h3 class="font-bold text-sm text-indigo-950" data-i18n="addStuTitle">विद्यार्थी मैन्युअल जोड़ें / Excel अपलोड करें</h3>
@@ -289,7 +282,6 @@
     </section>
   </main>
 
-  <!-- Unified Student Evaluation Modal -->
   <div id="eval-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-3 sm:p-6 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between gap-3">
@@ -312,7 +304,6 @@
     </div>
   </div>
 
-  <!-- Edit Student Modal -->
   <div id="edit-stu-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Edit Student / विद्यार्थी एडिट करें</h3>
@@ -325,12 +316,11 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold">Cancel</button>
-        <button data-submit-btn onclick="saveEditedStudent(this)" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">Save</button>
+        <button data-submit-btn onclick="saveEditedStudent()" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
 
-  <!-- Student Set Password Modal -->
   <div id="stu-pass-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Set Email, Mobile & Password</h3>
@@ -339,12 +329,11 @@
       <input id="sp-pass" type="password" placeholder="New Password (min 4 chars)" class="w-full border rounded-lg px-3 py-2" />
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeStuPassModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-xs font-semibold">Cancel</button>
-        <button data-submit-btn onclick="saveStudentPassword(this)" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Save</button>
+        <button data-submit-btn onclick="saveStudentPassword()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
 
-  <!-- Admin Settings Modal -->
   <div id="adm-set-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Admin PIN & Recovery Email</h3>
@@ -505,7 +494,6 @@
     let currentConfig = {};
     let customPapers = {};
     let adminSettings = { pin: "1234", recoveryEmail: "" };
-    let studentBatchConfigs = [];
     let studentDocUnsub = null;
 
     function currentMonthStr() {
@@ -949,7 +937,7 @@
       document.getElementById("edit-stu-modal").classList.remove("hidden");
     };
     window.closeEditModal = () => document.getElementById("edit-stu-modal").classList.add("hidden");
-    window.saveEditedStudent = async (btn) => {
+    window.saveEditedStudent = async () => {
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       await updateDoc(doc(db, "batches", bId, "students", document.getElementById("ed-id").value), { name: document.getElementById("ed-name").value.trim(), father: document.getElementById("ed-father").value.trim(), roll: document.getElementById("ed-roll").value.trim(), dob: document.getElementById("ed-dob").value });
       await onAdminContextChange(); closeEditModal();
@@ -964,9 +952,9 @@
       const wrap = document.getElementById("pass-requests-list");
       const snap = await getDocs(collection(db, "password_requests"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === "pending");
-      wrap.innerHTML = items.length ? items.map(it => `<div class="flex justify-between bg-white p-2.5 rounded border"><span><b>${it.contact}</b> • ${it.batchId}</span><button onclick="approvePassReset(this,'${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Reset to 1234</button></div>`).join("") : `<p class="text-sky-800 italic">कोई पेंडिंग रिक्वेस्ट नहीं है।</p>`;
+      wrap.innerHTML = items.length ? items.map(it => `<div class="flex justify-between bg-white p-2.5 rounded border"><span><b>${it.contact}</b> • ${it.batchId}</span><button onclick="approvePassReset('${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Reset to 1234</button></div>`).join("") : `<p class="text-sky-800 italic">कोई पेंडिंग रिक्वेस्ट नहीं है।</p>`;
     }
-    window.approvePassReset = async (btn, reqId, bId, studentId) => {
+    window.approvePassReset = async (reqId, bId, studentId) => {
       await updateDoc(doc(db, "batches", bId, "students", studentId), { password: "1234" });
       await updateDoc(doc(db, "password_requests", reqId), { status: "resolved" });
       await loadPasswordRequests();
@@ -976,9 +964,9 @@
       const wrap = document.getElementById("edit-requests-list");
       const month = document.getElementById("adm-month").value || currentMonthStr();
       const pending = currentStudents.filter(s => currentSubmissions[s.id]?.months?.[month]?.editRequested);
-      wrap.innerHTML = pending.length ? pending.map(s => `<div class="flex justify-between bg-white p-2.5 rounded border"><span><b>${s.name}</b></span><button onclick="unlockEdit(this,'${s.id}','${month}')" class="px-3 py-1 rounded bg-amber-600 text-white font-semibold">Unlock Edit</button></div>`).join("") : `<p class="text-amber-800 italic">कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>`;
+      wrap.innerHTML = pending.length ? pending.map(s => `<div class="flex justify-between bg-white p-2.5 rounded border"><span><b>${s.name}</b></span><button onclick="unlockEdit('${s.id}','${month}')" class="px-3 py-1 rounded bg-amber-600 text-white font-semibold">Unlock Edit</button></div>`).join("") : `<p class="text-amber-800 italic">कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>`;
     }
-    window.unlockEdit = async (btn, studentId, month) => {
+    window.unlockEdit = async (studentId, month) => {
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       const paper = document.getElementById("adm-paper").value || "General";
       await setDoc(doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { approved: false, editRequested: false } } }, { merge: true });
@@ -993,7 +981,6 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = `CIE_${course}_${month}.csv`; a.click();
     };
 
-    // STUDENT LOGIN & AUTO-SYNCED DASHBOARD
     async function findStudentAcrossBatches(predicate) {
       const snap = await getDocs(collectionGroup(db, "students"));
       for (const d of snap.docs) {
@@ -1003,7 +990,7 @@
       return null;
     }
 
-    window.studentLoginWithPassword = async (btn) => {
+    window.studentLoginWithPassword = async () => {
       const contact = norm(document.getElementById("s-contact").value), pass = document.getElementById("s-pass").value.trim();
       if (!contact || !pass) return showMsg("Enter email/mobile and password", true);
       const stu = await findStudentAcrossBatches(d => (norm(d.email) === contact || norm(d.mobile) === contact) && String(d.password || "") === pass);
@@ -1020,7 +1007,7 @@
       markSubmittedButton(btn, "Requested ✓");
     };
 
-    window.studentLogin = async (btn) => {
+    window.studentLogin = async () => {
       const name = norm(document.getElementById("s-name").value), father = norm(document.getElementById("s-father").value), dob = document.getElementById("s-dob").value;
       if (!name || !father || !dob) return showMsg("Fill Name, Father, and DOB", true);
       const stu = await findStudentAcrossBatches(d => norm(d.name) === name && norm(d.father) === father && String(d.dob || "") === dob);
@@ -1042,25 +1029,24 @@
       const allPapers = [...validPapers];
 
       const cfgAllSnap = await getDocs(collection(db, "configs"));
-      studentBatchConfigs = cfgAllSnap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .filter(c => c.batchId === currentStudent.batchId && validPapers.has(c.paper));
-
-      studentBatchConfigs.sort((a, b) => {
-        const aHasContent = (Array.isArray(a.mcqList) && a.mcqList.length > 0) || a.asgPrompt || a.longPrompt || a.ytPrompt ? 1 : 0;
-        const bHasContent = (Array.isArray(b.mcqList) && b.mcqList.length > 0) || b.asgPrompt || b.longPrompt || b.ytPrompt ? 1 : 0;
-        if (bHasContent !== aHasContent) return bHasContent - aHasContent;
-        return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
-      });
+      const batchConfigs = cfgAllSnap.docs
+        .map(d => d.data())
+        .filter(c => c.batchId === currentStudent.batchId && validPapers.has(c.paper))
+        .sort((a, b) => {
+          const aHas = (Array.isArray(a.mcqList) && a.mcqList.length > 0) || a.asgPrompt || a.longPrompt || a.ytPrompt ? 1 : 0;
+          const bHas = (Array.isArray(b.mcqList) && b.mcqList.length > 0) || b.asgPrompt || b.longPrompt || b.ytPrompt ? 1 : 0;
+          if (bHas !== aHas) return bHas - aHas;
+          return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+        });
 
       const paperSel = document.getElementById("stu-paper-sel");
       const prevPaper = paperSel.value;
       paperSel.innerHTML = allPapers.map(p => `<option value="${p}">${p}</option>`).join("");
 
       const monthSel = document.getElementById("stu-month-sel");
-      const activeCfg = studentBatchConfigs[0];
+      const activeCfg = batchConfigs[0];
 
-      if (activeCfg && (!prevPaper || !studentBatchConfigs.some(c => c.paper === prevPaper && c.month === monthSel.value))) {
+      if (activeCfg && (!prevPaper || !batchConfigs.some(c => c.paper === prevPaper && c.month === monthSel.value))) {
         paperSel.value = activeCfg.paper;
         monthSel.value = activeCfg.month || currentMonthStr();
       } else if (allPapers.includes(prevPaper)) {
@@ -1167,7 +1153,7 @@
         </div>
         <div class="lg:col-span-2 flex flex-wrap gap-2">
           ${!locked ? `<button data-submit-btn onclick="submitStudentWork(this,'${paper}','${month}')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ${alreadySubmitted ? "btn-submitted" : ""}">${alreadySubmitted ? "सबमिट हो गया ✓ (अपडेट करें)" : "Submit Work"}</button>`
-            : (rec.approved ? `<button data-submit-btn onclick="requestEditWork(this,'${paper}','${month}')" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold ${rec.editRequested ? "btn-submitted" : ""}">${rec.editRequested ? "रिक्वेस्ट भेजी गई ✓" : "Request Edit"}</button>` : "")}
+            : (rec.approved ? `<button data-submit-btn onclick="requestEditWork('${paper}','${month}')" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold ${rec.editRequested ? "btn-submitted" : ""}">${rec.editRequested ? "रिक्वेस्ट भेजी गई ✓" : "Request Edit"}</button>` : "")}
         </div>
       `;
     }
@@ -1182,14 +1168,14 @@
       showMsg(currentLang === "hi" ? "कार्य सबमिट हो गया।" : "Work submitted.");
     };
 
-    window.requestEditWork = async (btn, paper, month) => {
+    window.requestEditWork = async (paper, month) => {
       await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { editRequested: true } } }, { merge: true });
       await loadStudentMonth();
     };
 
     window.openStuPassModal = () => { document.getElementById("sp-email").value = currentStudent.email || ""; document.getElementById("sp-mobile").value = currentStudent.mobile || ""; document.getElementById("sp-pass").value = ""; document.getElementById("stu-pass-modal").classList.remove("hidden"); };
     window.closeStuPassModal = () => document.getElementById("stu-pass-modal").classList.add("hidden");
-    window.saveStudentPassword = async (btn) => {
+    window.saveStudentPassword = async () => {
       const pass = document.getElementById("sp-pass").value.trim(); if (pass.length < 4) return showMsg("Min 4 chars", true);
       await updateDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id), { email: document.getElementById("sp-email").value.trim(), mobile: document.getElementById("sp-mobile").value.trim(), password: pass });
       closeStuPassModal(); showMsg("Password updated.");
