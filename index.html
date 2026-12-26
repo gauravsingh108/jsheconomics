@@ -415,9 +415,175 @@
     const ADMIN_MAIL_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDJo4x3pHx5QBA1APaLQr1ZJyQxkhxvj9qSy_PBiNO1k1FKs4nO2p0Y-DqJd15wGZt/exec";
     const db = getFirestore(initializeApp(firebaseConfig));
 
-    let currentLang = "hi";
+    const DEFAULT_PAPERS = {
+      BA: {
+        1: ["Microeconomics I", "Indian Economy"],
+        2: ["Macroeconomics I", "Monetary Economics"],
+        3: ["Microeconomics II", "Public Finance"],
+        4: ["Macroeconomics II", "International Trade"],
+        5: ["Development Economics", "Statistical Methods"],
+        6: ["Environmental Economics", "History of Economic Thought"]
+      },
+      MA: {
+        1: ["Advanced Microeconomic Theory", "Quantitative Methods"],
+        2: ["Advanced Macroeconomic Theory", "Economics of Growth"],
+        3: ["International Economics", "Public Economics"],
+        4: ["Econometrics", "Indian Economic Policy"],
+        5: ["Seminar / Elective I", "Research Methodology"],
+        6: ["Dissertation / Elective II", "Contemporary Issues"]
+      }
+    };
 
-    // Auto inline mic inside every text/search/email/tel/url input and textarea
+    const I18N = {
+      hi: {
+        subtitle: "Department of Economics | Monthly Time-Bound CIE Evaluation Portal",
+        studentPanel: "विद्यार्थी पैनल", adminPanel: "शिक्षक / एडमिन",
+        stuLoginTitle: "विद्यार्थी लॉगिन", tabCred: "ईमेल / मोबाइल + पासवर्ड", tabDob: "नाम + पिता + DOB",
+        loginBtn: "लॉगिन करें", forgotPass: "पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें",
+        firstTimeHint: "पहली बार लॉगिन करने के लिए नाम, पिता का नाम और जन्मतिथि डालें।",
+        dobLabel: "जन्मतिथि (Date of Birth)", openAccount: "खाता खोलें",
+        weightedAvgLabel: "मासिक वेटेड एवरेज (अप्रूव्ड)", refreshBtn: "↻ नए प्रश्न रिफ्रेश करें",
+        setPassBtn: "पासवर्ड सेट/बदलें", logoutBtn: "लॉगआउट", selectMonth: "महीना चुनें:",
+        monthlyTotal: "मासिक कुल (/100)", monthlyProgress: "मासिक प्रगति (केवल शिक्षक द्वारा स्वीकृत अंक)",
+        thMonth: "महीना", thTotal: "कुल (/100)", thStatus: "स्थिति",
+        adminLoginTitle: "शिक्षक / एडमिन लॉगिन", openPanelBtn: "पैनल खोलें",
+        forgotAdminPin: "एडमिन पासवर्ड भूल गए? ईमेल पर पाएं", adminDashTitle: "शिक्षक नियंत्रण व अप्रूवल पैनल",
+        adminSettingsBtn: "एडमिन सेटिंग (PIN/ईमेल)", lblSession: "1. सेशन (Year)", lblCourse: "2. कोर्स",
+        lblSem: "3. सेमेस्टर", lblPaper: "4. पेपर", lblMonth: "5. महीना (Month)",
+        addPaperHint: "इस सेमेस्टर में नया पेपर जोड़ें:", addPaperBtn: "+ नया पेपर जोड़ें",
+        setupTitle: "6. चारों परीक्षा सेक्शन एक साथ सेट करें (हर बॉक्स में 🎤 माइक उपलब्ध)",
+        setupSub: "जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर तुरंत लाइव हो जाएगा।",
+        lblStart: "सबमिशन प्रारंभ तिथि", lblDeadline: "अंतिम तिथि (Deadline)", lblCheckDate: "चेकिंग की अंतिम तिथि",
+        lblWeight: "महीने का वेटेज (Weight)", lblAsgSec: "1. Drive Assignment टॉपिक व निर्देश (25 अंक)",
+        lblYtSec: "2. YouTube Video विषय व निर्देश (25 अंक)", lblMcqSec: "3. MCQ प्रश्न पत्र (हर लाइन 1 प्रश्न)",
+        lblLongSec: "4. Long Answer प्रश्न पत्र (25 अंक)", publishBtn: "चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें",
+        addStuTitle: "विद्यार्थी मैन्युअल जोड़ें / Excel अपलोड करें", addBtn: "+ जोड़ें", importBtn: "CSV/Excel इम्पोर्ट",
+        rollMatchTitle: "Roll Numbers का ऑटो-मैच (Similarity)", matchRollBtn: "Similarity से Roll मिलाएं",
+        passReqTitle: "विद्यार्थियों की पासवर्ड रीसेट रिक्वेस्ट", editReqTitle: "विद्यार्थियों से प्राप्त एडिट रिक्वेस्ट",
+        evalSheetTitle: "मूल्यांकन व अप्रूवल शीट", aiGradeBtn: "सभी का AI ड्राफ्ट चेक करें"
+      },
+      en: {
+        subtitle: "Department of Economics | Monthly Time-Bound CIE Evaluation Portal",
+        studentPanel: "Student Panel", adminPanel: "Faculty / Admin",
+        stuLoginTitle: "Student Login", tabCred: "Email / Mobile + Password", tabDob: "Name + Father + DOB",
+        loginBtn: "Login", forgotPass: "Forgot password? Send reset request to admin",
+        firstTimeHint: "For first-time login, enter Name, Father's Name, and Date of Birth.",
+        dobLabel: "Date of Birth", openAccount: "Open Account",
+        weightedAvgLabel: "Monthly Weighted Avg (Approved)", refreshBtn: "↻ Refresh Questions",
+        setPassBtn: "Set / Change Password", logoutBtn: "Logout", selectMonth: "Select Month:",
+        monthlyTotal: "Monthly Total (/100)", monthlyProgress: "Monthly Progress (Teacher-Approved Marks Only)",
+        thMonth: "Month", thTotal: "Total (/100)", thStatus: "Status",
+        adminLoginTitle: "Faculty / Admin Login", openPanelBtn: "Open Panel",
+        forgotAdminPin: "Forgot Admin PIN? Recover via Email", adminDashTitle: "Faculty Control & Approval Panel",
+        adminSettingsBtn: "Admin Settings (PIN/Email)", lblSession: "1. Session (Year)", lblCourse: "2. Course",
+        lblSem: "3. Semester", lblPaper: "4. Paper", lblMonth: "5. Month",
+        addPaperHint: "Add a custom paper to this semester:", addPaperBtn: "+ Add Paper",
+        setupTitle: "6. Configure All 4 CIE Sections Together (🎤 mic in every box)",
+        setupSub: "Any section with a topic or question goes live immediately on the student dashboard.",
+        lblStart: "Submission Start", lblDeadline: "Deadline", lblCheckDate: "Checking Deadline",
+        lblWeight: "Month Weight", lblAsgSec: "1. Drive Assignment Topic & Instructions (25)",
+        lblYtSec: "2. YouTube Video Topic & Instructions (25)", lblMcqSec: "3. MCQ Questions (1 per line)",
+        lblLongSec: "4. Long Answer Questions (25)", publishBtn: "Save & Publish All Sections & Schedule",
+        addStuTitle: "Add Student Manually / Upload Excel", addBtn: "+ Add", importBtn: "Import CSV/Excel",
+        rollMatchTitle: "Auto-Match Roll Numbers (Similarity)", matchRollBtn: "Match Rolls by Similarity",
+        passReqTitle: "Student Password Reset Requests", editReqTitle: "Student Edit Requests",
+        evalSheetTitle: "Evaluation & Approval Sheet", aiGradeBtn: "Run AI Draft Check for All"
+      }
+    };
+
+    let currentLang = "hi";
+    let currentStudent = null;
+    let currentStudents = [];
+    let currentSubmissions = {};
+    let currentConfig = {};
+    let customPapers = {};
+    let adminSettings = { pin: "1234", recoveryEmail: "" };
+    let activeEvalStudentId = null;
+
+    function currentMonthStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function showMsg(text, isError = false) {
+      const el = document.getElementById("status-msg");
+      el.textContent = text;
+      el.className = `p-3.5 rounded-lg text-sm font-medium border ${isError ? "bg-red-50 text-red-900 border-red-300" : "bg-emerald-50 text-emerald-900 border-emerald-300"}`;
+      el.classList.remove("hidden");
+      clearTimeout(showMsg._t);
+      showMsg._t = setTimeout(() => el.classList.add("hidden"), 5500);
+    }
+
+    function norm(v) {
+      return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function similarity(a, b) {
+      a = norm(a); b = norm(b);
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const setA = new Set(a.split(" "));
+      const setB = new Set(b.split(" "));
+      const inter = [...setA].filter(x => setB.has(x)).length;
+      return (2 * inter) / (setA.size + setB.size);
+    }
+
+    function batchId(session, course, sem) {
+      return `${session}_${course}_S${sem}`;
+    }
+
+    function paperKey(paper) {
+      return encodeURIComponent(String(paper || "General").trim());
+    }
+
+    function cfgDocId(bId, paper, month) {
+      return `${bId}__${paperKey(paper)}__${month}`;
+    }
+
+    function populateSessions() {
+      const sel = document.getElementById("adm-session");
+      const years = ["2024-25", "2025-26", "2026-27", "2027-28"];
+      sel.innerHTML = years.map(y => `<option value="${y}" ${y === "2026-27" ? "selected" : ""}>${y}</option>`).join("");
+    }
+
+    function applyI18n() {
+      const dict = I18N[currentLang] || I18N.hi;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll(".inline-mic-btn").forEach(btn => {
+        btn.title = currentLang === "hi" ? "बोलकर लिखें" : "Voice Type";
+      });
+    }
+
+    window.toggleLanguage = () => {
+      currentLang = currentLang === "hi" ? "en" : "hi";
+      document.documentElement.lang = currentLang;
+      applyI18n();
+    };
+
+    window.showSection = (id) => {
+      ["student-login", "student-dashboard", "admin-login", "admin-dashboard"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    };
+
+    window.switchStuLoginTab = (tab) => {
+      const isCred = tab === "cred";
+      document.getElementById("stu-login-cred").classList.toggle("hidden", !isCred);
+      document.getElementById("stu-login-dob").classList.toggle("hidden", isCred);
+      document.getElementById("tab-cred").className = `flex-1 py-2 ${isCred ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
+      document.getElementById("tab-dob").className = `flex-1 py-2 ${!isCred ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
+    };
+
+    window.logout = () => {
+      currentStudent = null;
+      showSection("student-login");
+      showMsg(currentLang === "hi" ? "लॉगआउट हो गया।" : "Logged out.");
+    };
+
+    // Inline voice typing
     function attachMicToInput(el) {
       if (!el || el.dataset.micAttached === "1") return;
       const tag = el.tagName.toLowerCase();
@@ -466,964 +632,678 @@
       rec.start();
     }
 
-    attachMicToAllInputs(document);
-    new MutationObserver(() => attachMicToAllInputs(document)).observe(document.body, { childList: true, subtree: true });
-
-    const I18N = {
-      hi: {
-        subtitle: "Department of Economics | Monthly Time-Bound CIE Evaluation Portal",
-        studentPanel: "विद्यार्थी पैनल", adminPanel: "शिक्षक / एडमिन",
-        stuLoginTitle: "विद्यार्थी लॉगिन", tabCred: "ईमेल / मोबाइल + पासवर्ड", tabDob: "नाम + पिता + DOB",
-        loginBtn: "लॉगिन करें", forgotPass: "पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें",
-        firstTimeHint: "पहली बार लॉगिन करने के लिए नाम, पिता का नाम और जन्मतिथि डालें।",
-        dobLabel: "जन्मतिथि (Date of Birth)", openAccount: "खाता खोलें",
-        weightedAvgLabel: "मासिक वेटेड एवरेज (अप्रूव्ड)", refreshBtn: "↻ नए प्रश्न रिफ्रेश करें",
-        setPassBtn: "पासवर्ड सेट/बदलें", logoutBtn: "लॉगआउट", selectMonth: "महीना चुनें:",
-        monthlyTotal: "मासिक कुल (/100)", monthlyProgress: "मासिक प्रगति (केवल शिक्षक द्वारा स्वीकृत अंक)",
-        thMonth: "महीना", thTotal: "कुल (/100)", thStatus: "स्थिति",
-        adminLoginTitle: "शिक्षक / एडमिन लॉगिन", openPanelBtn: "पैनल खोलें",
-        forgotAdminPin: "एडमिन पासवर्ड भूल गए? ईमेल पर पाएं", adminDashTitle: "शिक्षक नियंत्रण व अप्रूवल पैनल",
-        adminSettingsBtn: "एडमिन सेटिंग (PIN/ईमेल)", lblSession: "1. सेशन (Year)", lblCourse: "2. कोर्स",
-        lblSem: "3. सेमेस्टर", lblPaper: "4. पेपर", lblMonth: "5. महीना (Month)",
-        addPaperHint: "इस सेमेस्टर में नया पेपर जोड़ें:", addPaperBtn: "+ नया पेपर जोड़ें",
-        setupTitle: "6. चारों परीक्षा सेक्शन एक साथ सेट करें (हर बॉक्स में 🎤 माइक उपलब्ध)",
-        setupSub: "जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर तुरंत लाइव हो जाएगा।",
-        lblStart: "सबमिशन प्रारंभ तिथि", lblDeadline: "अंतिम तिथि (Deadline)", lblCheckDate: "चेकिंग की अंतिम तिथि",
-        lblWeight: "महीने का वेटेज (Weight)", lblAsgSec: "1. Drive Assignment टॉपिक व निर्देश (25 अंक)",
-        lblYtSec: "2. YouTube Video विषय व निर्देश (25 अंक)", lblMcqSec: "3. MCQ प्रश्न पत्र (हर लाइन 1 प्रश्न)",
-        lblLongSec: "4. Long Answer प्रश्न पत्र (25 अंक)",
-        publishBtn: "चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें",
-        addStuTitle: "विद्यार्थी मैन्युअल जोड़ें / Excel अपलोड करें", addBtn: "+ जोड़ें",
-        importBtn: "CSV/Excel इम्पोर्ट", rollMatchTitle: "Roll Numbers का ऑटो-मैच (Similarity)",
-        matchRollBtn: "Similarity से Roll मिलाएं", passReqTitle: "विद्यार्थियों की पासवर्ड रीसेट रिक्वेस्ट",
-        editReqTitle: "विद्यार्थियों से प्राप्त एडिट रिक्वेस्ट", evalSheetTitle: "मूल्यांकन व अप्रूवल शीट",
-        aiGradeBtn: "सभी का AI ड्राफ्ट चेक करें"
-      },
-      en: {
-        subtitle: "Department of Economics | Monthly Time-Bound CIE Evaluation Portal",
-        studentPanel: "Student Panel", adminPanel: "Teacher / Admin",
-        stuLoginTitle: "Student Login", tabCred: "Email / Mobile + Password", tabDob: "Name + Father + DOB",
-        loginBtn: "Login", forgotPass: "Forgot password? Request Admin",
-        firstTimeHint: "Enter Name, Father's Name, and DOB for first-time login.",
-        dobLabel: "Date of Birth", openAccount: "Open Account",
-        weightedAvgLabel: "Monthly Weighted Avg (Approved)", refreshBtn: "↻ Refresh Questions",
-        setPassBtn: "Set/Change Password", logoutBtn: "Logout", selectMonth: "Select Month:",
-        monthlyTotal: "Monthly Total (/100)", monthlyProgress: "Monthly Progress (Approved Marks Only)",
-        thMonth: "Month", thTotal: "Total (/100)", thStatus: "Status",
-        adminLoginTitle: "Teacher / Admin Login", openPanelBtn: "Open Panel",
-        forgotAdminPin: "Forgot Admin PIN? Send to Email", adminDashTitle: "Teacher Control & Approval Panel",
-        adminSettingsBtn: "Admin Settings (PIN/Email)", lblSession: "1. Session (Year)", lblCourse: "2. Course",
-        lblSem: "3. Semester", lblPaper: "4. Paper", lblMonth: "5. Month",
-        addPaperHint: "Add new paper in this semester:", addPaperBtn: "+ Add Paper",
-        setupTitle: "6. Setup All 4 Evaluation Sections (🎤 Mic inside every box)",
-        setupSub: "Topics/questions you enter here go live on the student dashboard immediately.",
-        lblStart: "Submission Start Date", lblDeadline: "Deadline", lblCheckDate: "Checking Deadline",
-        lblWeight: "Month Weight", lblAsgSec: "1. Drive Assignment Topic & Instructions (25 Marks)",
-        lblYtSec: "2. YouTube Video Topic & Instructions (25 Marks)", lblMcqSec: "3. MCQ Paper (1 question per line)",
-        lblLongSec: "4. Long Answer Questions (25 Marks)",
-        publishBtn: "Save & Publish All 4 Sections",
-        addStuTitle: "Add Student Manually / Upload Excel", addBtn: "+ Add",
-        importBtn: "Import CSV/Excel", rollMatchTitle: "Auto-Match Roll Numbers (Similarity)",
-        matchRollBtn: "Match Roll by Similarity", passReqTitle: "Student Password Reset Requests",
-        editReqTitle: "Student Edit Requests", evalSheetTitle: "Evaluation & Approval Sheet",
-        aiGradeBtn: "Run AI Draft Check for All"
-      }
-    };
-
-    window.toggleLanguage = function() {
-      currentLang = currentLang === "hi" ? "en" : "hi";
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
-      });
-      if (stuSession) onStudentMonthChange();
-      showMsg(currentLang === "hi" ? "भाषा हिंदी में बदल दी गई है।" : "Language switched to English.");
-    };
-
-    const DEFAULT_PAPERS = {
-      BA_1: ["Principle of Microeconomics"],
-      BA_2: ["Macroeconomics"],
-      BA_3: ["History of Economic Thought"],
-      BA_4: ["Money, Banking & Public Finance"],
-      BA_5: ["Economic Growth & Development", "Environmental Economics", "International Economics", "Elementary Statistics"],
-      BA_6: ["Indian Economy", "Agriculture Economics", "Demography", "Quantitative Methods"],
-      MA_1: ["Microeconomic Analysis - I", "Macroeconomic Analysis - I", "Quantitative Methods / Mathematics", "Indian Economic Policy"],
-      MA_2: ["Microeconomic Analysis - II", "Macroeconomic Analysis - II", "Statistical Methods", "Public Economics"],
-      MA_3: ["International Trade & Finance", "Economics of Growth & Development", "Research Methodology", "Elective Paper - I"],
-      MA_4: ["Environmental Economics", "Agricultural / Industrial Economics", "Econometrics", "Dissertation / Viva-Voce"]
-    };
-
-    const currentMonthStr = () => new Date().toISOString().slice(0, 7);
-    document.getElementById("adm-month").value = currentMonthStr();
-    document.getElementById("stu-month-sel").value = currentMonthStr();
-
-    const sessionSel = document.getElementById("adm-session");
-    for (let y = 2025; y <= 2050; y++) {
-      const s = `${y}-${String(y + 1).slice(-2)}`;
-      const opt = document.createElement("option");
-      opt.value = s;
-      opt.textContent = s;
-      if (s === "2026-27") opt.selected = true;
-      sessionSel.appendChild(opt);
+    function updateMcqCount() {
+      const lines = (document.getElementById("cfg-mcq").value || "").split("\n").map(l => l.trim()).filter(Boolean);
+      document.getElementById("mcq-live-count").textContent = `${lines.length} ${currentLang === "hi" ? "प्रश्न" : "Q"}`;
     }
+    document.getElementById("cfg-mcq").addEventListener("input", updateMcqCount);
 
-    const defaultCfg = () => ({
-      startAt: "", deadlineAt: "", checkDate: "", weight: 1,
-      asgTopic: "असाइनमेंट का Google Drive लिंक सबमिट करें। (25 अंक)",
-      ytTopic: "अर्थशास्त्र विषय पर YouTube वीडियो लिंक दें। (25 अंक)",
-      mcqs: [],
-      longQuestions: ["भारतीय अर्थव्यवस्था की प्रमुख चुनौतियों का विश्लेषण कीजिए।"]
-    });
-
-    let cfg = defaultCfg();
-    let allMonthWeights = {};
-    let customPapersMap = {};
-    let sheetStudents = [];
-    let stuSession = null;
-    let adminSettings = { pin: "1234", recoveryEmail: "" };
-
-    const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9\u0900-\u097f\s]/g, " ").replace(/\s+/g, " ").trim();
-    const slugPaper = name => String(name || "general").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "general";
-    const clamp25 = v => Math.max(0, Math.min(25, Number(v || 0)));
-    const getCourseMaxCIE = course => String(course || "").toUpperCase() === "MA" ? 30 : 25;
-    const convertToFinalCIE = (weightedAvg, course) => Number(((Number(weightedAvg || 0) / 100) * getCourseMaxCIE(course)).toFixed(2));
-    const isDriveUrl = u => /^https?:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(String(u || "").trim());
-    const isYtUrl = u => /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(String(u || "").trim());
-    const aiScore25 = txt => { const t = String(txt || "").trim(); return t ? Math.max(5, Math.min(25, Math.round(Math.min(1, t.length / 150) * 25))) : 0; };
-
-    function normalizeMcqs(rawMcqs) {
-      if (!Array.isArray(rawMcqs)) return [];
-      return rawMcqs
-        .map(item => {
-          if (!item || typeof item !== "object") return null;
-          const q = String(item.q ?? item.question ?? "").trim();
-          const rawOpts = Array.isArray(item.opts) ? item.opts : Array.isArray(item.options) ? item.options : [];
-          const opts = rawOpts.map(o => String(o ?? "").trim()).filter(Boolean);
-          const ansRaw = item.ans ?? item.correct ?? item.answer ?? 0;
-          const ans = opts.length ? Math.max(0, Math.min(opts.length - 1, Number(ansRaw) || 0)) : 0;
-          return q && opts.length ? { q, opts, ans } : null;
-        })
-        .filter(Boolean);
-    }
-
-    function parseMcqTextarea(text) {
-      return String(text || "")
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(Boolean)
-        .map(line => {
-          const parts = line.split("|").map(s => s.trim());
-          if (parts.length < 2) return null;
-          const q = parts[0] || "";
-          const opts = (parts[1] || "").split(/[,،]+/).map(o => o.trim()).filter(Boolean);
-          const rawAns = parts[2] !== undefined ? parseInt(parts[2], 10) : 0;
-          const ans = opts.length ? Math.max(0, Math.min(opts.length - 1, isNaN(rawAns) ? 0 : rawAns)) : 0;
-          return q && opts.length >= 2 ? { q, opts, ans } : null;
-        })
-        .filter(Boolean);
-    }
-
-    document.getElementById("cfg-mcq").addEventListener("input", e => {
-      document.getElementById("mcq-live-count").textContent = `${parseMcqTextarea(e.target.value).length} प्रश्न`;
-    });
-
-    function showMsg(text, isError = false) {
-      const el = document.getElementById("status-msg");
-      el.textContent = text;
-      el.className = `p-3.5 rounded-lg text-sm font-medium border ${isError ? "bg-rose-50 text-rose-900 border-rose-300" : "bg-emerald-50 text-emerald-900 border-emerald-300"}`;
-      el.classList.remove("hidden");
-      clearTimeout(showMsg._t);
-      showMsg._t = setTimeout(() => el.classList.add("hidden"), 8000);
-    }
-
-    window.showSection = function(id) {
-      ["student-login", "student-dashboard", "admin-login", "admin-dashboard"].forEach(sec => {
-        document.getElementById(sec).classList.toggle("hidden", sec !== id);
-      });
-      if (id === "admin-dashboard") {
-        loadAdminSettings().then(() => { onBatchChange(); loadPasswordResetRequests(); });
-      }
-    };
-
-    window.logout = function() {
-      stuSession = null;
-      sheetStudents = [];
-      closeEvalModal();
-      showSection("student-login");
-      showMsg(currentLang === "hi" ? "लॉगआउट हो गया।" : "Logged out.");
-    };
-
-    window.switchStuLoginTab = function(tab) {
-      document.getElementById("stu-login-cred").classList.toggle("hidden", tab !== "cred");
-      document.getElementById("stu-login-dob").classList.toggle("hidden", tab !== "dob");
-      document.getElementById("tab-cred").className = `flex-1 py-2 ${tab === "cred" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
-      document.getElementById("tab-dob").className = `flex-1 py-2 ${tab === "dob" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
-    };
-
-    function normalizeDOB(val) {
-      if (!val && val !== 0) return "";
-      if (typeof val === "number" && val > 1000 && val < 90000) {
-        const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
-        if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
-      }
-      const s = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/) || s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-      if (m) return m[1].length === 4 ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-      const d = new Date(s);
-      return !isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : s;
-    }
-
-    function computeWeightedAverage(studentObj, weightsMap = {}, approvedOnly = true) {
-      let weightedSum = 0, totalWeight = 0;
-      for (const [m, rec] of Object.entries(studentObj.monthly || {})) {
-        if (!rec || (approvedOnly && !rec.approved)) continue;
-        const tot = clamp25(rec.asgMarks) + clamp25(rec.mcqMarks) + clamp25(rec.longMarks) + clamp25(rec.ytMarks);
-        const w = Number(weightsMap[m] || rec.weight || 1);
-        weightedSum += tot * w;
-        totalWeight += w;
-      }
-      return { avg: totalWeight ? Number((weightedSum / totalWeight).toFixed(2)) : 0 };
-    }
-
-    function getTimeStatus(monthCfg) {
-      const now = Date.now();
-      if (monthCfg.startAt && now < new Date(monthCfg.startAt).getTime()) return { open: false, text: `Starts: ${monthCfg.startAt.replace("T", " ")}` };
-      if (monthCfg.deadlineAt && now > new Date(monthCfg.deadlineAt).getTime()) return { open: false, text: `Deadline Passed (${monthCfg.deadlineAt.replace("T", " ")})` };
-      const checkTxt = monthCfg.checkDate ? ` | Check: ${monthCfg.checkDate}` : "";
-      const dlTxt = monthCfg.deadlineAt ? `Deadline: ${monthCfg.deadlineAt.replace("T", " ")}` : "Open";
-      return { open: true, text: `${dlTxt}${checkTxt}` };
-    }
-
-    function tokenSimilarity(a, b) {
-      const ta = new Set(norm(a).split(" ").filter(Boolean));
-      const tb = new Set(norm(b).split(" ").filter(Boolean));
-      if (!ta.size || !tb.size) return 0;
-      let inter = 0;
-      ta.forEach(t => { if (tb.has(t)) inter++; });
-      return (2 * inter) / (ta.size + tb.size);
-    }
-
-    function studentSimilarity(target, cand) {
-      const dobMatch = target.dob && cand.dob && normalizeDOB(target.dob) === normalizeDOB(cand.dob) ? 1 : 0;
-      return tokenSimilarity(target.name, cand.name) * 0.5 + tokenSimilarity(target.father, cand.father) * 0.3 + dobMatch * 0.2;
-    }
-
-    const batchDocId = (session, course, sem, paper) => `${session}_${course}_S${sem}_${slugPaper(paper)}`;
-    const studentsColRef = batchId => collection(db, "batches", batchId, "students");
-    const cfgDocRef = (batchId, month) => doc(db, "batches", batchId, "configs", month);
-    const liveKeyFor = (course, sem, month) => `${String(course || "BA").toUpperCase()}_S${sem}_${month}`;
-    const liveLatestKeyFor = (course, sem) => `${String(course || "BA").toUpperCase()}_S${sem}_LATEST`;
-
+    // Admin settings & auth
     async function loadAdminSettings() {
-      try {
-        const snap = await getDoc(doc(db, "settings", "admin"));
-        if (snap.exists()) adminSettings = { ...adminSettings, ...snap.data() };
-      } catch (e) { console.warn("Admin settings load fallback:", e); }
+      const snap = await getDoc(doc(db, "settings", "admin"));
+      if (snap.exists()) adminSettings = { ...adminSettings, ...snap.data() };
     }
 
-    window.adminLogin = async function() {
+    window.adminLogin = async () => {
       await loadAdminSettings();
-      if (document.getElementById("admin-pin").value.trim() !== String(adminSettings.pin || "1234")) return showMsg(currentLang === "hi" ? "गलत PIN।" : "Invalid PIN.", true);
+      const pin = document.getElementById("admin-pin").value.trim();
+      if (pin !== String(adminSettings.pin || "1234")) {
+        return showMsg(currentLang === "hi" ? "गलत एडमिन PIN।" : "Invalid Admin PIN.", true);
+      }
       showSection("admin-dashboard");
-      showMsg(currentLang === "hi" ? "शिक्षक पैनल खुल गया।" : "Admin panel opened.");
+      await onBatchChange();
+      await loadPasswordRequests();
+      showMsg(currentLang === "hi" ? "एडमिन पैनल खुल गया।" : "Admin panel opened.");
     };
 
-    window.recoverAdminPinByEmail = async function() {
+    window.recoverAdminPinByEmail = async () => {
       await loadAdminSettings();
-      if (!adminSettings.recoveryEmail) return showMsg("Recovery email not set.", true);
+      if (!adminSettings.recoveryEmail) {
+        return showMsg(currentLang === "hi" ? "रिकवरी ईमेल सेट नहीं है।" : "Recovery email is not configured.", true);
+      }
       try {
-        await fetch(ADMIN_MAIL_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "admin_pin_recovery", to: adminSettings.recoveryEmail, pin: adminSettings.pin }) });
-      } catch (_) {}
-      showMsg(`Recovery request sent to ${adminSettings.recoveryEmail}`);
+        await fetch(ADMIN_MAIL_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "recover_pin", to: adminSettings.recoveryEmail, pin: adminSettings.pin })
+        });
+        showMsg(currentLang === "hi" ? "रिकवरी ईमेल भेज दी गई है।" : "Recovery email triggered.");
+      } catch (e) {
+        showMsg(e.message, true);
+      }
     };
 
-    window.openAdminSettingsModal = function() {
-      document.getElementById("adm-new-pin").value = adminSettings.pin || "1234";
+    window.openAdminSettingsModal = () => {
+      document.getElementById("adm-new-pin").value = adminSettings.pin || "";
       document.getElementById("adm-rec-email").value = adminSettings.recoveryEmail || "";
       document.getElementById("adm-set-modal").classList.remove("hidden");
     };
     window.closeAdminSettingsModal = () => document.getElementById("adm-set-modal").classList.add("hidden");
-
-    window.saveAdminSettings = async function() {
-      const newPin = document.getElementById("adm-new-pin").value.trim();
-      const recEmail = document.getElementById("adm-rec-email").value.trim();
-      if (!newPin) return showMsg("PIN cannot be empty.", true);
-      adminSettings = { pin: newPin, recoveryEmail: recEmail };
+    window.saveAdminSettings = async () => {
+      const pin = document.getElementById("adm-new-pin").value.trim();
+      const recoveryEmail = document.getElementById("adm-rec-email").value.trim();
+      if (!pin) return showMsg("PIN required", true);
+      adminSettings = { pin, recoveryEmail };
       await setDoc(doc(db, "settings", "admin"), adminSettings, { merge: true });
       closeAdminSettingsModal();
-      showMsg("Admin settings saved.");
+      showMsg(currentLang === "hi" ? "एडमिन सेटिंग सेव हो गई।" : "Admin settings saved.");
     };
 
-    window.onBatchChange = async function() {
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const key = `${course}_${sem}`;
-      const customSnap = await getDoc(doc(db, "paperCatalog", key));
-      const customList = customSnap.exists() && Array.isArray(customSnap.data().papers) ? customSnap.data().papers : [];
-      customPapersMap[key] = customList;
-      const papers = Array.from(new Set([...(DEFAULT_PAPERS[key] || []), ...customList]));
-      const paperSel = document.getElementById("adm-paper");
-      const prevPaper = paperSel.value;
-      paperSel.innerHTML = papers.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
-      if (papers.includes(prevPaper)) paperSel.value = prevPaper;
-      document.getElementById("th-final-cie").textContent = `Final CIE (/${getCourseMaxCIE(course)})`;
-      await onAdminContextChange();
-    };
-
-    window.addCustomPaper = async function() {
-      const name = document.getElementById("new-paper-name").value.trim();
-      if (!name) return showMsg("Please enter paper name.", true);
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const key = `${course}_${sem}`;
-      const list = Array.from(new Set([...(customPapersMap[key] || []), name]));
-      customPapersMap[key] = list;
-      await setDoc(doc(db, "paperCatalog", key), { papers: list }, { merge: true });
-      document.getElementById("new-paper-name").value = "";
-      await onBatchChange();
-      document.getElementById("adm-paper").value = name;
-      await onAdminContextChange();
-      showMsg(`Added paper: ${name}`);
-    };
-
-    window.onAdminContextChange = async function() {
-      const session = document.getElementById("adm-session").value;
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const paper = document.getElementById("adm-paper").value || "General";
-      const month = document.getElementById("adm-month").value || currentMonthStr();
-      const batchId = batchDocId(session, course, sem, paper);
-
-      document.getElementById("admin-ctx").textContent = `Batch: ${session} | ${course} Sem ${sem} | ${paper} | Month: ${month}`;
-      document.getElementById("tbl-month-lbl").textContent = month;
-
-      allMonthWeights = {};
-      const cfgSnap = await getDocs(collection(db, "batches", batchId, "configs"));
-      cfgSnap.forEach(d => { allMonthWeights[d.id] = Number(d.data().weight || 1); });
-
-      const curCfgSnap = await getDoc(cfgDocRef(batchId, month));
-      const rawData = curCfgSnap.exists() ? curCfgSnap.data() : {};
-      cfg = { ...defaultCfg(), ...rawData, mcqs: normalizeMcqs(rawData.mcqs) };
-      allMonthWeights[month] = Number(cfg.weight || 1);
-
-      document.getElementById("cfg-start").value = cfg.startAt || "";
-      document.getElementById("cfg-deadline").value = cfg.deadlineAt || "";
-      document.getElementById("cfg-checkdate").value = cfg.checkDate || "";
-      document.getElementById("cfg-weight").value = cfg.weight ?? 1;
-      document.getElementById("cfg-asg").value = cfg.asgTopic || "";
-      document.getElementById("cfg-yt").value = cfg.ytTopic || "";
-      document.getElementById("cfg-mcq").value = (cfg.mcqs || []).map(m => `${m.q} | ${(m.opts || []).join(",")} | ${m.ans ?? 0}`).join("\n");
-      document.getElementById("mcq-live-count").textContent = `${(cfg.mcqs || []).length} प्रश्न`;
-      document.getElementById("cfg-long").value = (cfg.longQuestions || []).join("\n");
-
-      await loadBatchStudentsAndRender(batchId, course, month);
-    };
-
-    window.saveConfig = async function() {
-      const btn = document.getElementById("publish-cfg-btn");
-      const statusDetail = document.getElementById("publish-status-detail");
-      const session = document.getElementById("adm-session").value;
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const paper = document.getElementById("adm-paper").value || "General";
-      const month = document.getElementById("adm-month").value || currentMonthStr();
-      const batchId = batchDocId(session, course, sem, paper);
-      const mcqs = parseMcqTextarea(document.getElementById("cfg-mcq").value.trim());
-
-      btn.textContent = "⏳ Publishing...";
-      btn.disabled = true;
-
-      try {
-        const newCfg = {
-          startAt: document.getElementById("cfg-start").value,
-          deadlineAt: document.getElementById("cfg-deadline").value,
-          checkDate: document.getElementById("cfg-checkdate").value,
-          weight: Math.max(0.1, Number(document.getElementById("cfg-weight").value || 1)),
-          asgTopic: document.getElementById("cfg-asg").value.trim(),
-          ytTopic: document.getElementById("cfg-yt").value.trim(),
-          mcqs,
-          longQuestions: document.getElementById("cfg-long").value.split("\n").map(l => l.trim()).filter(Boolean),
-          session, course, sem, paper, month, batchId,
-          updatedAt: new Date().toISOString()
-        };
-
-        await setDoc(cfgDocRef(batchId, month), newCfg);
-        await setDoc(doc(db, "portal_live", liveKeyFor(course, sem, month)), newCfg);
-        await setDoc(doc(db, "portal_live", liveLatestKeyFor(course, sem)), newCfg);
-
-        cfg = newCfg;
-        allMonthWeights[month] = newCfg.weight;
-
-        const timeLabel = new Date().toLocaleTimeString(currentLang === "hi" ? "hi-IN" : "en-IN", { hour: "2-digit", minute: "2-digit" });
-        btn.textContent = I18N[currentLang].publishBtn;
-        btn.disabled = false;
-        statusDetail.textContent = `✅ Published! (${mcqs.length} MCQ · ${timeLabel})`;
-        statusDetail.className = "text-xs font-bold text-emerald-700";
-        showMsg(`✅ ${month}: ${mcqs.length} MCQ published & live!`);
-      } catch (err) {
-        console.error(err);
-        btn.textContent = I18N[currentLang].publishBtn;
-        btn.disabled = false;
-        statusDetail.textContent = `❌ Error: ${err.message}`;
-        statusDetail.className = "text-xs font-bold text-rose-700";
-        showMsg(`Publish error: ${err.code || err.message}`, true);
-      }
-    };
-
-    async function loadBatchStudentsAndRender(batchId, course, month) {
-      const snap = await getDocs(studentsColRef(batchId));
-      sheetStudents = snap.docs.map(d => ({ id: d.id, batchId, course, ...d.data() }));
-      sheetStudents.sort((a, b) => String(a.roll || "999999").localeCompare(String(b.roll || "999999"), undefined, { numeric: true }));
-      renderEditRequests(month);
-      renderSheetTable(course, month);
+    // Papers & batch
+    async function loadCustomPapers(bId) {
+      const snap = await getDoc(doc(db, "batches", bId));
+      customPapers = snap.exists() && snap.data().customPapers ? snap.data().customPapers : {};
     }
 
-    window.addStudent = async function() {
+    function renderPaperSelect() {
+      const course = document.getElementById("adm-course").value;
+      const sem = Number(document.getElementById("adm-sem").value);
+      const base = (DEFAULT_PAPERS[course] && DEFAULT_PAPERS[course][sem]) || ["General Economics"];
+      const extra = Array.isArray(customPapers[sem]) ? customPapers[sem] : [];
+      const all = [...new Set([...base, ...extra])];
+      const sel = document.getElementById("adm-paper");
+      const prev = sel.value;
+      sel.innerHTML = all.map(p => `<option value="${p}">${p}</option>`).join("");
+      if (all.includes(prev)) sel.value = prev;
+    }
+
+    window.addCustomPaper = async () => {
+      const name = document.getElementById("new-paper-name").value.trim();
+      if (!name) return;
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      const sem = Number(document.getElementById("adm-sem").value);
+      const list = Array.isArray(customPapers[sem]) ? [...customPapers[sem]] : [];
+      if (!list.includes(name)) list.push(name);
+      customPapers[sem] = list;
+      await setDoc(doc(db, "batches", bId), { customPapers }, { merge: true });
+      document.getElementById("new-paper-name").value = "";
+      renderPaperSelect();
+      showMsg(currentLang === "hi" ? "नया पेपर जुड़ गया।" : "Custom paper added.");
+    };
+
+    window.onBatchChange = async () => {
+      const session = document.getElementById("adm-session").value;
+      const course = document.getElementById("adm-course").value;
+      const sem = document.getElementById("adm-sem").value;
+      const bId = batchId(session, course, sem);
+      await loadCustomPapers(bId);
+      renderPaperSelect();
+      document.getElementById("th-final-cie").textContent = course === "MA" ? "Final CIE (/30)" : "Final CIE (/25)";
+      await onAdminContextChange();
+    };
+
+    function parseMcqLines(raw) {
+      return (raw || "").split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        const q = parts[0] || "";
+        const opts = (parts[1] || "A,B,C,D").split(",").map(s => s.trim());
+        const ans = Number(parts[2] ?? 0) || 0;
+        return { q, opts, ans };
+      });
+    }
+
+    window.onAdminContextChange = async () => {
+      const session = document.getElementById("adm-session").value;
+      const course = document.getElementById("adm-course").value;
+      const sem = document.getElementById("adm-sem").value;
+      const paper = document.getElementById("adm-paper").value || "General";
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      document.getElementById("adm-month").value = month;
+      document.getElementById("tbl-month-lbl").textContent = month;
+      document.getElementById("admin-ctx").textContent = `${session} • ${course} Sem ${sem} • ${paper} • ${month}`;
+
+      const bId = batchId(session, course, sem);
+      const cfgSnap = await getDoc(doc(db, "configs", cfgDocId(bId, paper, month)));
+      currentConfig = cfgSnap.exists() ? cfgSnap.data() : {};
+
+      document.getElementById("cfg-start").value = currentConfig.startAt || "";
+      document.getElementById("cfg-deadline").value = currentConfig.deadlineAt || "";
+      document.getElementById("cfg-checkdate").value = currentConfig.checkDeadline || "";
+      document.getElementById("cfg-weight").value = currentConfig.weight ?? 1;
+      document.getElementById("cfg-asg").value = currentConfig.asgPrompt || "";
+      document.getElementById("cfg-yt").value = currentConfig.ytPrompt || "";
+      document.getElementById("cfg-long").value = currentConfig.longPrompt || "";
+      document.getElementById("cfg-mcq").value = Array.isArray(currentConfig.mcqList)
+        ? currentConfig.mcqList.map(m => `${m.q} | ${(m.opts || []).join(",")} | ${m.ans ?? 0}`).join("\n")
+        : (currentConfig.mcqRaw || "");
+      updateMcqCount();
+
+      const stuSnap = await getDocs(collection(db, "batches", bId, "students"));
+      currentStudents = stuSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      currentStudents.sort((a, b) => String(a.roll || "").localeCompare(String(b.roll || ""), undefined, { numeric: true }));
+
+      currentSubmissions = {};
+      for (const s of currentStudents) {
+        const subSnap = await getDoc(doc(db, "batches", bId, "students", s.id, "submissions", `${paperKey(paper)}__${month}`));
+        if (subSnap.exists()) currentSubmissions[s.id] = subSnap.data();
+      }
+
+      renderAdminSheet(course, month);
+      renderEditRequests();
+    };
+
+    window.saveConfig = async () => {
+      const session = document.getElementById("adm-session").value;
+      const course = document.getElementById("adm-course").value;
+      const sem = document.getElementById("adm-sem").value;
+      const paper = document.getElementById("adm-paper").value || "General";
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const bId = batchId(session, course, sem);
+
+      const mcqRaw = document.getElementById("cfg-mcq").value;
+      const payload = {
+        batchId: bId, course, sem: Number(sem), paper, month,
+        startAt: document.getElementById("cfg-start").value,
+        deadlineAt: document.getElementById("cfg-deadline").value,
+        checkDeadline: document.getElementById("cfg-checkdate").value,
+        weight: Number(document.getElementById("cfg-weight").value) || 1,
+        asgPrompt: document.getElementById("cfg-asg").value.trim(),
+        ytPrompt: document.getElementById("cfg-yt").value.trim(),
+        longPrompt: document.getElementById("cfg-long").value.trim(),
+        mcqRaw,
+        mcqList: parseMcqLines(mcqRaw),
+        updatedAt: new Date().toISOString()
+      };
+
+      await setDoc(doc(db, "configs", cfgDocId(bId, paper, month)), payload, { merge: true });
+      currentConfig = payload;
+      document.getElementById("publish-status-detail").textContent = currentLang === "hi" ? `पब्लिश हो गया (${new Date().toLocaleTimeString()})` : `Published (${new Date().toLocaleTimeString()})`;
+      showMsg(currentLang === "hi" ? "सेटिंग व प्रश्न पब्लिश हो गए।" : "Configuration and questions published.");
+    };
+
+    // Roster & roll matching
+    window.addStudent = async () => {
       const name = document.getElementById("u-name").value.trim();
       const father = document.getElementById("u-father").value.trim();
-      const dob = normalizeDOB(document.getElementById("u-dob").value);
+      const dob = document.getElementById("u-dob").value;
       const roll = document.getElementById("u-roll").value.trim();
-      if (!name || !father) return showMsg("Name and Father's Name required.", true);
-      const session = document.getElementById("adm-session").value;
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const paper = document.getElementById("adm-paper").value || "General";
-      const month = document.getElementById("adm-month").value || currentMonthStr();
-      const batchId = batchDocId(session, course, sem, paper);
-      await setDoc(doc(studentsColRef(batchId)), { name, father, dob, roll, session, course, sem, paper, batchId, monthly: {} });
-      ["u-name", "u-father", "u-dob", "u-roll"].forEach(id => (document.getElementById(id).value = ""));
-      await loadBatchStudentsAndRender(batchId, course, month);
-      showMsg("Student added.");
+      if (!name || !father) return showMsg(currentLang === "hi" ? "नाम और पिता का नाम ज़रूरी है।" : "Name and Father's name required.", true);
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      const id = `${norm(name).replace(/\W+/g, "_")}_${Date.now().toString().slice(-5)}`;
+      await setDoc(doc(db, "batches", bId, "students", id), { name, father, dob, roll, batchId: bId });
+      document.getElementById("u-name").value = "";
+      document.getElementById("u-father").value = "";
+      document.getElementById("u-roll").value = "";
+      await onAdminContextChange();
+      showMsg(currentLang === "hi" ? "विद्यार्थी जुड़ गया।" : "Student added.");
     };
 
-    async function parseSpreadsheetFile(file) {
-      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
-      return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    async function parseSpreadsheet(file) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      return XLSX.utils.sheet_to_json(ws, { defval: "" });
     }
 
-    window.importRoster = async function() {
+    window.importRoster = async () => {
       const file = document.getElementById("u-file").files[0];
-      if (!file) return showMsg("Select CSV/Excel file.", true);
-      const rows = await parseSpreadsheetFile(file);
-      const session = document.getElementById("adm-session").value;
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const paper = document.getElementById("adm-paper").value || "General";
-      const month = document.getElementById("adm-month").value || currentMonthStr();
-      const batchId = batchDocId(session, course, sem, paper);
+      if (!file) return showMsg("Select CSV/Excel file", true);
+      const rows = await parseSpreadsheet(file);
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       let count = 0;
       for (const r of rows) {
         const name = String(r.Name || r.name || r["नाम"] || "").trim();
-        const father = String(r.Father || r.father || r["पिता का नाम"] || "").trim();
-        if (!name || !father) continue;
-        await setDoc(doc(studentsColRef(batchId)), {
-          name, father,
-          dob: normalizeDOB(r.DOB || r.dob || r["जन्मतिथि"] || ""),
-          roll: String(r.Roll || r.roll || r["रोल नंबर"] || "").trim(),
-          session, course, sem, paper, batchId, monthly: {}
-        }, { merge: true });
+        const father = String(r.Father || r.father || r["पिता"] || "").trim();
+        const dob = String(r.DOB || r.dob || "").trim();
+        const roll = String(r.Roll || r.roll || r["रोल"] || "").trim();
+        if (!name) continue;
+        const id = `${norm(name).replace(/\W+/g, "_")}_${count}_${Date.now().toString().slice(-4)}`;
+        await setDoc(doc(db, "batches", bId, "students", id), { name, father, dob, roll, batchId: bId }, { merge: true });
         count++;
       }
-      await loadBatchStudentsAndRender(batchId, course, month);
+      await onAdminContextChange();
       showMsg(`${count} students imported.`);
     };
 
-    window.autoMatchRollNumbers = async function() {
+    window.autoMatchRollNumbers = async () => {
       const file = document.getElementById("roll-match-file").files[0];
-      if (!file) return showMsg("Select CSV/Excel file.", true);
-      const rows = await parseSpreadsheetFile(file);
-      const candidates = rows.map(r => ({
-        name: String(r.Name || r.name || r["नाम"] || "").trim(),
-        father: String(r.Father || r.father || r["पिता का नाम"] || "").trim(),
-        dob: normalizeDOB(r.DOB || r.dob || r["जन्मतिथि"] || ""),
-        roll: String(r.Roll || r.roll || r["रोल नंबर"] || "").trim()
-      })).filter(c => c.roll);
+      if (!file) return showMsg("Select CSV/Excel file", true);
+      const rows = await parseSpreadsheet(file);
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       let matched = 0;
-      for (const stu of sheetStudents) {
-        if (stu.roll) continue;
+      for (const s of currentStudents) {
         let best = null, bestScore = 0;
-        for (const c of candidates) {
-          const s = studentSimilarity(stu, c);
-          if (s > bestScore) { bestScore = s; best = c; }
+        for (const r of rows) {
+          const rName = r.Name || r.name || "";
+          const rFather = r.Father || r.father || "";
+          const rRoll = String(r.Roll || r.roll || "").trim();
+          if (!rRoll) continue;
+          const score = 0.7 * similarity(s.name, rName) + 0.3 * similarity(s.father, rFather);
+          if (score > bestScore) { bestScore = score; best = rRoll; }
         }
         if (best && bestScore >= 0.55) {
-          await updateDoc(doc(studentsColRef(stu.batchId), stu.id), { roll: best.roll });
+          await updateDoc(doc(db, "batches", bId, "students", s.id), { roll: best });
           matched++;
         }
       }
-      const course = document.getElementById("adm-course").value;
-      const month = document.getElementById("adm-month").value || currentMonthStr();
-      const batchId = sheetStudents[0]?.batchId || batchDocId(document.getElementById("adm-session").value, course, document.getElementById("adm-sem").value, document.getElementById("adm-paper").value);
-      await loadBatchStudentsAndRender(batchId, course, month);
-      showMsg(`${matched} Roll Numbers matched.`);
+      await onAdminContextChange();
+      showMsg(`${matched} roll numbers matched.`);
     };
 
-    function getYouTubeEmbedUrl(url) {
-      const m = String(url || "").trim().match(/(?:youtu\.be\/|[?&]v=|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/);
-      return m ? `https://www.youtube.com/embed/${m[1]}` : "";
+    // Evaluation sheet & modal
+    function calcWeighted(studentId) {
+      const sub = currentSubmissions[studentId] || {};
+      const months = sub.months || {};
+      let wSum = 0, wTotal = 0;
+      Object.entries(months).forEach(([m, rec]) => {
+        if (rec && rec.approved) {
+          const tot = (Number(rec.asg) || 0) + (Number(rec.mcq) || 0) + (Number(rec.long) || 0) + (Number(rec.yt) || 0);
+          const w = Number(rec.weight) || 1;
+          wSum += tot * w;
+          wTotal += w;
+        }
+      });
+      return wTotal ? wSum / wTotal : 0;
     }
 
-    window.openEvalModal = function(stuId, month) {
-      const s = sheetStudents.find(x => x.id === stuId);
-      if (!s) return;
-      const rec = s.monthly?.[month] || {};
-      const mcqAnswers = rec.mcqAnswers || [];
-      document.getElementById("eval-stu-title").textContent = `${s.name} (Roll: ${s.roll || "-"}) — ${month}`;
-      document.getElementById("eval-stu-sub").textContent = `Father: ${s.father || "-"} | DOB: ${normalizeDOB(s.dob) || "-"} | ${s.course || ""} Sem ${s.sem || ""} | ${s.paper || ""}`;
-      const ytEmbed = getYouTubeEmbedUrl(rec.ytUrl);
+    function renderAdminSheet(course, month) {
+      const tbody = document.getElementById("sheet-tbody");
+      const maxFinal = course === "MA" ? 30 : 25;
+      tbody.innerHTML = currentStudents.map(s => {
+        const sub = currentSubmissions[s.id] || {};
+        const rec = (sub.months && sub.months[month]) || {};
+        const wAvg = calcWeighted(s.id);
+        const finalCie = (wAvg / 100) * maxFinal;
+        const uploaded = [
+          rec.asgLink ? "ASG" : "",
+          rec.ytLink ? "YT" : "",
+          rec.mcqAnswers ? "MCQ" : "",
+          rec.longAnswer ? "LONG" : ""
+        ].filter(Boolean).join(", ") || "-";
+        const status = rec.approved ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Approved</span>`
+          : (uploaded !== "-" ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Pending</span>`
+          : `<span class="text-slate-400">Empty</span>`);
+        return `
+          <tr class="border-b hover:bg-slate-50">
+            <td class="p-2"><b>${s.roll || "-"}</b> • ${s.name}<br><span class="text-slate-500">${s.father || ""} | ${s.dob || ""}</span></td>
+            <td class="p-2">${uploaded}</td>
+            <td class="p-2">${rec.asg ?? "-"}</td>
+            <td class="p-2">${rec.mcq ?? "-"}</td>
+            <td class="p-2">${rec.long ?? "-"}</td>
+            <td class="p-2">${rec.yt ?? "-"}</td>
+            <td class="p-2">${status}</td>
+            <td class="p-2 bg-indigo-50/60 font-bold">${wAvg.toFixed(2)}</td>
+            <td class="p-2 bg-emerald-50/60 font-bold">${finalCie.toFixed(2)}</td>
+            <td class="p-2 whitespace-nowrap space-x-1">
+              <button onclick="openEvalModal('${s.id}')" class="px-2.5 py-1 rounded bg-indigo-700 text-white font-semibold">Evaluate</button>
+              <button onclick="openEditModal('${s.id}')" class="px-2 py-1 rounded bg-slate-200 font-semibold">Edit</button>
+              <button onclick="deleteStudent('${s.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-semibold">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="10" class="p-4 text-center text-slate-400">No students in this batch.</td></tr>`;
+    }
 
-      const mcqCards = (cfg.mcqs || []).length
-        ? cfg.mcqs.map((q, idx) => {
-            const stuIdx = Number(mcqAnswers[idx]);
-            const stuOpt = stuIdx >= 0 ? (q.opts?.[stuIdx] ?? `Option #${stuIdx + 1}`) : "No answer";
-            const isCorrect = stuIdx === Number(q.ans);
-            return `<div class="p-3 rounded-lg border ${isCorrect ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/60 border-rose-200"} space-y-1">
-              <div class="flex justify-between gap-2"><p class="font-bold text-slate-900">${idx + 1}. ${esc(q.q)}</p><span class="px-2 py-0.5 rounded text-[10px] font-bold ${isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">${isCorrect ? "Correct" : "Wrong"}</span></div>
-              <p class="text-slate-700">Student: <b>${esc(stuOpt)}</b></p><p class="text-slate-500">Correct: ${esc(q.opts?.[q.ans] ?? "-")}</p>
-            </div>`;
-          }).join("")
-        : `<p class="text-slate-500 italic">No MCQs configured.</p>`;
+    window.openEvalModal = (studentId) => {
+      activeEvalStudentId = studentId;
+      const s = currentStudents.find(x => x.id === studentId);
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const sub = currentSubmissions[studentId] || {};
+      const rec = (sub.months && sub.months[month]) || {};
+      document.getElementById("eval-stu-title").textContent = `${s.name} (Roll: ${s.roll || "-"})`;
+      document.getElementById("eval-stu-sub").textContent = `Father: ${s.father || "-"} • DOB: ${s.dob || "-"} • Month: ${month}`;
+      document.getElementById("ev-asg").value = rec.asg ?? 0;
+      document.getElementById("ev-mcq").value = rec.mcq ?? 0;
+      document.getElementById("ev-long").value = rec.long ?? 0;
+      document.getElementById("ev-yt").value = rec.yt ?? 0;
 
       document.getElementById("eval-modal-body").innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="border rounded-xl p-4 bg-indigo-50/40 space-y-2">
-            <h4 class="font-bold text-sm text-indigo-950">1. Drive Assignment</h4>
-            ${rec.asgUrl ? `<a href="${esc(rec.asgUrl)}" target="_blank" rel="noopener" class="inline-flex px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-semibold">🔗 Open Drive</a>` : `<p class="text-slate-400 italic">No link.</p>`}
-          </div>
-          <div class="border rounded-xl p-4 bg-rose-50/40 space-y-2">
-            <h4 class="font-bold text-sm text-rose-950">2. YouTube Video</h4>
-            ${rec.ytUrl ? `<a href="${esc(rec.ytUrl)}" target="_blank" rel="noopener" class="inline-flex px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">▶ Open YouTube</a>${ytEmbed ? `<iframe src="${esc(ytEmbed)}" class="w-full h-48 rounded-lg border mt-2" allowfullscreen></iframe>` : ""}` : `<p class="text-slate-400 italic">No link.</p>`}
-          </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3 rounded-lg border bg-indigo-50/50"><b>Drive Assignment:</b><br>${rec.asgLink ? `<a href="${rec.asgLink}" target="_blank" class="text-indigo-700 underline break-all">${rec.asgLink}</a>` : "Not submitted"}</div>
+          <div class="p-3 rounded-lg border bg-rose-50/50"><b>YouTube Video:</b><br>${rec.ytLink ? `<a href="${rec.ytLink}" target="_blank" class="text-rose-700 underline break-all">${rec.ytLink}</a>` : "Not submitted"}</div>
         </div>
-        <div class="border rounded-xl p-4 bg-white space-y-3"><h4 class="font-bold text-sm text-purple-950">4. Long Answer</h4><div class="p-3.5 rounded-lg bg-slate-50 border whitespace-pre-wrap">${esc(rec.longAnswer || "No answer.")}</div></div>
-        <div class="border rounded-xl p-4 bg-white space-y-2.5"><h4 class="font-bold text-sm text-emerald-950">3. MCQ Responses</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${mcqCards}</div></div>
+        <div class="p-3 rounded-lg border bg-emerald-50/40"><b>MCQ Answers:</b><pre class="whitespace-pre-wrap mt-1">${JSON.stringify(rec.mcqAnswers || {}, null, 2)}</pre></div>
+        <div class="p-3 rounded-lg border bg-purple-50/40"><b>Long Answer:</b><p class="whitespace-pre-wrap mt-1">${rec.longAnswer || "Not submitted"}</p></div>
       `;
-      document.getElementById("ev-asg").value = clamp25(rec.asgMarks);
-      document.getElementById("ev-mcq").value = clamp25(rec.mcqMarks);
-      document.getElementById("ev-long").value = clamp25(rec.longMarks);
-      document.getElementById("ev-yt").value = clamp25(rec.ytMarks);
+
       document.getElementById("ev-approve-btn").onclick = async () => {
+        const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+        const paper = document.getElementById("adm-paper").value || "General";
+        const docRef = doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`);
         const nextRec = {
-          ...(s.monthly?.[month] || {}),
-          asgMarks: clamp25(document.getElementById("ev-asg").value),
-          mcqMarks: clamp25(document.getElementById("ev-mcq").value),
-          longMarks: clamp25(document.getElementById("ev-long").value),
-          ytMarks: clamp25(document.getElementById("ev-yt").value),
-          weight: Number(cfg.weight || 1), approved: true, editAllowed: false
+          ...rec,
+          asg: Number(document.getElementById("ev-asg").value) || 0,
+          mcq: Number(document.getElementById("ev-mcq").value) || 0,
+          long: Number(document.getElementById("ev-long").value) || 0,
+          yt: Number(document.getElementById("ev-yt").value) || 0,
+          weight: Number(currentConfig.weight) || 1,
+          approved: true,
+          approvedAt: new Date().toISOString()
         };
-        await setDoc(doc(studentsColRef(s.batchId), s.id), { monthly: { [month]: nextRec } }, { merge: true });
+        await setDoc(docRef, { months: { [month]: nextRec } }, { merge: true });
         closeEvalModal();
-        await loadBatchStudentsAndRender(s.batchId, s.course, month);
-        showMsg(`${s.name} approved.`);
+        await onAdminContextChange();
+        showMsg(currentLang === "hi" ? "अंक स्वीकृत (Approved) हो गए।" : "Marks approved.");
       };
       document.getElementById("eval-modal").classList.remove("hidden");
     };
+    window.closeEvalModal = () => document.getElementById("eval-modal").classList.add("hidden");
 
-    window.closeEvalModal = () => {
-      const modal = document.getElementById("eval-modal");
-      const frame = modal.querySelector("iframe");
-      if (frame) frame.src = "";
-      modal.classList.add("hidden");
+    window.aiGradeSheet = async () => {
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      const paper = document.getElementById("adm-paper").value || "General";
+      const mcqList = currentConfig.mcqList || [];
+      for (const s of currentStudents) {
+        const sub = currentSubmissions[s.id] || {};
+        const rec = (sub.months && sub.months[month]) || {};
+        if (rec.approved) continue;
+        let correct = 0;
+        const ans = rec.mcqAnswers || {};
+        mcqList.forEach((m, idx) => { if (Number(ans[idx]) === Number(m.ans)) correct++; });
+        const mcqScore = mcqList.length ? (correct / mcqList.length) * 25 : (rec.mcq || 0);
+        const asgScore = rec.asgLink ? 20 : 0;
+        const ytScore = rec.ytLink ? 20 : 0;
+        const longScore = rec.longAnswer ? Math.min(25, Math.max(10, rec.longAnswer.length / 40)) : 0;
+        const docRef = doc(db, "batches", bId, "students", s.id, "submissions", `${paperKey(paper)}__${month}`);
+        await setDoc(docRef, { months: { [month]: { ...rec, asg: asgScore, mcq: Number(mcqScore.toFixed(1)), yt: ytScore, long: Number(longScore.toFixed(1)), weight: Number(currentConfig.weight) || 1 } } }, { merge: true });
+      }
+      await onAdminContextChange();
+      showMsg(currentLang === "hi" ? "AI ड्राफ्ट अंक अपडेट हो गए।" : "AI draft scores updated.");
     };
 
-    window.openEditModal = function(stuId) {
-      const s = sheetStudents.find(x => x.id === stuId);
+    window.openEditModal = (id) => {
+      const s = currentStudents.find(x => x.id === id);
       if (!s) return;
       document.getElementById("ed-id").value = s.id;
       document.getElementById("ed-name").value = s.name || "";
       document.getElementById("ed-father").value = s.father || "";
       document.getElementById("ed-roll").value = s.roll || "";
-      document.getElementById("ed-dob").value = normalizeDOB(s.dob || "");
+      document.getElementById("ed-dob").value = s.dob || "";
       document.getElementById("edit-stu-modal").classList.remove("hidden");
     };
     window.closeEditModal = () => document.getElementById("edit-stu-modal").classList.add("hidden");
-
-    window.saveEditedStudent = async function() {
+    window.saveEditedStudent = async () => {
       const id = document.getElementById("ed-id").value;
-      const s = sheetStudents.find(x => x.id === id);
-      if (!s) return;
-      await updateDoc(doc(studentsColRef(s.batchId), id), {
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      await updateDoc(doc(db, "batches", bId, "students", id), {
         name: document.getElementById("ed-name").value.trim(),
         father: document.getElementById("ed-father").value.trim(),
         roll: document.getElementById("ed-roll").value.trim(),
-        dob: normalizeDOB(document.getElementById("ed-dob").value)
+        dob: document.getElementById("ed-dob").value
       });
       closeEditModal();
-      await loadBatchStudentsAndRender(s.batchId, s.course, document.getElementById("adm-month").value || currentMonthStr());
+      await onAdminContextChange();
       showMsg("Student updated.");
     };
 
-    function renderEditRequests(month) {
-      const box = document.getElementById("edit-requests-list");
-      const pending = sheetStudents.filter(s => s.monthly?.[month]?.editRequested);
-      if (!pending.length) { box.innerHTML = `<p class="text-amber-800 italic">No pending edit requests.</p>`; return; }
-      box.innerHTML = pending.map(s => `<div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded border border-amber-200"><div><b>${esc(s.name)}</b> (Roll: ${esc(s.roll || "-")}) — ${esc(s.monthly[month].editReason || "Update")}</div><div class="flex gap-2"><button onclick="resolveEditRequest('${s.id}','${month}',true)" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold">Allow</button><button onclick="resolveEditRequest('${s.id}','${month}',false)" class="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold">Deny</button></div></div>`).join("");
-    }
-
-    window.resolveEditRequest = async function(stuId, month, allow) {
-      const s = sheetStudents.find(x => x.id === stuId);
-      if (!s) return;
-      const rec = { ...(s.monthly?.[month] || {}), editRequested: false, editAllowed: allow, approved: allow ? false : Boolean(s.monthly?.[month]?.approved) };
-      await setDoc(doc(studentsColRef(s.batchId), stuId), { monthly: { [month]: rec } }, { merge: true });
-      await loadBatchStudentsAndRender(s.batchId, s.course, month);
-      showMsg(allow ? "Edit allowed." : "Edit denied.");
-    };
-
-    async function loadPasswordResetRequests() {
-      const box = document.getElementById("pass-requests-list");
-      const snap = await getDocs(collection(db, "passwordResetRequests"));
-      const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.status === "pending");
-      if (!items.length) { box.innerHTML = `<p class="text-sky-800 italic">No pending password requests.</p>`; return; }
-      box.innerHTML = items.map(it => `<div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded border border-sky-200"><div><b>${esc(it.contact)}</b> (${esc(it.studentName || "")})</div><button onclick="approvePasswordReset('${it.id}','${esc(it.batchId || "")}','${esc(it.studentId || "")}')" class="px-2.5 py-1 rounded bg-sky-700 text-white font-semibold">Reset to 1234</button></div>`).join("");
-    }
-
-    window.approvePasswordReset = async function(reqId, batchId, studentId) {
-      if (batchId && studentId) await updateDoc(doc(studentsColRef(batchId), studentId), { password: "1234" });
-      await updateDoc(doc(db, "passwordResetRequests", reqId), { status: "resolved" });
-      await loadPasswordResetRequests();
-      showMsg("Password reset to 1234.");
-    };
-
-    function renderSheetTable(course, month) {
-      const tbody = document.getElementById("sheet-tbody");
-      if (!sheetStudents.length) { tbody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-slate-500">No students in this batch.</td></tr>`; return; }
-      tbody.innerHTML = sheetStudents.map(s => {
-        const rec = s.monthly?.[month] || {};
-        const { avg } = computeWeightedAverage(s, allMonthWeights, true);
-        const finalCIE = convertToFinalCIE(avg, course);
-        return `<tr class="border-b hover:bg-slate-50">
-          <td class="p-2"><div class="font-bold text-indigo-950">${esc(s.roll || "-")} — ${esc(s.name)}</div><div class="text-[11px] text-slate-500">Father: ${esc(s.father)}</div></td>
-          <td class="p-2"><button onclick="openEvalModal('${s.id}','${month}')" class="px-2.5 py-1 rounded bg-indigo-950 hover:bg-indigo-800 text-white text-[11px] font-semibold">Open Eval</button></td>
-          <td class="p-2"><input id="m-asg-${s.id}" type="number" min="0" max="25" step="0.5" value="${clamp25(rec.asgMarks)}" class="w-16 border rounded px-1.5 py-1" /></td>
-          <td class="p-2"><input id="m-mcq-${s.id}" type="number" min="0" max="25" step="0.5" value="${clamp25(rec.mcqMarks)}" class="w-16 border rounded px-1.5 py-1" /></td>
-          <td class="p-2"><input id="m-long-${s.id}" type="number" min="0" max="25" step="0.5" value="${clamp25(rec.longMarks)}" class="w-16 border rounded px-1.5 py-1" /></td>
-          <td class="p-2"><input id="m-yt-${s.id}" type="number" min="0" max="25" step="0.5" value="${clamp25(rec.ytMarks)}" class="w-16 border rounded px-1.5 py-1" /></td>
-          <td class="p-2">${rec.approved ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Approved</span>` : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Draft</span>`}</td>
-          <td class="p-2 bg-indigo-50/60 font-bold text-indigo-950">${avg.toFixed(2)}</td>
-          <td class="p-2 bg-emerald-50/60 font-bold text-emerald-900">${finalCIE.toFixed(2)}</td>
-          <td class="p-2 space-y-1 whitespace-nowrap">
-            <button onclick="approveStudentMonth('${s.id}','${month}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold">OK & Approve</button>
-            <button onclick="openEditModal('${s.id}')" class="px-2 py-1 rounded bg-slate-200 font-semibold">Edit</button>
-            <button onclick="deleteStudentRow('${s.id}','${month}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-semibold">Del</button>
-          </td>
-        </tr>`;
-      }).join("");
-    }
-
-    window.aiGradeSheet = async function() {
-      const month = document.getElementById("adm-month").value || currentMonthStr();
-      const course = document.getElementById("adm-course").value;
-      if (!sheetStudents.length) return;
-      for (const s of sheetStudents) {
-        const rec = s.monthly?.[month] || {};
-        const asgMarks = rec.asgMarks ?? (isDriveUrl(rec.asgUrl) ? 20 : aiScore25(rec.asgUrl));
-        const ytMarks = rec.ytMarks ?? (isYtUrl(rec.ytUrl) ? 20 : aiScore25(rec.ytUrl));
-        const longMarks = rec.longMarks ?? aiScore25(rec.longAnswer);
-        const mcqAnswers = rec.mcqAnswers || [];
-        let correct = 0;
-        (cfg.mcqs || []).forEach((q, idx) => { if (Number(mcqAnswers[idx]) === Number(q.ans)) correct++; });
-        const mcqMarks = cfg.mcqs?.length ? Number(((correct / cfg.mcqs.length) * 25).toFixed(2)) : (rec.mcqMarks ?? 0);
-        await setDoc(doc(studentsColRef(s.batchId), s.id), { monthly: { [month]: { ...rec, asgMarks, ytMarks, longMarks, mcqMarks, weight: cfg.weight || 1 } } }, { merge: true });
-      }
-      await loadBatchStudentsAndRender(sheetStudents[0].batchId, course, month);
-      showMsg("AI draft check completed.");
-    };
-
-    window.approveStudentMonth = async function(stuId, month) {
-      const s = sheetStudents.find(x => x.id === stuId);
-      if (!s) return;
-      const rec = {
-        ...(s.monthly?.[month] || {}),
-        asgMarks: clamp25(document.getElementById(`m-asg-${stuId}`).value),
-        mcqMarks: clamp25(document.getElementById(`m-mcq-${stuId}`).value),
-        longMarks: clamp25(document.getElementById(`m-long-${stuId}`).value),
-        ytMarks: clamp25(document.getElementById(`m-yt-${stuId}`).value),
-        weight: Number(cfg.weight || 1), approved: true, editAllowed: false
-      };
-      await setDoc(doc(studentsColRef(s.batchId), stuId), { monthly: { [month]: rec } }, { merge: true });
-      await loadBatchStudentsAndRender(s.batchId, s.course, month);
-      showMsg(`${s.name} approved for ${month}.`);
-    };
-
-    window.deleteStudentRow = async function(stuId, month) {
-      const s = sheetStudents.find(x => x.id === stuId);
-      if (!s || !confirm(`Delete ${s.name}?`)) return;
-      await deleteDoc(doc(studentsColRef(s.batchId), stuId));
-      await loadBatchStudentsAndRender(s.batchId, s.course, month);
+    window.deleteStudent = async (id) => {
+      if (!confirm("Delete this student?")) return;
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      await deleteDoc(doc(db, "batches", bId, "students", id));
+      await onAdminContextChange();
       showMsg("Student deleted.");
     };
 
-    window.exportSheetCSV = function() {
-      const course = document.getElementById("adm-course").value;
-      const maxCIE = getCourseMaxCIE(course);
-      const rows = sheetStudents.map(s => {
-        const { avg } = computeWeightedAverage(s, allMonthWeights, true);
-        return { Roll: s.roll || "", Name: s.name || "", Father: s.father || "", DOB: normalizeDOB(s.dob) || "", Weighted_Avg_100: avg, [`Final_CIE_${maxCIE}`]: convertToFinalCIE(avg, course) };
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Final_CIE");
-      XLSX.writeFile(wb, `JSH_CIE_${course}_${document.getElementById("adm-month").value || "export"}.xlsx`);
+    // Password & edit requests
+    async function loadPasswordRequests() {
+      const wrap = document.getElementById("pass-requests-list");
+      try {
+        const snap = await getDocs(collection(db, "password_requests"));
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === "pending");
+        if (!items.length) {
+          wrap.innerHTML = `<p class="text-sky-800 italic">${currentLang === "hi" ? "अभी कोई पेंडिंग पासवर्ड रिक्वेस्ट नहीं है।" : "No pending password reset requests."}</p>`;
+          return;
+        }
+        wrap.innerHTML = items.map(it => `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded border">
+            <span><b>${it.contact}</b> • Batch: ${it.batchId}</span>
+            <button onclick="approvePassReset('${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Reset to 1234</button>
+          </div>
+        `).join("");
+      } catch {
+        wrap.innerHTML = `<p class="text-slate-500 italic">Unable to load requests.</p>`;
+      }
+    }
+
+    window.approvePassReset = async (reqId, bId, studentId) => {
+      await updateDoc(doc(db, "batches", bId, "students", studentId), { password: "1234" });
+      await updateDoc(doc(db, "password_requests", reqId), { status: "resolved" });
+      await loadPasswordRequests();
+      showMsg("Password reset to 1234.");
     };
 
+    function renderEditRequests() {
+      const wrap = document.getElementById("edit-requests-list");
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const pending = currentStudents.filter(s => (currentSubmissions[s.id]?.months?.[month]?.editRequested));
+      if (!pending.length) {
+        wrap.innerHTML = `<p class="text-amber-800 italic">${currentLang === "hi" ? "इस महीने के लिए अभी कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।" : "No pending edit requests for this month."}</p>`;
+        return;
+      }
+      wrap.innerHTML = pending.map(s => `
+        <div class="flex items-center justify-between bg-white p-2.5 rounded border">
+          <span><b>${s.name}</b> (Roll: ${s.roll || "-"})</span>
+          <button onclick="unlockEdit('${s.id}','${month}')" class="px-3 py-1 rounded bg-amber-600 text-white font-semibold">Unlock Edit</button>
+        </div>
+      `).join("");
+    }
+
+    window.unlockEdit = async (studentId, month) => {
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      const paper = document.getElementById("adm-paper").value || "General";
+      const docRef = doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`);
+      await setDoc(docRef, { months: { [month]: { approved: false, editRequested: false } } }, { merge: true });
+      await onAdminContextChange();
+      showMsg("Edit unlocked.");
+    };
+
+    window.exportSheetCSV = () => {
+      const course = document.getElementById("adm-course").value;
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const maxFinal = course === "MA" ? 30 : 25;
+      const headers = ["Roll", "Name", "Father", "DOB", "ASG", "MCQ", "LONG", "YT", "WeightedAvg", `FinalCIE_${maxFinal}`];
+      const rows = currentStudents.map(s => {
+        const rec = currentSubmissions[s.id]?.months?.[month] || {};
+        const wAvg = calcWeighted(s.id);
+        const fCie = ((wAvg / 100) * maxFinal).toFixed(2);
+        return [s.roll || "", s.name, s.father || "", s.dob || "", rec.asg ?? 0, rec.mcq ?? 0, rec.long ?? 0, rec.yt ?? 0, wAvg.toFixed(2), fCie];
+      });
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `CIE_${course}_${month}.csv`;
+      a.click();
+    };
+
+    // Student login & dashboard
     async function findStudentAcrossBatches(predicate) {
       const snap = await getDocs(collectionGroup(db, "students"));
       for (const d of snap.docs) {
-        const batchId = d.ref.parent.parent?.id || "";
-        const student = { id: d.id, batchId, ...d.data() };
-        if (predicate(student)) return student;
+        const data = { id: d.id, batchId: d.ref.parent.parent.id, ...d.data() };
+        if (predicate(data)) return data;
       }
       return null;
     }
 
-    window.studentLoginWithPassword = async function() {
-      const contact = document.getElementById("s-contact").value.trim().toLowerCase();
+    window.studentLoginWithPassword = async () => {
+      const contact = norm(document.getElementById("s-contact").value);
       const pass = document.getElementById("s-pass").value.trim();
-      if (!contact || !pass) return showMsg("Enter email/mobile and password.", true);
-      const found = await findStudentAcrossBatches(s => (String(s.email || "").toLowerCase() === contact || String(s.mobile || "").toLowerCase() === contact) && String(s.password || "") === pass);
-      if (!found) return showMsg("Invalid credentials.", true);
-      stuSession = found;
+      if (!contact || !pass) return showMsg("Enter email/mobile and password", true);
+      const stu = await findStudentAcrossBatches(d => (norm(d.email) === contact || norm(d.mobile) === contact) && String(d.password || "") === pass);
+      if (!stu) return showMsg(currentLang === "hi" ? "लॉगिन विवरण गलत है।" : "Invalid credentials.", true);
+      currentStudent = stu;
       await openStudentDashboard();
     };
 
-    window.studentLogin = async function() {
+    window.requestStudentPasswordReset = async () => {
+      const contact = document.getElementById("s-contact").value.trim();
+      if (!contact) return showMsg("Enter email or mobile first", true);
+      const stu = await findStudentAcrossBatches(d => norm(d.email) === norm(contact) || norm(d.mobile) === norm(contact));
+      if (!stu) return showMsg("Student not found", true);
+      await setDoc(doc(db, "password_requests", `${stu.batchId}_${stu.id}`), {
+        batchId: stu.batchId, studentId: stu.id, contact, status: "pending", createdAt: new Date().toISOString()
+      });
+      showMsg(currentLang === "hi" ? "पासवर्ड रीसेट रिक्वेस्ट भेज दी गई है।" : "Reset request sent to admin.");
+    };
+
+    window.studentLogin = async () => {
       const name = norm(document.getElementById("s-name").value);
       const father = norm(document.getElementById("s-father").value);
-      const dob = normalizeDOB(document.getElementById("s-dob").value);
-      if (!name || !father || !dob) return showMsg("Enter Name, Father's Name, and DOB.", true);
-      const found = await findStudentAcrossBatches(s => norm(s.name) === name && norm(s.father) === father && normalizeDOB(s.dob) === dob);
-      if (!found) return showMsg("Record not found.", true);
-      stuSession = found;
+      const dob = document.getElementById("s-dob").value;
+      if (!name || !father || !dob) return showMsg("Fill Name, Father, and DOB", true);
+      const stu = await findStudentAcrossBatches(d => norm(d.name) === name && norm(d.father) === father && String(d.dob || "") === dob);
+      if (!stu) return showMsg(currentLang === "hi" ? "रिकॉर्ड नहीं मिला।" : "No matching student record found.", true);
+      currentStudent = stu;
       await openStudentDashboard();
     };
 
-    window.requestStudentPasswordReset = async function() {
-      const contact = document.getElementById("s-contact").value.trim();
-      if (!contact) return showMsg("Enter email/mobile first.", true);
-      const found = await findStudentAcrossBatches(s => String(s.email || "").toLowerCase() === contact.toLowerCase() || String(s.mobile || "").toLowerCase() === contact.toLowerCase());
-      await setDoc(doc(collection(db, "passwordResetRequests")), { contact, studentName: found?.name || "", studentId: found?.id || "", batchId: found?.batchId || "", status: "pending", createdAt: new Date().toISOString() });
-      showMsg("Password reset request sent.");
+    async function openStudentDashboard() {
+      showSection("student-dashboard");
+      document.getElementById("stu-heading").textContent = `${currentStudent.name} (Roll: ${currentStudent.roll || "-"})`;
+      document.getElementById("stu-meta").textContent = `Father: ${currentStudent.father || "-"} • Batch: ${currentStudent.batchId}`;
+      const sel = document.getElementById("stu-month-sel");
+      if (!sel.value) sel.value = currentMonthStr();
+      await loadStudentMonth();
+    }
+
+    window.onStudentMonthChange = loadStudentMonth;
+    window.refreshStudentPortal = async (btn) => {
+      if (btn) btn.disabled = true;
+      await loadStudentMonth();
+      if (btn) btn.disabled = false;
+      showMsg(currentLang === "hi" ? "रिफ्रेश हो गया।" : "Refreshed.");
     };
 
-    window.openStuPassModal = function() {
-      if (!stuSession) return;
-      document.getElementById("sp-email").value = stuSession.email || "";
-      document.getElementById("sp-mobile").value = stuSession.mobile || "";
+    async function loadStudentMonth() {
+      const month = document.getElementById("stu-month-sel").value || currentMonthStr();
+      const parts = String(currentStudent.batchId || "2026-27_BA_S1").split("_");
+      const course = parts[1] || "BA";
+      const sem = (parts[2] || "S1").replace("S", "");
+      const papers = (DEFAULT_PAPERS[course]?.[Number(sem)]) || ["General"];
+      const paper = papers[0];
+
+      const cfgSnap = await getDoc(doc(db, "configs", cfgDocId(currentStudent.batchId, paper, month)));
+      const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
+
+      const subSnap = await getDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`));
+      const subData = subSnap.exists() ? subSnap.data() : {};
+      const monthsMap = subData.months || {};
+      const rec = monthsMap[month] || {};
+
+      const now = new Date();
+      const deadlineOk = !cfg.deadlineAt || now <= new Date(cfg.deadlineAt);
+      const locked = Boolean(rec.approved) || !deadlineOk;
+      document.getElementById("stu-timebound-banner").textContent = cfg.deadlineAt
+        ? `${currentLang === "hi" ? "अंतिम तिथि:" : "Deadline:"} ${new Date(cfg.deadlineAt).toLocaleString()} ${deadlineOk ? "" : "(Closed)"}`
+        : "";
+
+      const asg = Number(rec.approved ? rec.asg : 0) || 0;
+      const mcq = Number(rec.approved ? rec.mcq : 0) || 0;
+      const lng = Number(rec.approved ? rec.long : 0) || 0;
+      const yt = Number(rec.approved ? rec.yt : 0) || 0;
+      document.getElementById("sm-asg").textContent = rec.approved ? asg : "-";
+      document.getElementById("sm-mcq").textContent = rec.approved ? mcq : "-";
+      document.getElementById("sm-long").textContent = rec.approved ? lng : "-";
+      document.getElementById("sm-yt").textContent = rec.approved ? yt : "-";
+      document.getElementById("sm-tot").textContent = rec.approved ? (asg + mcq + lng + yt).toFixed(1) : "-";
+
+      let wSum = 0, wTotal = 0;
+      const histRows = [];
+      Object.entries(monthsMap).sort().forEach(([m, r]) => {
+        if (!r || !r.approved) return;
+        const tot = (Number(r.asg) || 0) + (Number(r.mcq) || 0) + (Number(r.long) || 0) + (Number(r.yt) || 0);
+        const w = Number(r.weight) || 1;
+        wSum += tot * w; wTotal += w;
+        histRows.push(`<tr class="border-b"><td class="p-2">${m}</td><td class="p-2">${r.asg ?? 0}</td><td class="p-2">${r.mcq ?? 0}</td><td class="p-2">${r.long ?? 0}</td><td class="p-2">${r.yt ?? 0}</td><td class="p-2 font-bold">${tot.toFixed(1)}</td><td class="p-2 text-emerald-700 font-semibold">Approved</td></tr>`);
+      });
+      document.getElementById("stu-history-tbody").innerHTML = histRows.join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">No approved months yet.</td></tr>`;
+
+      const wAvg = wTotal ? wSum / wTotal : 0;
+      const maxFinal = course === "MA" ? 30 : 25;
+      document.getElementById("stu-weighted-avg").textContent = `${wAvg.toFixed(2)} / 100`;
+      document.getElementById("stu-final-label").textContent = course === "MA" ? "Final Semester CIE (/30)" : "Final Semester CIE (/25)";
+      document.getElementById("stu-final-score").textContent = `${((wAvg / 100) * maxFinal).toFixed(2)} / ${maxFinal}`;
+
+      const mcqList = cfg.mcqList || [];
+      const savedAns = rec.mcqAnswers || {};
+      document.getElementById("stu-task-area").innerHTML = `
+        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+          <h4 class="font-bold text-indigo-950">1. Drive Assignment (25)</h4>
+          <p class="text-slate-600">${cfg.asgPrompt || "No topic published."}</p>
+          <input id="sub-asg-link" type="url" value="${rec.asgLink || ""}" ${locked ? "disabled" : ""} placeholder="Google Drive Link" class="w-full border rounded px-3 py-2" />
+        </div>
+        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+          <h4 class="font-bold text-rose-950">2. YouTube Video (25)</h4>
+          <p class="text-slate-600">${cfg.ytPrompt || "No topic published."}</p>
+          <input id="sub-yt-link" type="url" value="${rec.ytLink || ""}" ${locked ? "disabled" : ""} placeholder="YouTube URL" class="w-full border rounded px-3 py-2" />
+        </div>
+        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+          <h4 class="font-bold text-emerald-950">3. MCQ Quiz (25)</h4>
+          ${mcqList.length ? mcqList.map((m, idx) => `
+            <div class="p-2 rounded bg-slate-50 border">
+              <p class="font-semibold mb-1">${idx + 1}. ${m.q}</p>
+              ${(m.opts || []).map((opt, oi) => `
+                <label class="inline-flex items-center gap-1 mr-3">
+                  <input type="radio" name="mcq_${idx}" value="${oi}" ${Number(savedAns[idx]) === oi ? "checked" : ""} ${locked ? "disabled" : ""} /> ${opt}
+                </label>
+              `).join("")}
+            </div>
+          `).join("") : `<p class="text-slate-400">No MCQs published.</p>`}
+        </div>
+        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+          <h4 class="font-bold text-purple-950">4. Long Answer (25)</h4>
+          <p class="text-slate-600">${cfg.longPrompt || "No question published."}</p>
+          <textarea id="sub-long" rows="5" ${locked ? "disabled" : ""} class="w-full border rounded px-3 py-2">${rec.longAnswer || ""}</textarea>
+        </div>
+        <div class="lg:col-span-2 flex flex-wrap gap-2">
+          ${!locked ? `<button onclick="submitStudentWork('${paper}','${month}')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Submit Work</button>`
+            : (rec.approved ? `<button onclick="requestEditWork('${paper}','${month}')" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Request Edit</button>` : "")}
+        </div>
+      `;
+    }
+
+    window.submitStudentWork = async (paper, month) => {
+      const mcqAnswers = {};
+      document.querySelectorAll('input[type="radio"]:checked').forEach(r => {
+        const idx = r.name.replace("mcq_", "");
+        mcqAnswers[idx] = Number(r.value);
+      });
+      const payload = {
+        asgLink: document.getElementById("sub-asg-link").value.trim(),
+        ytLink: document.getElementById("sub-yt-link").value.trim(),
+        mcqAnswers,
+        longAnswer: document.getElementById("sub-long").value.trim(),
+        submittedAt: new Date().toISOString(),
+        approved: false
+      };
+      await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: payload } }, { merge: true });
+      await loadStudentMonth();
+      showMsg(currentLang === "hi" ? "कार्य सबमिट हो गया।" : "Work submitted.");
+    };
+
+    window.requestEditWork = async (paper, month) => {
+      await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { editRequested: true } } }, { merge: true });
+      showMsg(currentLang === "hi" ? "एडिट रिक्वेस्ट भेज दी गई है।" : "Edit request sent.");
+    };
+
+    window.openStuPassModal = () => {
+      document.getElementById("sp-email").value = currentStudent.email || "";
+      document.getElementById("sp-mobile").value = currentStudent.mobile || "";
       document.getElementById("sp-pass").value = "";
       document.getElementById("stu-pass-modal").classList.remove("hidden");
     };
     window.closeStuPassModal = () => document.getElementById("stu-pass-modal").classList.add("hidden");
-
-    window.saveStudentPassword = async function() {
-      if (!stuSession) return;
+    window.saveStudentPassword = async () => {
       const email = document.getElementById("sp-email").value.trim();
       const mobile = document.getElementById("sp-mobile").value.trim();
-      const password = document.getElementById("sp-pass").value.trim();
-      if (password.length < 4) return showMsg("Min 4 characters required.", true);
-      await setDoc(doc(studentsColRef(stuSession.batchId), stuSession.id), { email, mobile, password }, { merge: true });
-      stuSession = { ...stuSession, email, mobile, password };
+      const pass = document.getElementById("sp-pass").value.trim();
+      if (pass.length < 4) return showMsg("Password must be at least 4 chars", true);
+      await updateDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id), { email, mobile, password: pass });
+      currentStudent = { ...currentStudent, email, mobile, password: pass };
       closeStuPassModal();
-      showMsg("Password saved.");
+      showMsg(currentLang === "hi" ? "पासवर्ड अपडेट हो गया।" : "Credentials updated.");
     };
 
-    window.refreshStudentPortal = async function(btn) {
-      if (!stuSession) return;
-      const old = btn.textContent;
-      btn.textContent = "⏳ Refreshing...";
-      await openStudentDashboard();
-      btn.textContent = old;
-      showMsg("Questions refreshed!");
-    };
-
-    async function openStudentDashboard() {
-      const course = stuSession.course || "BA";
-      const sem = stuSession.sem || "1";
-      if (stuSession.batchId) {
-        const freshSnap = await getDoc(doc(studentsColRef(stuSession.batchId), stuSession.id));
-        if (freshSnap.exists()) stuSession = { ...stuSession, ...freshSnap.data() };
-      }
-
-      showSection("student-dashboard");
-      const maxCIE = getCourseMaxCIE(course);
-      document.getElementById("stu-heading").textContent = `${stuSession.name} (Roll: ${stuSession.roll || "-"})`;
-      document.getElementById("stu-meta").textContent = `${stuSession.session || ""} | ${course} Sem ${sem} | ${stuSession.paper || ""}`;
-
-      const { avg } = computeWeightedAverage(stuSession, {}, true);
-      document.getElementById("stu-weighted-avg").textContent = `${avg.toFixed(2)} / 100`;
-      document.getElementById("stu-final-label").textContent = `Final CIE (/${maxCIE})`;
-      document.getElementById("stu-final-score").textContent = `${convertToFinalCIE(avg, course).toFixed(2)} / ${maxCIE}`;
-
-      renderStudentHistoryTable();
-      await onStudentMonthChange();
-    }
-
-    function renderStudentHistoryTable() {
-      const tbody = document.getElementById("stu-history-tbody");
-      const months = Object.keys(stuSession.monthly || {}).sort().reverse();
-      if (!months.length) { tbody.innerHTML = `<tr><td colspan="7" class="p-3 text-slate-500">No monthly records yet.</td></tr>`; return; }
-      tbody.innerHTML = months.map(m => {
-        const rec = stuSession.monthly[m] || {};
-        const approved = Boolean(rec.approved);
-        return `<tr class="border-b"><td class="p-2 font-semibold">${esc(m)}</td><td class="p-2">${approved ? clamp25(rec.asgMarks) : "-"}</td><td class="p-2">${approved ? clamp25(rec.mcqMarks) : "-"}</td><td class="p-2">${approved ? clamp25(rec.longMarks) : "-"}</td><td class="p-2">${approved ? clamp25(rec.ytMarks) : "-"}</td><td class="p-2 font-bold">${approved ? (clamp25(rec.asgMarks) + clamp25(rec.mcqMarks) + clamp25(rec.longMarks) + clamp25(rec.ytMarks)).toFixed(2) : "-"}</td><td class="p-2">${approved ? `<span class="text-emerald-700 font-semibold">Approved</span>` : `<span class="text-amber-700">Pending</span>`}</td></tr>`;
-      }).join("");
-    }
-
-    async function resolveConfigForStudent(month) {
-      const course = stuSession.course || "BA";
-      const sem = stuSession.sem || "1";
-      const bId = stuSession.batchId || "";
-
-      try {
-        const liveSnap = await getDoc(doc(db, "portal_live", liveKeyFor(course, sem, month)));
-        if (liveSnap.exists()) {
-          const data = liveSnap.data();
-          const mcqs = normalizeMcqs(data.mcqs);
-          if (mcqs.length > 0) return { data: { ...defaultCfg(), ...data, mcqs }, source: "Live (Exact)" };
-        }
-      } catch (_) {}
-
-      if (bId) {
-        try {
-          const snap = await getDoc(cfgDocRef(bId, month));
-          if (snap.exists()) {
-            const data = snap.data();
-            const mcqs = normalizeMcqs(data.mcqs);
-            if (mcqs.length > 0) return { data: { ...defaultCfg(), ...data, mcqs }, source: "Batch" };
-          }
-        } catch (_) {}
-      }
-
-      try {
-        const latestSnap = await getDoc(doc(db, "portal_live", liveLatestKeyFor(course, sem)));
-        if (latestSnap.exists()) {
-          const data = latestSnap.data();
-          const mcqs = normalizeMcqs(data.mcqs);
-          if (mcqs.length > 0) return { data: { ...defaultCfg(), ...data, mcqs }, source: "Live (Latest)" };
-        }
-      } catch (_) {}
-
-      return { data: defaultCfg(), source: "Default" };
-    }
-
-    window.onStudentMonthChange = async function() {
-      if (!stuSession) return;
-      const month = document.getElementById("stu-month-sel").value || currentMonthStr();
-      const resolved = await resolveConfigForStudent(month);
-      const mCfg = resolved.data;
-      stuSession.activeConfigMcqs = mCfg.mcqs || [];
-
-      const status = getTimeStatus(mCfg);
-      document.getElementById("stu-timebound-banner").textContent = `${status.text} [${resolved.source}]`;
-
-      const rec = stuSession.monthly?.[month] || {};
-      const approved = Boolean(rec.approved);
-      document.getElementById("sm-asg").textContent = approved ? clamp25(rec.asgMarks) : "-";
-      document.getElementById("sm-mcq").textContent = approved ? clamp25(rec.mcqMarks) : "-";
-      document.getElementById("sm-long").textContent = approved ? clamp25(rec.longMarks) : "-";
-      document.getElementById("sm-yt").textContent = approved ? clamp25(rec.ytMarks) : "-";
-      document.getElementById("sm-tot").textContent = approved ? (clamp25(rec.asgMarks) + clamp25(rec.mcqMarks) + clamp25(rec.longMarks) + clamp25(rec.ytMarks)).toFixed(1) : "-";
-
-      const canSubmit = !(approved && !rec.editAllowed) && status.open;
-      const hi = currentLang === "hi";
-      const mcqHtml = (mCfg.mcqs || []).map((q, idx) => `
-        <div class="p-3 rounded border bg-slate-50 space-y-1">
-          <p class="font-semibold">${idx + 1}. ${esc(q.q)}</p>
-          ${(q.opts || []).map((opt, oi) => `
-            <label class="flex items-center gap-2 text-xs">
-              <input type="radio" name="mcq-${idx}" value="${oi}" ${Number(rec.mcqAnswers?.[idx]) === oi ? "checked" : ""} ${!canSubmit ? "disabled" : ""} />
-              <span>${esc(opt)}</span>
-            </label>
-          `).join("")}
-        </div>
-      `).join("");
-
-      const longHtml = (mCfg.longQuestions || []).map(q => `<li class="ml-4 list-disc">${esc(q)}</li>`).join("");
-
-      document.getElementById("stu-task-area").innerHTML = `
-        <div class="space-y-4">
-          <div class="bg-white p-4 rounded-xl shadow border space-y-2.5 text-xs">
-            <h4 class="font-bold text-sm text-indigo-950">1. Drive Assignment (25 Marks)</h4>
-            <p class="text-slate-600">${esc(mCfg.asgTopic || "-")}</p>
-            <input id="sub-asg-url" type="url" value="${esc(rec.asgUrl || "")}" placeholder="${hi ? "Google Drive लिंक पेस्ट या बोलकर लिखें" : "Paste Google Drive link"}" ${!canSubmit ? "disabled" : ""} class="w-full border rounded-lg px-3 py-2" />
-            <div class="flex justify-end">
-              ${canSubmit
-                ? `<button onclick="submitStudentSection('${month}', 'asg')" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">${hi ? "Assignment सबमिट करें" : "Submit Assignment"}</button>`
-                : `<button onclick="requestEditPermission('${month}')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 text-slate-900 font-semibold">${hi ? "एडिट रिक्वेस्ट" : "Request Edit"}</button>`}
-            </div>
-          </div>
-
-          <div class="bg-white p-4 rounded-xl shadow border space-y-2.5 text-xs">
-            <h4 class="font-bold text-sm text-rose-950">2. YouTube Video (25 Marks)</h4>
-            <p class="text-slate-600">${esc(mCfg.ytTopic || "-")}</p>
-            <input id="sub-yt-url" type="url" value="${esc(rec.ytUrl || "")}" placeholder="${hi ? "YouTube लिंक पेस्ट या बोलकर लिखें" : "Paste YouTube video link"}" ${!canSubmit ? "disabled" : ""} class="w-full border rounded-lg px-3 py-2" />
-            <div class="flex justify-end">
-              ${canSubmit
-                ? `<button onclick="submitStudentSection('${month}', 'yt')" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">${hi ? "YouTube सबमिट करें" : "Submit YouTube"}</button>`
-                : `<button onclick="requestEditPermission('${month}')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 text-slate-900 font-semibold">${hi ? "एडिट रिक्वेस्ट" : "Request Edit"}</button>`}
-            </div>
-          </div>
-
-          <div class="bg-white p-4 rounded-xl shadow border space-y-2.5 text-xs">
-            <h4 class="font-bold text-sm text-purple-950">4. Long Answer (25 Marks)</h4>
-            <ul class="text-slate-700 space-y-1">${longHtml}</ul>
-            <textarea id="sub-long-ans" rows="4" placeholder="${hi ? "यहाँ लिखें या 🎤 दबाकर बोलें..." : "Write or tap 🎤 to speak your answer..."}" ${!canSubmit ? "disabled" : ""} class="w-full border rounded-lg px-3 py-2">${esc(rec.longAnswer || "")}</textarea>
-            <div class="flex justify-end">
-              ${canSubmit
-                ? `<button onclick="submitStudentSection('${month}', 'long')" class="px-4 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-semibold">${hi ? "Long Answer सबमिट करें" : "Submit Long Answer"}</button>`
-                : `<button onclick="requestEditPermission('${month}')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 text-slate-900 font-semibold">${hi ? "एडिट रिक्वेस्ट" : "Request Edit"}</button>`}
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-xl shadow border space-y-3 text-xs h-fit">
-          <h4 class="font-bold text-sm text-emerald-950">3. MCQ (${(mCfg.mcqs || []).length})</h4>
-          ${mcqHtml || `<p class="text-slate-500">${hi ? "इस महीने के लिए MCQ सेट नहीं हैं।" : "No MCQs configured for this month."}</p>`}
-          ${canSubmit && (mCfg.mcqs || []).length
-            ? `<div class="pt-2 flex justify-end"><button onclick="submitStudentSection('${month}', 'mcq')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">${hi ? "MCQ सबमिट करें" : "Submit MCQ"}</button></div>`
-            : ""}
-        </div>
-      `;
-    };
-
-    window.submitStudentSection = async function(month, section) {
-      if (!stuSession) return;
-      const nextRec = { ...(stuSession.monthly?.[month] || {}), submittedAt: new Date().toISOString(), editAllowed: false };
-      let label = "";
-
-      if (section === "asg") {
-        nextRec.asgUrl = document.getElementById("sub-asg-url").value.trim();
-        label = "Drive Assignment";
-      } else if (section === "yt") {
-        nextRec.ytUrl = document.getElementById("sub-yt-url").value.trim();
-        label = "YouTube Video";
-      } else if (section === "long") {
-        nextRec.longAnswer = document.getElementById("sub-long-ans").value.trim();
-        label = "Long Answer";
-      } else if (section === "mcq") {
-        const mcqs = stuSession.activeConfigMcqs || [];
-        nextRec.mcqAnswers = mcqs.map((_, idx) => {
-          const checked = document.querySelector(`input[name="mcq-${idx}"]:checked`);
-          return checked ? Number(checked.value) : -1;
-        });
-        label = "MCQ";
-      }
-
-      await setDoc(doc(studentsColRef(stuSession.batchId), stuSession.id), { monthly: { [month]: nextRec } }, { merge: true });
-      stuSession.monthly = { ...(stuSession.monthly || {}), [month]: nextRec };
-      showMsg(currentLang === "hi" ? `✅ ${label} सफलतापूर्वक सबमिट हो गया!` : `✅ ${label} submitted successfully!`);
-      renderStudentHistoryTable();
-    };
-
-    window.requestEditPermission = async function(month) {
-      if (!stuSession) return;
-      const reason = prompt("Reason for edit / एडिट करने का कारण:") || "Update submission";
-      const nextRec = { ...(stuSession.monthly?.[month] || {}), editRequested: true, editReason: reason };
-      await setDoc(doc(studentsColRef(stuSession.batchId), stuSession.id), { monthly: { [month]: nextRec } }, { merge: true });
-      stuSession.monthly = { ...(stuSession.monthly || {}), [month]: nextRec };
-      showMsg("Edit request sent.");
-    };
+    // Init
+    populateSessions();
+    document.getElementById("adm-month").value = currentMonthStr();
+    document.getElementById("stu-month-sel").value = currentMonthStr();
+    applyI18n();
+    attachMicToAllInputs(document);
+    new MutationObserver(() => attachMicToAllInputs(document)).observe(document.body, { childList: true, subtree: true });
   </script>
 </body>
 </html>
