@@ -16,7 +16,7 @@
       width: 28px; height: 28px; border-radius: 9999px; display: inline-flex;
       align-items: center; justify-content: center; background: #eef2ff;
       color: #4338ca; border: 1px solid #c7d2fe; font-size: 13px; cursor: pointer; z-index: 10;
-      transition: all 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .mic-wrap.is-textarea .inline-mic-btn { top: 8px; transform: none; }
     .inline-mic-btn:hover { background: #4338ca; color: #fff; }
@@ -30,13 +30,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Top Navigation -->
   <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
       <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('landing')">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-          ₹
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">₹</div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">EconCIE Portal</h1>
           <p class="text-[11px] font-medium text-slate-500">J.S. Hindu P.G. College, Amroha • Department of Economics</p>
@@ -53,10 +50,9 @@
   <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
     <div id="status-msg" class="hidden p-3.5 rounded-xl text-sm font-medium border shadow-sm"></div>
 
-    <!-- Fresh Launch Landing Page -->
     <section id="landing" class="space-y-8 py-4">
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-900 text-white p-8 sm:p-12 shadow-xl">
-        <div class="max-w-3xl space-y-5 relative z-10">
+      <div class="rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-900 text-white p-8 sm:p-12 shadow-xl">
+        <div class="max-w-3xl space-y-5">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold tracking-wide">
             🚀 NEP-2020 Monthly CIE Evaluation • Live
           </span>
@@ -96,7 +92,6 @@
       </div>
     </section>
 
-    <!-- Student Login -->
     <section id="student-login" class="hidden max-w-md mx-auto bg-white p-7 rounded-2xl shadow-lg border border-slate-200 space-y-5 mt-4">
       <div class="text-center space-y-1">
         <h2 class="text-xl font-extrabold text-slate-900" data-i18n="stuLoginTitle">विद्यार्थी लॉगिन</h2>
@@ -124,7 +119,6 @@
       </div>
     </section>
 
-    <!-- Student Dashboard -->
     <section id="student-dashboard" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -189,7 +183,6 @@
       </div>
     </section>
 
-    <!-- Admin Login -->
     <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-7 rounded-2xl shadow-lg border border-slate-200 space-y-4 mt-4">
       <div class="text-center space-y-1">
         <h2 class="text-xl font-extrabold text-slate-900" data-i18n="adminLoginTitle">शिक्षक / एडमिन लॉगिन</h2>
@@ -200,7 +193,6 @@
       <button data-submit-btn onclick="recoverAdminPinByEmail(this)" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotAdminPin">एडमिन पासवर्ड भूल गए? ईमेल पर पाएं</button>
     </section>
 
-    <!-- Admin Dashboard -->
     <section id="admin-dashboard" class="hidden space-y-6">
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -209,6 +201,7 @@
             <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button data-submit-btn onclick="factoryResetAllData(this)" class="bg-red-700 hover:bg-red-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">🔥 सारा डेटा साफ़ करें (Factory Reset)</button>
             <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" data-i18n="adminSettingsBtn">एडमिन सेटिंग (PIN/ईमेल)</button>
             <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">CSV Export (Final CIE)</button>
             <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition" data-i18n="logoutBtn">लॉगआउट</button>
@@ -350,8 +343,7 @@
     </div>
   </footer>
 
-  <!-- Modals -->
-  <div id="eval-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 z-50">
+  <div id="eval-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between gap-3">
         <div><h3 id="eval-stu-title" class="text-base sm:text-lg font-bold">विद्यार्थी मूल्यांकन</h3><p id="eval-stu-sub" class="text-xs text-indigo-200"></p></div>
@@ -575,10 +567,10 @@
     let adminSettings = { pin: "1234", recoveryEmail: "" };
     let studentDocUnsub = null;
 
-    function currentMonthStr() {
+    const currentMonthStr = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    }
+    };
 
     function showMsg(text, isError = false) {
       const el = document.getElementById("status-msg");
@@ -603,7 +595,7 @@
       });
     }
 
-    function norm(v) { return String(v || "").trim().toLowerCase().replace(/\s+/g, " "); }
+    const norm = v => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
     function similarity(a, b) {
       a = norm(a); b = norm(b);
       if (!a || !b) return 0;
@@ -614,14 +606,15 @@
       return (2 * inter) / (setA.size + setB.size);
     }
 
-    function batchId(session, course, sem) { return `${session}_${course}_S${sem}`; }
-    function paperKey(paper) { return encodeURIComponent(String(paper || "General").trim()); }
-    function cfgDocId(bId, paper, month) { return `${bId}__${paperKey(paper)}__${month}`; }
+    const batchId = (session, course, sem) => `${session}_${course}_S${sem}`;
+    const paperKey = paper => encodeURIComponent(String(paper || "General").trim());
+    const cfgDocId = (bId, paper, month) => `${bId}__${paperKey(paper)}__${month}`;
 
     function populateSessions() {
-      const sel = document.getElementById("adm-session");
       const years = ["2024-25", "2025-26", "2026-27", "2027-28"];
-      sel.innerHTML = years.map(y => `<option value="${y}" ${y === "2026-27" ? "selected" : ""}>${y}</option>`).join("");
+      document.getElementById("adm-session").innerHTML = years
+        .map(y => `<option value="${y}" ${y === "2026-27" ? "selected" : ""}>${y}</option>`)
+        .join("");
     }
 
     function updateSemesterOptions() {
@@ -646,20 +639,27 @@
       });
     }
 
-    window.toggleLanguage = () => { currentLang = currentLang === "hi" ? "en" : "hi"; document.documentElement.lang = currentLang; applyI18n(); };
-    window.showSection = (id) => {
+    window.toggleLanguage = () => {
+      currentLang = currentLang === "hi" ? "en" : "hi";
+      document.documentElement.lang = currentLang;
+      applyI18n();
+    };
+
+    window.showSection = id => {
       ["landing", "student-login", "student-dashboard", "admin-login", "admin-dashboard"].forEach(s => {
         document.getElementById(s).classList.toggle("hidden", s !== id);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
-    window.switchStuLoginTab = (tab) => {
+
+    window.switchStuLoginTab = tab => {
       const isCred = tab === "cred";
       document.getElementById("stu-login-cred").classList.toggle("hidden", !isCred);
       document.getElementById("stu-login-dob").classList.toggle("hidden", isCred);
       document.getElementById("tab-cred").className = `flex-1 py-2 rounded-lg ${isCred ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600"}`;
       document.getElementById("tab-dob").className = `flex-1 py-2 rounded-lg ${!isCred ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600"}`;
     };
+
     window.logout = () => {
       if (studentDocUnsub) { studentDocUnsub(); studentDocUnsub = null; }
       currentStudent = null;
@@ -678,11 +678,20 @@
       el.parentNode.insertBefore(wrap, el);
       wrap.appendChild(el);
       const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "inline-mic-btn"; btn.textContent = "🎤";
-      btn.onclick = e => { e.preventDefault(); if (!el.disabled && !el.readOnly) startVoiceTypingEl(el, btn); };
+      btn.type = "button";
+      btn.className = "inline-mic-btn";
+      btn.textContent = "🎤";
+      btn.onclick = e => {
+        e.preventDefault();
+        if (!el.disabled && !el.readOnly) startVoiceTypingEl(el, btn);
+      };
       wrap.appendChild(btn);
     }
-    function attachMicToAllInputs(root = document) { root.querySelectorAll("input, textarea").forEach(attachMicToInput); }
+
+    function attachMicToAllInputs(root = document) {
+      root.querySelectorAll("input, textarea").forEach(attachMicToInput);
+    }
+
     function startVoiceTypingEl(el, btn) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return showMsg("Chrome browser recommended for voice typing.", true);
@@ -709,19 +718,62 @@
       if (snap.exists()) adminSettings = { ...adminSettings, ...snap.data() };
     }
 
-    window.adminLogin = async (btn) => {
+    window.adminLogin = async btn => {
       await loadAdminSettings();
-      if (document.getElementById("admin-pin").value.trim() !== String(adminSettings.pin || "1234")) return showMsg("Invalid Admin PIN.", true);
+      if (document.getElementById("admin-pin").value.trim() !== String(adminSettings.pin || "1234")) {
+        return showMsg("Invalid Admin PIN.", true);
+      }
       markSubmittedButton(btn, currentLang === "hi" ? "लॉगिन हो गया ✓" : "Logged In ✓");
       showSection("admin-dashboard");
       await onBatchChange();
       await loadPasswordRequests();
     };
 
-    window.recoverAdminPinByEmail = async (btn) => {
+    window.factoryResetAllData = async btn => {
+      if (!confirm("⚠️ चेतावनी: क्या आप पूरे पोर्टल का सारा डेटा (सभी विद्यार्थी, सभी सबमिशन, सभी प्रश्न और पासवर्ड रिक्वेस्ट) हमेशा के लिए डिलीट करना चाहते हैं?")) return;
+      if (prompt("पुष्टि के लिए अंग्रेज़ी में DELETE लिखें:") !== "DELETE") return showMsg("रीसेट रद्द कर दिया गया।", true);
+
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = "डेटा साफ़ हो रहा है...";
+
+      try {
+        const subsSnap = await getDocs(collectionGroup(db, "submissions"));
+        for (const d of subsSnap.docs) await deleteDoc(d.ref);
+
+        const stuSnap = await getDocs(collectionGroup(db, "students"));
+        for (const d of stuSnap.docs) await deleteDoc(d.ref);
+
+        const batchSnap = await getDocs(collection(db, "batches"));
+        for (const d of batchSnap.docs) await deleteDoc(d.ref);
+
+        const cfgSnap = await getDocs(collection(db, "configs"));
+        for (const d of cfgSnap.docs) await deleteDoc(d.ref);
+
+        const reqSnap = await getDocs(collection(db, "password_requests"));
+        for (const d of reqSnap.docs) await deleteDoc(d.ref);
+
+        await onAdminContextChange();
+        await loadPasswordRequests();
+        markSubmittedButton(btn, "सारा डेटा साफ़ हो गया ✓");
+        showMsg("पूरा पोर्टल अब एकदम फ्रेश है। सारा पुराना डेटा डिलीट हो चुका है।");
+      } catch (err) {
+        console.error(err);
+        btn.textContent = origText;
+        showMsg("डेटा साफ़ करने में त्रुटि: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.recoverAdminPinByEmail = async btn => {
       await loadAdminSettings();
       if (!adminSettings.recoveryEmail) return showMsg("Recovery email not set.", true);
-      await fetch(ADMIN_MAIL_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "recover_pin", to: adminSettings.recoveryEmail, pin: adminSettings.pin }) });
+      await fetch(ADMIN_MAIL_SCRIPT_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "recover_pin", to: adminSettings.recoveryEmail, pin: adminSettings.pin })
+      });
       markSubmittedButton(btn, "Sent ✓");
     };
 
@@ -731,8 +783,12 @@
       document.getElementById("adm-set-modal").classList.remove("hidden");
     };
     window.closeAdminSettingsModal = () => document.getElementById("adm-set-modal").classList.add("hidden");
-    window.saveAdminSettings = async (btn) => {
-      adminSettings = { pin: document.getElementById("adm-new-pin").value.trim(), recoveryEmail: document.getElementById("adm-rec-email").value.trim() };
+
+    window.saveAdminSettings = async btn => {
+      adminSettings = {
+        pin: document.getElementById("adm-new-pin").value.trim(),
+        recoveryEmail: document.getElementById("adm-rec-email").value.trim()
+      };
       await setDoc(doc(db, "settings", "admin"), adminSettings, { merge: true });
       markSubmittedButton(btn, "Saved ✓");
       setTimeout(() => closeAdminSettingsModal(), 300);
@@ -746,7 +802,7 @@
     function renderPaperSelect() {
       const course = document.getElementById("adm-course").value;
       const sem = Number(document.getElementById("adm-sem").value);
-      const base = (DEFAULT_PAPERS[course] && DEFAULT_PAPERS[course][sem]) || ["General Economics"];
+      const base = DEFAULT_PAPERS[course]?.[sem] || ["General Economics"];
       const extra = Array.isArray(customPapers[sem]) ? customPapers[sem] : [];
       const all = [...new Set([...base, ...extra])];
       const sel = document.getElementById("adm-paper");
@@ -755,7 +811,7 @@
       if (all.includes(prev)) sel.value = prev;
     }
 
-    window.addCustomPaper = async (btn) => {
+    window.addCustomPaper = async btn => {
       const name = document.getElementById("new-paper-name").value.trim();
       if (!name) return;
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
@@ -779,27 +835,21 @@
     };
 
     function parseMcqLines(raw) {
-      return (raw || "").split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+      return (raw || "").split("\n").map(l => l.trim()).filter(Boolean).map(line => {
         const parts = line.split("|").map(s => s.trim());
         return { q: parts[0] || "", opts: (parts[1] || "A,B,C,D").split(",").map(s => s.trim()), ans: Number(parts[2] ?? 0) || 0 };
       });
     }
 
     function clearAdminQuestionForm() {
-      document.getElementById("cfg-start").value = "";
-      document.getElementById("cfg-deadline").value = "";
-      document.getElementById("cfg-checkdate").value = "";
+      ["cfg-start", "cfg-deadline", "cfg-checkdate", "cfg-asg", "cfg-yt", "cfg-long", "cfg-mcq"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
       document.getElementById("cfg-weight").value = 1;
-      document.getElementById("cfg-asg").value = "";
-      document.getElementById("cfg-yt").value = "";
-      document.getElementById("cfg-long").value = "";
-      document.getElementById("cfg-mcq").value = "";
       updateMcqCount();
       const pubBtn = document.getElementById("publish-cfg-btn");
-      if (pubBtn) {
-        pubBtn.classList.remove("btn-submitted");
-        pubBtn.textContent = I18N[currentLang].publishBtn;
-      }
+      pubBtn.classList.remove("btn-submitted");
+      pubBtn.textContent = I18N[currentLang].publishBtn;
       document.getElementById("publish-status-detail").textContent = "";
     }
 
@@ -838,15 +888,15 @@
       currentStudents = stuSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       currentStudents.sort((a, b) => String(a.roll || "").localeCompare(String(b.roll || ""), undefined, { numeric: true }));
       currentSubmissions = {};
-      for (const s of currentStudents) {
+      await Promise.all(currentStudents.map(async s => {
         const subSnap = await getDoc(doc(db, "batches", bId, "students", s.id, "submissions", `${paperKey(paper)}__${month}`));
         if (subSnap.exists()) currentSubmissions[s.id] = subSnap.data();
-      }
+      }));
       renderAdminSheet(course, month);
       renderEditRequests();
     };
 
-    window.saveConfig = async (btn) => {
+    window.saveConfig = async btn => {
       const session = document.getElementById("adm-session").value;
       const course = document.getElementById("adm-course").value;
       const sem = document.getElementById("adm-sem").value;
@@ -889,7 +939,7 @@
       await deleteDoc(doc(db, "batches", bId, "students", studentId));
     }
 
-    window.removeDuplicateStudents = async (btn) => {
+    window.removeDuplicateStudents = async btn => {
       const dupIds = getDuplicateStudentIds();
       if (!dupIds.length) return showMsg("No duplicates found.");
       if (!confirm(`Delete ${dupIds.length} duplicates?`)) return;
@@ -899,7 +949,7 @@
       markSubmittedButton(btn, "Removed ✓");
     };
 
-    window.deleteAllStudentsInBatch = async (btn) => {
+    window.deleteAllStudentsInBatch = async btn => {
       if (!currentStudents.length || !confirm(`Delete ALL ${currentStudents.length} students?`)) return;
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       for (const s of currentStudents) await deleteStudentWithSubs(bId, s.id);
@@ -907,14 +957,16 @@
       markSubmittedButton(btn, "Deleted ✓");
     };
 
-    window.addStudent = async (btn) => {
-      const name = document.getElementById("u-name").value.trim(), father = document.getElementById("u-father").value.trim();
+    window.addStudent = async btn => {
+      const name = document.getElementById("u-name").value.trim();
+      const father = document.getElementById("u-father").value.trim();
       if (!name || !father) return showMsg("Name & Father required.", true);
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       await setDoc(doc(db, "batches", bId, "students", `${norm(name).replace(/\W+/g, "_")}_${Date.now().toString().slice(-5)}`), {
         name, father, dob: document.getElementById("u-dob").value, roll: document.getElementById("u-roll").value.trim(), batchId: bId
       });
-      await onAdminContextChange(); markSubmittedButton(btn, "Added ✓");
+      await onAdminContextChange();
+      markSubmittedButton(btn, "Added ✓");
     };
 
     async function parseSpreadsheet(file) {
@@ -922,7 +974,7 @@
       return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
     }
 
-    window.importRoster = async (btn) => {
+    window.importRoster = async btn => {
       const file = document.getElementById("u-file").files[0];
       if (!file) return showMsg("Select file", true);
       const rows = await parseSpreadsheet(file);
@@ -936,10 +988,11 @@
         }, { merge: true });
         count++;
       }
-      await onAdminContextChange(); markSubmittedButton(btn, `${count} Imported ✓`);
+      await onAdminContextChange();
+      markSubmittedButton(btn, `${count} Imported ✓`);
     };
 
-    window.autoMatchRollNumbers = async (btn) => {
+    window.autoMatchRollNumbers = async btn => {
       const file = document.getElementById("roll-match-file").files[0];
       if (!file) return showMsg("Select file", true);
       const rows = await parseSpreadsheet(file);
@@ -951,16 +1004,20 @@
           const score = 0.7 * similarity(s.name, r.Name || r.name || "") + 0.3 * similarity(s.father, r.Father || r.father || "");
           if (score > bestScore) { bestScore = score; best = String(r.Roll || r.roll || "").trim(); }
         }
-        if (best && bestScore >= 0.55) { await updateDoc(doc(db, "batches", bId, "students", s.id), { roll: best }); matched++; }
+        if (best && bestScore >= 0.55) {
+          await updateDoc(doc(db, "batches", bId, "students", s.id), { roll: best });
+          matched++;
+        }
       }
-      await onAdminContextChange(); markSubmittedButton(btn, `${matched} Matched ✓`);
+      await onAdminContextChange();
+      markSubmittedButton(btn, `${matched} Matched ✓`);
     };
 
     function calcWeighted(studentId) {
-      const months = (currentSubmissions[studentId] || {}).months || {};
+      const months = currentSubmissions[studentId]?.months || {};
       let wSum = 0, wTotal = 0;
       Object.values(months).forEach(rec => {
-        if (rec && rec.approved) {
+        if (rec?.approved) {
           wSum += ((Number(rec.asg) || 0) + (Number(rec.mcq) || 0) + (Number(rec.long) || 0) + (Number(rec.yt) || 0)) * (Number(rec.weight) || 1);
           wTotal += Number(rec.weight) || 1;
         }
@@ -973,59 +1030,84 @@
       const dupSet = new Set(getDuplicateStudentIds());
       document.getElementById("dup-summary-badge").textContent = dupSet.size > 0 ? `${dupSet.size} Duplicates` : `Total: ${currentStudents.length}`;
       document.getElementById("sheet-tbody").innerHTML = currentStudents.map(s => {
-        const rec = (currentSubmissions[s.id]?.months?.[month]) || {};
+        const rec = currentSubmissions[s.id]?.months?.[month] || {};
         const wAvg = calcWeighted(s.id);
         const uploaded = [rec.asgLink ? "ASG" : "", rec.ytLink ? "YT" : "", rec.mcqAnswers ? "MCQ" : "", rec.longAnswer ? "LONG" : ""].filter(Boolean).join(", ") || "-";
-        const status = rec.approved ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Approved</span>` : (uploaded !== "-" ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Pending</span>` : `<span class="text-slate-400">Empty</span>`);
+        const status = rec.approved
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Approved</span>`
+          : (uploaded !== "-" ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Pending</span>` : `<span class="text-slate-400">Empty</span>`);
         return `<tr class="border-b hover:bg-slate-50"><td class="p-2.5"><b>${s.roll || "-"}</b> • ${s.name}<br><span class="text-slate-500">${s.father || ""} | ${s.dob || ""}</span></td><td class="p-2.5">${uploaded}</td><td class="p-2.5">${rec.asg ?? "-"}</td><td class="p-2.5">${rec.mcq ?? "-"}</td><td class="p-2.5">${rec.long ?? "-"}</td><td class="p-2.5">${rec.yt ?? "-"}</td><td class="p-2.5">${status}</td><td class="p-2.5 bg-indigo-50/60 font-bold">${wAvg.toFixed(2)}</td><td class="p-2.5 bg-emerald-50/60 font-bold">${((wAvg / 100) * maxFinal).toFixed(2)}</td><td class="p-2.5 whitespace-nowrap space-x-1"><button onclick="openEvalModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white font-semibold">Evaluate</button><button onclick="openEditModal('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-200 font-semibold">Edit</button><button onclick="deleteStudent('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold">Del</button></td></tr>`;
       }).join("") || `<tr><td colspan="10" class="p-4 text-center text-slate-400">No students in this batch.</td></tr>`;
     }
 
-    window.openEvalModal = (studentId) => {
+    window.openEvalModal = studentId => {
       const s = currentStudents.find(x => x.id === studentId);
       const month = document.getElementById("adm-month").value || currentMonthStr();
-      const rec = (currentSubmissions[studentId]?.months?.[month]) || {};
+      const rec = currentSubmissions[studentId]?.months?.[month] || {};
       document.getElementById("eval-stu-title").textContent = `${s.name} (Roll: ${s.roll || "-"})`;
       document.getElementById("eval-stu-sub").textContent = `Father: ${s.father || "-"} • DOB: ${s.dob || "-"} • Month: ${month}`;
-      document.getElementById("ev-asg").value = rec.asg ?? 0; document.getElementById("ev-mcq").value = rec.mcq ?? 0; document.getElementById("ev-long").value = rec.long ?? 0; document.getElementById("ev-yt").value = rec.yt ?? 0;
+      document.getElementById("ev-asg").value = rec.asg ?? 0;
+      document.getElementById("ev-mcq").value = rec.mcq ?? 0;
+      document.getElementById("ev-long").value = rec.long ?? 0;
+      document.getElementById("ev-yt").value = rec.yt ?? 0;
       document.getElementById("eval-modal-body").innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="p-3 rounded-xl border bg-indigo-50/50"><b>Drive Assignment:</b><br>${rec.asgLink ? `<a href="${rec.asgLink}" target="_blank" class="text-indigo-700 underline break-all">${rec.asgLink}</a>` : "Not submitted"}</div><div class="p-3 rounded-xl border bg-rose-50/50"><b>YouTube Video:</b><br>${rec.ytLink ? `<a href="${rec.ytLink}" target="_blank" class="text-rose-700 underline break-all">${rec.ytLink}</a>` : "Not submitted"}</div></div><div class="p-3 rounded-xl border bg-emerald-50/40"><b>MCQ Answers:</b><pre class="whitespace-pre-wrap mt-1">${JSON.stringify(rec.mcqAnswers || {}, null, 2)}</pre></div><div class="p-3 rounded-xl border bg-purple-50/40"><b>Long Answer:</b><p class="whitespace-pre-wrap mt-1">${rec.longAnswer || "Not submitted"}</p></div>`;
       document.getElementById("ev-approve-btn").onclick = async () => {
         const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
         const paper = document.getElementById("adm-paper").value || "General";
-        await setDoc(doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { ...rec, asg: Number(document.getElementById("ev-asg").value) || 0, mcq: Number(document.getElementById("ev-mcq").value) || 0, long: Number(document.getElementById("ev-long").value) || 0, yt: Number(document.getElementById("ev-yt").value) || 0, weight: Number(currentConfig.weight) || 1, approved: true, approvedAt: new Date().toISOString() } } }, { merge: true });
-        await onAdminContextChange(); closeEvalModal();
+        await setDoc(doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`), {
+          months: { [month]: { ...rec, asg: Number(document.getElementById("ev-asg").value) || 0, mcq: Number(document.getElementById("ev-mcq").value) || 0, long: Number(document.getElementById("ev-long").value) || 0, yt: Number(document.getElementById("ev-yt").value) || 0, weight: Number(currentConfig.weight) || 1, approved: true, approvedAt: new Date().toISOString() } }
+        }, { merge: true });
+        await onAdminContextChange();
+        closeEvalModal();
       };
       document.getElementById("eval-modal").classList.remove("hidden");
     };
     window.closeEvalModal = () => document.getElementById("eval-modal").classList.add("hidden");
 
-    window.aiGradeSheet = async (btn) => {
+    window.aiGradeSheet = async btn => {
       const month = document.getElementById("adm-month").value || currentMonthStr();
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       const paper = document.getElementById("adm-paper").value || "General";
       const mcqList = currentConfig.mcqList || [];
       for (const s of currentStudents) {
-        const rec = (currentSubmissions[s.id]?.months?.[month]) || {};
+        const rec = currentSubmissions[s.id]?.months?.[month] || {};
         if (rec.approved) continue;
-        let correct = 0; const ans = rec.mcqAnswers || {};
+        let correct = 0;
+        const ans = rec.mcqAnswers || {};
         mcqList.forEach((m, idx) => { if (Number(ans[idx]) === Number(m.ans)) correct++; });
-        await setDoc(doc(db, "batches", bId, "students", s.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { ...rec, asg: rec.asgLink ? 20 : 0, mcq: Number((mcqList.length ? (correct / mcqList.length) * 25 : (rec.mcq || 0)).toFixed(1)), yt: rec.ytLink ? 20 : 0, long: Number((rec.longAnswer ? Math.min(25, Math.max(10, rec.longAnswer.length / 40)) : 0).toFixed(1)), weight: Number(currentConfig.weight) || 1 } } }, { merge: true });
+        await setDoc(doc(db, "batches", bId, "students", s.id, "submissions", `${paperKey(paper)}__${month}`), {
+          months: { [month]: { ...rec, asg: rec.asgLink ? 20 : 0, mcq: Number((mcqList.length ? (correct / mcqList.length) * 25 : (rec.mcq || 0)).toFixed(1)), yt: rec.ytLink ? 20 : 0, long: Number((rec.longAnswer ? Math.min(25, Math.max(10, rec.longAnswer.length / 40)) : 0).toFixed(1)), weight: Number(currentConfig.weight) || 1 } }
+        }, { merge: true });
       }
-      await onAdminContextChange(); markSubmittedButton(btn, "AI Checked ✓");
+      await onAdminContextChange();
+      markSubmittedButton(btn, "AI Checked ✓");
     };
 
-    window.openEditModal = (id) => {
-      const s = currentStudents.find(x => x.id === id); if (!s) return;
-      document.getElementById("ed-id").value = s.id; document.getElementById("ed-name").value = s.name || ""; document.getElementById("ed-father").value = s.father || ""; document.getElementById("ed-roll").value = s.roll || ""; document.getElementById("ed-dob").value = s.dob || "";
+    window.openEditModal = id => {
+      const s = currentStudents.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("ed-id").value = s.id;
+      document.getElementById("ed-name").value = s.name || "";
+      document.getElementById("ed-father").value = s.father || "";
+      document.getElementById("ed-roll").value = s.roll || "";
+      document.getElementById("ed-dob").value = s.dob || "";
       document.getElementById("edit-stu-modal").classList.remove("hidden");
     };
     window.closeEditModal = () => document.getElementById("edit-stu-modal").classList.add("hidden");
+
     window.saveEditedStudent = async () => {
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
-      await updateDoc(doc(db, "batches", bId, "students", document.getElementById("ed-id").value), { name: document.getElementById("ed-name").value.trim(), father: document.getElementById("ed-father").value.trim(), roll: document.getElementById("ed-roll").value.trim(), dob: document.getElementById("ed-dob").value });
-      await onAdminContextChange(); closeEditModal();
+      await updateDoc(doc(db, "batches", bId, "students", document.getElementById("ed-id").value), {
+        name: document.getElementById("ed-name").value.trim(),
+        father: document.getElementById("ed-father").value.trim(),
+        roll: document.getElementById("ed-roll").value.trim(),
+        dob: document.getElementById("ed-dob").value
+      });
+      await onAdminContextChange();
+      closeEditModal();
     };
-    window.deleteStudent = async (id) => {
+
+    window.deleteStudent = async id => {
       if (!confirm("Delete student?")) return;
       await deleteStudentWithSubs(batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value), id);
       await onAdminContextChange();
@@ -1035,8 +1117,11 @@
       const wrap = document.getElementById("pass-requests-list");
       const snap = await getDocs(collection(db, "password_requests"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === "pending");
-      wrap.innerHTML = items.length ? items.map(it => `<div class="flex justify-between items-center bg-white p-2.5 rounded-lg border"><span><b>${it.contact}</b> • ${it.batchId}</span><button onclick="approvePassReset('${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Reset to 1234</button></div>`).join("") : `<p class="text-sky-800 italic">कोई पेंडिंग रिक्वेस्ट नहीं है।</p>`;
+      wrap.innerHTML = items.length
+        ? items.map(it => `<div class="flex justify-between items-center bg-white p-2.5 rounded-lg border"><span><b>${it.contact}</b> • ${it.batchId}</span><button onclick="approvePassReset('${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Reset to 1234</button></div>`).join("")
+        : `<p class="text-sky-800 italic">कोई पेंडिंग रिक्वेस्ट नहीं है।</p>`;
     }
+
     window.approvePassReset = async (reqId, bId, studentId) => {
       await updateDoc(doc(db, "batches", bId, "students", studentId), { password: "1234" });
       await updateDoc(doc(db, "password_requests", reqId), { status: "resolved" });
@@ -1047,21 +1132,35 @@
       const wrap = document.getElementById("edit-requests-list");
       const month = document.getElementById("adm-month").value || currentMonthStr();
       const pending = currentStudents.filter(s => currentSubmissions[s.id]?.months?.[month]?.editRequested);
-      wrap.innerHTML = pending.length ? pending.map(s => `<div class="flex justify-between items-center bg-white p-2.5 rounded-lg border"><span><b>${s.name}</b></span><button onclick="unlockEdit('${s.id}','${month}')" class="px-3 py-1 rounded-lg bg-amber-600 text-white font-semibold">Unlock Edit</button></div>`).join("") : `<p class="text-amber-800 italic">कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>`;
+      wrap.innerHTML = pending.length
+        ? pending.map(s => `<div class="flex justify-between items-center bg-white p-2.5 rounded-lg border"><span><b>${s.name}</b></span><button onclick="unlockEdit('${s.id}','${month}')" class="px-3 py-1 rounded-lg bg-amber-600 text-white font-semibold">Unlock Edit</button></div>`).join("")
+        : `<p class="text-amber-800 italic">कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>`;
     }
+
     window.unlockEdit = async (studentId, month) => {
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       const paper = document.getElementById("adm-paper").value || "General";
-      await setDoc(doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { approved: false, editRequested: false } } }, { merge: true });
+      await setDoc(doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`), {
+        months: { [month]: { approved: false, editRequested: false } }
+      }, { merge: true });
       await onAdminContextChange();
     };
 
     window.exportSheetCSV = () => {
-      const course = document.getElementById("adm-course").value, month = document.getElementById("adm-month").value || currentMonthStr(), maxFinal = course === "MA" ? 30 : 25;
+      const course = document.getElementById("adm-course").value;
+      const month = document.getElementById("adm-month").value || currentMonthStr();
+      const maxFinal = course === "MA" ? 30 : 25;
       const headers = ["Roll", "Name", "Father", "DOB", "ASG", "MCQ", "LONG", "YT", "WeightedAvg", `FinalCIE_${maxFinal}`];
-      const rows = currentStudents.map(s => { const rec = currentSubmissions[s.id]?.months?.[month] || {}; const wAvg = calcWeighted(s.id); return [s.roll || "", s.name, s.father || "", s.dob || "", rec.asg ?? 0, rec.mcq ?? 0, rec.long ?? 0, rec.yt ?? 0, wAvg.toFixed(2), ((wAvg / 100) * maxFinal).toFixed(2)]; });
+      const rows = currentStudents.map(s => {
+        const rec = currentSubmissions[s.id]?.months?.[month] || {};
+        const wAvg = calcWeighted(s.id);
+        return [s.roll || "", s.name, s.father || "", s.dob || "", rec.asg ?? 0, rec.mcq ?? 0, rec.long ?? 0, rec.yt ?? 0, wAvg.toFixed(2), ((wAvg / 100) * maxFinal).toFixed(2)];
+      });
       const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = `CIE_${course}_${month}.csv`; a.click();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `CIE_${course}_${month}.csv`;
+      a.click();
     };
 
     async function findStudentAcrossBatches(predicate) {
@@ -1074,28 +1173,35 @@
     }
 
     window.studentLoginWithPassword = async () => {
-      const contact = norm(document.getElementById("s-contact").value), pass = document.getElementById("s-pass").value.trim();
+      const contact = norm(document.getElementById("s-contact").value);
+      const pass = document.getElementById("s-pass").value.trim();
       if (!contact || !pass) return showMsg("Enter email/mobile and password", true);
       const stu = await findStudentAcrossBatches(d => (norm(d.email) === contact || norm(d.mobile) === contact) && String(d.password || "") === pass);
       if (!stu) return showMsg("Invalid credentials.", true);
-      currentStudent = stu; await openStudentDashboard();
+      currentStudent = stu;
+      await openStudentDashboard();
     };
 
-    window.requestStudentPasswordReset = async (btn) => {
+    window.requestStudentPasswordReset = async btn => {
       const contact = document.getElementById("s-contact").value.trim();
       if (!contact) return showMsg("Enter email or mobile first", true);
       const stu = await findStudentAcrossBatches(d => norm(d.email) === norm(contact) || norm(d.mobile) === norm(contact));
       if (!stu) return showMsg("Student not found", true);
-      await setDoc(doc(db, "password_requests", `${stu.batchId}_${stu.id}`), { batchId: stu.batchId, studentId: stu.id, contact, status: "pending", createdAt: new Date().toISOString() });
+      await setDoc(doc(db, "password_requests", `${stu.batchId}_${stu.id}`), {
+        batchId: stu.batchId, studentId: stu.id, contact, status: "pending", createdAt: new Date().toISOString()
+      });
       markSubmittedButton(btn, "Requested ✓");
     };
 
     window.studentLogin = async () => {
-      const name = norm(document.getElementById("s-name").value), father = norm(document.getElementById("s-father").value), dob = document.getElementById("s-dob").value;
+      const name = norm(document.getElementById("s-name").value);
+      const father = norm(document.getElementById("s-father").value);
+      const dob = document.getElementById("s-dob").value;
       if (!name || !father || !dob) return showMsg("Fill Name, Father, and DOB", true);
       const stu = await findStudentAcrossBatches(d => norm(d.name) === name && norm(d.father) === father && String(d.dob || "") === dob);
       if (!stu) return showMsg("No matching student record found.", true);
-      currentStudent = stu; await openStudentDashboard();
+      currentStudent = stu;
+      await openStudentDashboard();
     };
 
     async function syncStudentPapersAndSelectLatest() {
@@ -1104,7 +1210,7 @@
       const sem = Number((parts[2] || "S1").replace("S", ""));
 
       const batchSnap = await getDoc(doc(db, "batches", currentStudent.batchId));
-      const extraPapers = (batchSnap.exists() && Array.isArray(batchSnap.data().customPapers?.[sem]))
+      const extraPapers = batchSnap.exists() && Array.isArray(batchSnap.data().customPapers?.[sem])
         ? batchSnap.data().customPapers[sem] : [];
 
       const basePapers = DEFAULT_PAPERS[course]?.[sem] || ["General Economics"];
@@ -1141,7 +1247,7 @@
     async function openStudentDashboard() {
       if (studentDocUnsub) { studentDocUnsub(); studentDocUnsub = null; }
       const stuRef = doc(db, "batches", currentStudent.batchId, "students", currentStudent.id);
-      studentDocUnsub = onSnapshot(stuRef, (snap) => {
+      studentDocUnsub = onSnapshot(stuRef, snap => {
         if (!snap.exists() && currentStudent) {
           showMsg(
             currentLang === "hi"
@@ -1161,7 +1267,7 @@
     }
 
     window.onStudentMonthChange = loadStudentMonth;
-    window.refreshStudentPortal = async (btn) => {
+    window.refreshStudentPortal = async btn => {
       if (btn) btn.disabled = true;
       await syncStudentPapersAndSelectLatest();
       await loadStudentMonth();
@@ -1184,13 +1290,15 @@
       const monthsMap = subSnap.exists() ? (subSnap.data().months || {}) : {};
       const rec = monthsMap[month] || {};
 
-      const now = new Date();
-      const deadlineOk = !cfg.deadlineAt || now <= new Date(cfg.deadlineAt);
+      const deadlineOk = !cfg.deadlineAt || new Date() <= new Date(cfg.deadlineAt);
       const locked = Boolean(rec.approved) || !deadlineOk;
       document.getElementById("stu-timebound-banner").textContent = cfg.deadlineAt
         ? `${currentLang === "hi" ? "अंतिम तिथि:" : "Deadline:"} ${new Date(cfg.deadlineAt).toLocaleString()} ${deadlineOk ? "" : "(Closed)"}` : "";
 
-      const asg = Number(rec.approved ? rec.asg : 0) || 0, mcq = Number(rec.approved ? rec.mcq : 0) || 0, lng = Number(rec.approved ? rec.long : 0) || 0, yt = Number(rec.approved ? rec.yt : 0) || 0;
+      const asg = Number(rec.approved ? rec.asg : 0) || 0;
+      const mcq = Number(rec.approved ? rec.mcq : 0) || 0;
+      const lng = Number(rec.approved ? rec.long : 0) || 0;
+      const yt = Number(rec.approved ? rec.yt : 0) || 0;
       document.getElementById("sm-asg").textContent = rec.approved ? asg : "-";
       document.getElementById("sm-mcq").textContent = rec.approved ? mcq : "-";
       document.getElementById("sm-long").textContent = rec.approved ? lng : "-";
@@ -1200,14 +1308,16 @@
       let wSum = 0, wTotal = 0;
       const histRows = [];
       Object.entries(monthsMap).sort().forEach(([m, r]) => {
-        if (!r || !r.approved) return;
+        if (!r?.approved) return;
         const tot = (Number(r.asg) || 0) + (Number(r.mcq) || 0) + (Number(r.long) || 0) + (Number(r.yt) || 0);
-        wSum += tot * (Number(r.weight) || 1); wTotal += Number(r.weight) || 1;
+        wSum += tot * (Number(r.weight) || 1);
+        wTotal += Number(r.weight) || 1;
         histRows.push(`<tr class="border-b"><td class="p-2.5">${m}</td><td class="p-2.5">${r.asg ?? 0}</td><td class="p-2.5">${r.mcq ?? 0}</td><td class="p-2.5">${r.long ?? 0}</td><td class="p-2.5">${r.yt ?? 0}</td><td class="p-2.5 font-bold">${tot.toFixed(1)}</td><td class="p-2.5 text-emerald-700 font-semibold">Approved</td></tr>`);
       });
       document.getElementById("stu-history-tbody").innerHTML = histRows.join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">No approved months yet.</td></tr>`;
 
-      const wAvg = wTotal ? wSum / wTotal : 0, maxFinal = course === "MA" ? 30 : 25;
+      const wAvg = wTotal ? wSum / wTotal : 0;
+      const maxFinal = course === "MA" ? 30 : 25;
       document.getElementById("stu-weighted-avg").textContent = `${wAvg.toFixed(2)} / 100`;
       document.getElementById("stu-final-label").textContent = course === "MA" ? "Final Semester CIE (/30)" : "Final Semester CIE (/25)";
       document.getElementById("stu-final-score").textContent = `${((wAvg / 100) * maxFinal).toFixed(2)} / ${maxFinal}`;
@@ -1235,7 +1345,8 @@
           <textarea id="sub-long" rows="5" ${locked ? "disabled" : ""} class="w-full border border-slate-300 rounded-xl px-3 py-2">${rec.longAnswer || ""}</textarea>
         </div>
         <div class="lg:col-span-2 flex flex-wrap gap-2">
-          ${!locked ? `<button data-submit-btn onclick="submitStudentWork(this,'${paper}','${month}')" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm ${alreadySubmitted ? "btn-submitted" : ""}">${alreadySubmitted ? "सबमिट हो गया ✓ (अपडेट करें)" : "Submit Work"}</button>`
+          ${!locked
+            ? `<button data-submit-btn onclick="submitStudentWork(this,'${paper}','${month}')" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm ${alreadySubmitted ? "btn-submitted" : ""}">${alreadySubmitted ? "सबमिट हो गया ✓ (अपडेट करें)" : "Submit Work"}</button>`
             : (rec.approved ? `<button data-submit-btn onclick="requestEditWork('${paper}','${month}')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold ${rec.editRequested ? "btn-submitted" : ""}">${rec.editRequested ? "रिक्वेस्ट भेजी गई ✓" : "Request Edit"}</button>` : "")}
         </div>
       `;
@@ -1244,24 +1355,47 @@
     window.submitStudentWork = async (btn, paper, month) => {
       const mcqAnswers = {};
       document.querySelectorAll('input[type="radio"]:checked').forEach(r => { mcqAnswers[r.name.replace("mcq_", "")] = Number(r.value); });
-      const payload = { asgLink: document.getElementById("sub-asg-link").value.trim(), ytLink: document.getElementById("sub-yt-link").value.trim(), mcqAnswers, longAnswer: document.getElementById("sub-long").value.trim(), submittedAt: new Date().toISOString(), approved: false };
-      await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: payload } }, { merge: true });
+      const payload = {
+        asgLink: document.getElementById("sub-asg-link").value.trim(),
+        ytLink: document.getElementById("sub-yt-link").value.trim(),
+        mcqAnswers,
+        longAnswer: document.getElementById("sub-long").value.trim(),
+        submittedAt: new Date().toISOString(),
+        approved: false
+      };
+      await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), {
+        months: { [month]: payload }
+      }, { merge: true });
       await loadStudentMonth();
       markSubmittedButton(document.querySelector('#stu-task-area [data-submit-btn]') || btn, "सबमिट हो गया ✓");
       showMsg(currentLang === "hi" ? "कार्य सबमिट हो गया।" : "Work submitted.");
     };
 
     window.requestEditWork = async (paper, month) => {
-      await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { editRequested: true } } }, { merge: true });
+      await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), {
+        months: { [month]: { editRequested: true } }
+      }, { merge: true });
       await loadStudentMonth();
     };
 
-    window.openStuPassModal = () => { document.getElementById("sp-email").value = currentStudent.email || ""; document.getElementById("sp-mobile").value = currentStudent.mobile || ""; document.getElementById("sp-pass").value = ""; document.getElementById("stu-pass-modal").classList.remove("hidden"); };
+    window.openStuPassModal = () => {
+      document.getElementById("sp-email").value = currentStudent.email || "";
+      document.getElementById("sp-mobile").value = currentStudent.mobile || "";
+      document.getElementById("sp-pass").value = "";
+      document.getElementById("stu-pass-modal").classList.remove("hidden");
+    };
     window.closeStuPassModal = () => document.getElementById("stu-pass-modal").classList.add("hidden");
+
     window.saveStudentPassword = async () => {
-      const pass = document.getElementById("sp-pass").value.trim(); if (pass.length < 4) return showMsg("Min 4 chars", true);
-      await updateDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id), { email: document.getElementById("sp-email").value.trim(), mobile: document.getElementById("sp-mobile").value.trim(), password: pass });
-      closeStuPassModal(); showMsg("Password updated.");
+      const pass = document.getElementById("sp-pass").value.trim();
+      if (pass.length < 4) return showMsg("Min 4 chars", true);
+      await updateDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id), {
+        email: document.getElementById("sp-email").value.trim(),
+        mobile: document.getElementById("sp-mobile").value.trim(),
+        password: pass
+      });
+      closeStuPassModal();
+      showMsg("Password updated.");
     };
 
     populateSessions();
