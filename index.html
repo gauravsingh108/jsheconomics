@@ -32,6 +32,14 @@
     .inline-mic-btn:hover { background: #4338ca; color: #fff; }
     .inline-mic-btn.listening { background: #e11d48; color: #fff; border-color: #be123c; animation: pulseMic 1s infinite; }
     @keyframes pulseMic { 0%, 100% { box-shadow: 0 0 0 0 rgba(225,29,72,0.5); } 50% { box-shadow: 0 0 0 6px rgba(225,29,72,0); } }
+
+    .btn-submitted {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+      border-color: #047857 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      transition: all 0.25s ease;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
@@ -64,8 +72,8 @@
       <div id="stu-login-cred" class="space-y-3">
         <input id="s-contact" type="text" placeholder="ईमेल आईडी या मोबाइल नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <input id="s-pass" type="password" placeholder="पासवर्ड" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <button onclick="studentLoginWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="loginBtn">लॉगिन करें</button>
-        <button onclick="requestStudentPasswordReset()" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotPass">पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें</button>
+        <button data-submit-btn onclick="studentLoginWithPassword(this)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="loginBtn">लॉगिन करें</button>
+        <button data-submit-btn onclick="requestStudentPasswordReset(this)" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotPass">पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें</button>
       </div>
 
       <div id="stu-login-dob" class="hidden space-y-3">
@@ -76,7 +84,7 @@
           <label class="block text-[11px] text-slate-500 mb-1" data-i18n="dobLabel">जन्मतिथि (Date of Birth)</label>
           <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
-        <button onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="openAccount">खाता खोलें</button>
+        <button data-submit-btn onclick="studentLogin(this)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="openAccount">खाता खोलें</button>
       </div>
     </section>
 
@@ -143,8 +151,8 @@
     <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
       <h2 class="text-lg font-bold text-indigo-950" data-i18n="adminLoginTitle">शिक्षक / एडमिन लॉगिन</h2>
       <input id="admin-pin" type="password" placeholder="PIN (डिफ़ॉल्ट / Default: 1234)" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      <button onclick="adminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold" data-i18n="openPanelBtn">पैनल खोलें</button>
-      <button onclick="recoverAdminPinByEmail()" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotAdminPin">एडमिन पासवर्ड भूल गए? ईमेल पर पाएं</button>
+      <button data-submit-btn onclick="adminLogin(this)" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold" data-i18n="openPanelBtn">पैनल खोलें</button>
+      <button data-submit-btn onclick="recoverAdminPinByEmail(this)" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotAdminPin">एडमिन पासवर्ड भूल गए? ईमेल पर पाएं</button>
     </section>
 
     <!-- Admin Dashboard -->
@@ -198,7 +206,7 @@
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t text-xs">
           <span class="font-bold text-slate-600" data-i18n="addPaperHint">इस सेमेस्टर में नया पेपर जोड़ें:</span>
           <div class="w-64"><input id="new-paper-name" type="text" placeholder="जैसे: Rural Economics (Elective)" class="border rounded-lg px-3 py-1.5 w-full" /></div>
-          <button onclick="addCustomPaper()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold" data-i18n="addPaperBtn">+ नया पेपर जोड़ें</button>
+          <button data-submit-btn onclick="addCustomPaper(this)" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold" data-i18n="addPaperBtn">+ नया पेपर जोड़ें</button>
         </div>
       </div>
 
@@ -250,7 +258,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <button id="publish-cfg-btn" onclick="saveConfig()" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors" data-i18n="publishBtn">
+          <button id="publish-cfg-btn" data-submit-btn onclick="saveConfig(this)" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors" data-i18n="publishBtn">
             चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें
           </button>
           <span id="publish-status-detail" class="text-xs font-semibold text-slate-600"></span>
@@ -268,9 +276,9 @@
             <input id="u-roll" placeholder="रोल नंबर / Roll (optional)" class="border rounded px-2.5 py-2" />
           </div>
           <div class="flex flex-wrap gap-2 items-center">
-            <button onclick="addStudent()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-semibold" data-i18n="addBtn">+ जोड़ें</button>
+            <button data-submit-btn onclick="addStudent(this)" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-semibold" data-i18n="addBtn">+ जोड़ें</button>
             <input id="u-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
-            <button onclick="importRoster()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold" data-i18n="importBtn">CSV/Excel इम्पोर्ट</button>
+            <button data-submit-btn onclick="importRoster(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold" data-i18n="importBtn">CSV/Excel इम्पोर्ट</button>
           </div>
         </div>
 
@@ -279,7 +287,7 @@
           <p class="text-slate-600">CSV/Excel: <code>Name, Father, DOB, Roll</code></p>
           <div class="flex flex-wrap gap-2 items-center">
             <input id="roll-match-file" type="file" accept=".xlsx,.xls,.csv" class="text-xs" />
-            <button onclick="autoMatchRollNumbers()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-lg font-semibold" data-i18n="matchRollBtn">Similarity से Roll मिलाएं</button>
+            <button data-submit-btn onclick="autoMatchRollNumbers(this)" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-lg font-semibold" data-i18n="matchRollBtn">Similarity से Roll मिलाएं</button>
           </div>
         </div>
       </div>
@@ -299,9 +307,16 @@
       </div>
 
       <div class="bg-white p-5 rounded-xl shadow border overflow-x-auto space-y-3">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-          <h3 class="font-bold text-sm text-indigo-950"><span data-i18n="evalSheetTitle">मूल्यांकन व अप्रूवल शीट</span> (<span id="tbl-month-lbl"></span>)</h3>
-          <button onclick="aiGradeSheet()" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold" data-i18n="aiGradeBtn">सभी का AI ड्राफ्ट चेक करें</button>
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-sm text-indigo-950"><span data-i18n="evalSheetTitle">मूल्यांकन व अप्रूवल शीट</span> (<span id="tbl-month-lbl"></span>)</h3>
+            <span id="dup-summary-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-submit-btn onclick="removeDuplicateStudents(this)" class="bg-orange-600 hover:bg-orange-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold" data-i18n="delDupBtn">डुप्लिकेट एक साथ डिलीट करें</button>
+            <button data-submit-btn onclick="deleteAllStudentsInBatch(this)" class="bg-rose-700 hover:bg-rose-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold" data-i18n="delAllBtn">सारा डिटेल एक साथ डिलीट करें</button>
+            <button data-submit-btn onclick="aiGradeSheet(this)" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold" data-i18n="aiGradeBtn">सभी का AI ड्राफ्ट चेक करें</button>
+          </div>
         </div>
         <table class="w-full text-xs text-left border-collapse">
           <thead>
@@ -344,7 +359,7 @@
         </div>
         <div class="flex gap-2">
           <button onclick="closeEvalModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold">Cancel</button>
-          <button id="ev-approve-btn" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">OK & Approve</button>
+          <button id="ev-approve-btn" data-submit-btn class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">OK & Approve</button>
         </div>
       </div>
     </div>
@@ -363,7 +378,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold">Cancel</button>
-        <button onclick="saveEditedStudent()" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">Save</button>
+        <button data-submit-btn onclick="saveEditedStudent(this)" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
@@ -377,7 +392,7 @@
       <input id="sp-pass" type="password" placeholder="New Password (min 4 chars)" class="w-full border rounded-lg px-3 py-2" />
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeStuPassModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-xs font-semibold">Cancel</button>
-        <button onclick="saveStudentPassword()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Save</button>
+        <button data-submit-btn onclick="saveStudentPassword(this)" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
@@ -390,7 +405,7 @@
       <div><label class="block text-xs font-semibold text-slate-600 mb-1">Recovery Email ID</label><input id="adm-rec-email" type="email" class="w-full border rounded-lg px-3 py-2" /></div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeAdminSettingsModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-xs font-semibold">Cancel</button>
-        <button onclick="saveAdminSettings()" class="px-4 py-2 rounded-lg bg-indigo-700 text-white text-xs font-semibold">Save</button>
+        <button data-submit-btn onclick="saveAdminSettings(this)" class="px-4 py-2 rounded-lg bg-indigo-700 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
@@ -460,7 +475,8 @@
         addStuTitle: "विद्यार्थी मैन्युअल जोड़ें / Excel अपलोड करें", addBtn: "+ जोड़ें", importBtn: "CSV/Excel इम्पोर्ट",
         rollMatchTitle: "Roll Numbers का ऑटो-मैच (Similarity)", matchRollBtn: "Similarity से Roll मिलाएं",
         passReqTitle: "विद्यार्थियों की पासवर्ड रीसेट रिक्वेस्ट", editReqTitle: "विद्यार्थियों से प्राप्त एडिट रिक्वेस्ट",
-        evalSheetTitle: "मूल्यांकन व अप्रूवल शीट", aiGradeBtn: "सभी का AI ड्राफ्ट चेक करें"
+        evalSheetTitle: "मूल्यांकन व अप्रूवल शीट", aiGradeBtn: "सभी का AI ड्राफ्ट चेक करें",
+        delDupBtn: "डुप्लिकेट एक साथ डिलीट करें", delAllBtn: "सारा डिटेल एक साथ डिलीट करें"
       },
       en: {
         subtitle: "Department of Economics | Monthly Time-Bound CIE Evaluation Portal",
@@ -487,7 +503,8 @@
         addStuTitle: "Add Student Manually / Upload Excel", addBtn: "+ Add", importBtn: "Import CSV/Excel",
         rollMatchTitle: "Auto-Match Roll Numbers (Similarity)", matchRollBtn: "Match Rolls by Similarity",
         passReqTitle: "Student Password Reset Requests", editReqTitle: "Student Edit Requests",
-        evalSheetTitle: "Evaluation & Approval Sheet", aiGradeBtn: "Run AI Draft Check for All"
+        evalSheetTitle: "Evaluation & Approval Sheet", aiGradeBtn: "Run AI Draft Check for All",
+        delDupBtn: "Delete Duplicates", delAllBtn: "Delete All Details"
       }
     };
 
@@ -512,6 +529,21 @@
       el.classList.remove("hidden");
       clearTimeout(showMsg._t);
       showMsg._t = setTimeout(() => el.classList.add("hidden"), 5500);
+    }
+
+    // Button color state after submission
+    function markSubmittedButton(btn, labelOverride) {
+      if (!btn) return;
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.classList.add("btn-submitted");
+      btn.innerHTML = labelOverride || (currentLang === "hi" ? "सबमिट हो गया ✓" : "Submitted ✓");
+    }
+
+    function resetSubmittedButtons(root = document) {
+      root.querySelectorAll("[data-submit-btn].btn-submitted").forEach(btn => {
+        btn.classList.remove("btn-submitted");
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+      });
     }
 
     function norm(v) {
@@ -550,7 +582,10 @@
       const dict = I18N[currentLang] || I18N.hi;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const k = el.getAttribute("data-i18n");
-        if (dict[k]) el.textContent = dict[k];
+        if (dict[k]) {
+          el.textContent = dict[k];
+          if (el.hasAttribute("data-submit-btn")) el.dataset.origHtml = dict[k];
+        }
       });
       document.querySelectorAll(".inline-mic-btn").forEach(btn => {
         btn.title = currentLang === "hi" ? "बोलकर लिखें" : "Voice Type";
@@ -579,6 +614,7 @@
 
     window.logout = () => {
       currentStudent = null;
+      resetSubmittedButtons(document);
       showSection("student-login");
       showMsg(currentLang === "hi" ? "लॉगआउट हो गया।" : "Logged out.");
     };
@@ -644,19 +680,20 @@
       if (snap.exists()) adminSettings = { ...adminSettings, ...snap.data() };
     }
 
-    window.adminLogin = async () => {
+    window.adminLogin = async (btn) => {
       await loadAdminSettings();
       const pin = document.getElementById("admin-pin").value.trim();
       if (pin !== String(adminSettings.pin || "1234")) {
         return showMsg(currentLang === "hi" ? "गलत एडमिन PIN।" : "Invalid Admin PIN.", true);
       }
+      markSubmittedButton(btn, currentLang === "hi" ? "लॉगिन हो गया ✓" : "Logged In ✓");
       showSection("admin-dashboard");
       await onBatchChange();
       await loadPasswordRequests();
       showMsg(currentLang === "hi" ? "एडमिन पैनल खुल गया।" : "Admin panel opened.");
     };
 
-    window.recoverAdminPinByEmail = async () => {
+    window.recoverAdminPinByEmail = async (btn) => {
       await loadAdminSettings();
       if (!adminSettings.recoveryEmail) {
         return showMsg(currentLang === "hi" ? "रिकवरी ईमेल सेट नहीं है।" : "Recovery email is not configured.", true);
@@ -668,6 +705,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "recover_pin", to: adminSettings.recoveryEmail, pin: adminSettings.pin })
         });
+        markSubmittedButton(btn, currentLang === "hi" ? "ईमेल भेजी गई ✓" : "Sent ✓");
         showMsg(currentLang === "hi" ? "रिकवरी ईमेल भेज दी गई है।" : "Recovery email triggered.");
       } catch (e) {
         showMsg(e.message, true);
@@ -680,13 +718,14 @@
       document.getElementById("adm-set-modal").classList.remove("hidden");
     };
     window.closeAdminSettingsModal = () => document.getElementById("adm-set-modal").classList.add("hidden");
-    window.saveAdminSettings = async () => {
+    window.saveAdminSettings = async (btn) => {
       const pin = document.getElementById("adm-new-pin").value.trim();
       const recoveryEmail = document.getElementById("adm-rec-email").value.trim();
       if (!pin) return showMsg("PIN required", true);
       adminSettings = { pin, recoveryEmail };
       await setDoc(doc(db, "settings", "admin"), adminSettings, { merge: true });
-      closeAdminSettingsModal();
+      markSubmittedButton(btn, currentLang === "hi" ? "सेव हो गया ✓" : "Saved ✓");
+      setTimeout(() => { closeAdminSettingsModal(); resetSubmittedButtons(document.getElementById("adm-set-modal")); }, 350);
       showMsg(currentLang === "hi" ? "एडमिन सेटिंग सेव हो गई।" : "Admin settings saved.");
     };
 
@@ -708,7 +747,7 @@
       if (all.includes(prev)) sel.value = prev;
     }
 
-    window.addCustomPaper = async () => {
+    window.addCustomPaper = async (btn) => {
       const name = document.getElementById("new-paper-name").value.trim();
       if (!name) return;
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
@@ -719,6 +758,7 @@
       await setDoc(doc(db, "batches", bId), { customPapers }, { merge: true });
       document.getElementById("new-paper-name").value = "";
       renderPaperSelect();
+      markSubmittedButton(btn, currentLang === "hi" ? "जुड़ गया ✓" : "Added ✓");
       showMsg(currentLang === "hi" ? "नया पेपर जुड़ गया।" : "Custom paper added.");
     };
 
@@ -783,7 +823,7 @@
       renderEditRequests();
     };
 
-    window.saveConfig = async () => {
+    window.saveConfig = async (btn) => {
       const session = document.getElementById("adm-session").value;
       const course = document.getElementById("adm-course").value;
       const sem = document.getElementById("adm-sem").value;
@@ -808,12 +848,82 @@
 
       await setDoc(doc(db, "configs", cfgDocId(bId, paper, month)), payload, { merge: true });
       currentConfig = payload;
+      markSubmittedButton(btn, currentLang === "hi" ? "पब्लिश हो गया ✓" : "Published ✓");
       document.getElementById("publish-status-detail").textContent = currentLang === "hi" ? `पब्लिश हो गया (${new Date().toLocaleTimeString()})` : `Published (${new Date().toLocaleTimeString()})`;
       showMsg(currentLang === "hi" ? "सेटिंग व प्रश्न पब्लिश हो गए।" : "Configuration and questions published.");
     };
 
+    // Duplicate detection & bulk delete helpers
+    function studentDupKey(s) {
+      const n = norm(s.name);
+      const f = norm(s.father);
+      const d = String(s.dob || "").trim();
+      return `${n}__${f}__${d}`;
+    }
+
+    function getDuplicateStudentIds() {
+      const seen = new Set();
+      const dupIds = [];
+      for (const s of currentStudents) {
+        const key = studentDupKey(s);
+        if (!norm(s.name)) continue;
+        if (seen.has(key)) {
+          dupIds.push(s.id);
+        } else {
+          seen.add(key);
+        }
+      }
+      return dupIds;
+    }
+
+    async function deleteStudentWithSubs(bId, studentId) {
+      const subSnap = await getDocs(collection(db, "batches", bId, "students", studentId, "submissions"));
+      for (const subDoc of subSnap.docs) {
+        await deleteDoc(subDoc.ref);
+      }
+      await deleteDoc(doc(db, "batches", bId, "students", studentId));
+    }
+
+    window.removeDuplicateStudents = async (btn) => {
+      const dupIds = getDuplicateStudentIds();
+      if (!dupIds.length) {
+        return showMsg(currentLang === "hi" ? "कोई डुप्लिकेट रिकॉर्ड नहीं मिला।" : "No duplicate student records found.");
+      }
+      const msg = currentLang === "hi"
+        ? `क्या आप ${dupIds.length} डुप्लिकेट विद्यार्थी रिकॉर्ड एक साथ डिलीट करना चाहते हैं? (पहली एंट्री सुरक्षित रहेगी)`
+        : `Delete ${dupIds.length} duplicate student record(s) at once? (First entry stays)`;
+      if (!confirm(msg)) return;
+
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      for (const id of dupIds) {
+        await deleteStudentWithSubs(bId, id);
+      }
+      await onAdminContextChange();
+      markSubmittedButton(btn, currentLang === "hi" ? `${dupIds.length} डुप्लिकेट हटे ✓` : `${dupIds.length} Duplicates Removed ✓`);
+      showMsg(currentLang === "hi" ? `${dupIds.length} डुप्लिकेट रिकॉर्ड डिलीट हो गए।` : `${dupIds.length} duplicate records deleted.`);
+    };
+
+    window.deleteAllStudentsInBatch = async (btn) => {
+      if (!currentStudents.length) {
+        return showMsg(currentLang === "hi" ? "इस बैच में डिलीट करने के लिए कोई रिकॉर्ड नहीं है।" : "No records in this batch to delete.", true);
+      }
+      const msg = currentLang === "hi"
+        ? `चेतावनी: इस बैच के सभी ${currentStudents.length} विद्यार्थियों का सारा डिटेल और सबमिशन हमेशा के लिए डिलीट हो जाएगा। क्या आप पक्का डिलीट करना चाहते हैं?`
+        : `Warning: This will permanently delete all ${currentStudents.length} students and their submissions in this batch. Continue?`;
+      if (!confirm(msg)) return;
+
+      const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
+      const total = currentStudents.length;
+      for (const s of currentStudents) {
+        await deleteStudentWithSubs(bId, s.id);
+      }
+      await onAdminContextChange();
+      markSubmittedButton(btn, currentLang === "hi" ? `सब डिलीट हो गया ✓` : `All Deleted ✓`);
+      showMsg(currentLang === "hi" ? `${total} विद्यार्थियों का सारा डिटेल डिलीट हो गया।` : `All ${total} student records deleted.`);
+    };
+
     // Roster & roll matching
-    window.addStudent = async () => {
+    window.addStudent = async (btn) => {
       const name = document.getElementById("u-name").value.trim();
       const father = document.getElementById("u-father").value.trim();
       const dob = document.getElementById("u-dob").value;
@@ -826,6 +936,7 @@
       document.getElementById("u-father").value = "";
       document.getElementById("u-roll").value = "";
       await onAdminContextChange();
+      markSubmittedButton(btn, currentLang === "hi" ? "जुड़ गया ✓" : "Added ✓");
       showMsg(currentLang === "hi" ? "विद्यार्थी जुड़ गया।" : "Student added.");
     };
 
@@ -836,7 +947,7 @@
       return XLSX.utils.sheet_to_json(ws, { defval: "" });
     }
 
-    window.importRoster = async () => {
+    window.importRoster = async (btn) => {
       const file = document.getElementById("u-file").files[0];
       if (!file) return showMsg("Select CSV/Excel file", true);
       const rows = await parseSpreadsheet(file);
@@ -853,10 +964,11 @@
         count++;
       }
       await onAdminContextChange();
+      markSubmittedButton(btn, currentLang === "hi" ? `${count} इम्पोर्ट ✓` : `${count} Imported ✓`);
       showMsg(`${count} students imported.`);
     };
 
-    window.autoMatchRollNumbers = async () => {
+    window.autoMatchRollNumbers = async (btn) => {
       const file = document.getElementById("roll-match-file").files[0];
       if (!file) return showMsg("Select CSV/Excel file", true);
       const rows = await parseSpreadsheet(file);
@@ -878,6 +990,7 @@
         }
       }
       await onAdminContextChange();
+      markSubmittedButton(btn, currentLang === "hi" ? `${matched} मैच ✓` : `${matched} Matched ✓`);
       showMsg(`${matched} roll numbers matched.`);
     };
 
@@ -900,11 +1013,22 @@
     function renderAdminSheet(course, month) {
       const tbody = document.getElementById("sheet-tbody");
       const maxFinal = course === "MA" ? 30 : 25;
+      const dupSet = new Set(getDuplicateStudentIds());
+      const badge = document.getElementById("dup-summary-badge");
+      if (dupSet.size > 0) {
+        badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-300";
+        badge.textContent = currentLang === "hi" ? `${dupSet.size} डुप्लिकेट मिले` : `${dupSet.size} Duplicates`;
+      } else {
+        badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600";
+        badge.textContent = currentLang === "hi" ? `कुल: ${currentStudents.length}` : `Total: ${currentStudents.length}`;
+      }
+
       tbody.innerHTML = currentStudents.map(s => {
         const sub = currentSubmissions[s.id] || {};
         const rec = (sub.months && sub.months[month]) || {};
         const wAvg = calcWeighted(s.id);
         const finalCie = (wAvg / 100) * maxFinal;
+        const isDup = dupSet.has(s.id);
         const uploaded = [
           rec.asgLink ? "ASG" : "",
           rec.ytLink ? "YT" : "",
@@ -915,8 +1039,8 @@
           : (uploaded !== "-" ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Pending</span>`
           : `<span class="text-slate-400">Empty</span>`);
         return `
-          <tr class="border-b hover:bg-slate-50">
-            <td class="p-2"><b>${s.roll || "-"}</b> • ${s.name}<br><span class="text-slate-500">${s.father || ""} | ${s.dob || ""}</span></td>
+          <tr class="border-b hover:bg-slate-50 ${isDup ? "bg-orange-50/70" : ""}">
+            <td class="p-2"><b>${s.roll || "-"}</b> • ${s.name} ${isDup ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-orange-200 text-orange-900 text-[10px] font-bold">DUP</span>` : ""}<br><span class="text-slate-500">${s.father || ""} | ${s.dob || ""}</span></td>
             <td class="p-2">${uploaded}</td>
             <td class="p-2">${rec.asg ?? "-"}</td>
             <td class="p-2">${rec.mcq ?? "-"}</td>
@@ -948,6 +1072,9 @@
       document.getElementById("ev-long").value = rec.long ?? 0;
       document.getElementById("ev-yt").value = rec.yt ?? 0;
 
+      const approveBtn = document.getElementById("ev-approve-btn");
+      resetSubmittedButtons(approveBtn.parentElement);
+
       document.getElementById("eval-modal-body").innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-3 rounded-lg border bg-indigo-50/50"><b>Drive Assignment:</b><br>${rec.asgLink ? `<a href="${rec.asgLink}" target="_blank" class="text-indigo-700 underline break-all">${rec.asgLink}</a>` : "Not submitted"}</div>
@@ -957,7 +1084,7 @@
         <div class="p-3 rounded-lg border bg-purple-50/40"><b>Long Answer:</b><p class="whitespace-pre-wrap mt-1">${rec.longAnswer || "Not submitted"}</p></div>
       `;
 
-      document.getElementById("ev-approve-btn").onclick = async () => {
+      approveBtn.onclick = async () => {
         const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
         const paper = document.getElementById("adm-paper").value || "General";
         const docRef = doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`);
@@ -972,15 +1099,16 @@
           approvedAt: new Date().toISOString()
         };
         await setDoc(docRef, { months: { [month]: nextRec } }, { merge: true });
-        closeEvalModal();
+        markSubmittedButton(approveBtn, currentLang === "hi" ? "स्वीकृत हो गया ✓" : "Approved ✓");
         await onAdminContextChange();
+        setTimeout(() => closeEvalModal(), 350);
         showMsg(currentLang === "hi" ? "अंक स्वीकृत (Approved) हो गए।" : "Marks approved.");
       };
       document.getElementById("eval-modal").classList.remove("hidden");
     };
     window.closeEvalModal = () => document.getElementById("eval-modal").classList.add("hidden");
 
-    window.aiGradeSheet = async () => {
+    window.aiGradeSheet = async (btn) => {
       const month = document.getElementById("adm-month").value || currentMonthStr();
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       const paper = document.getElementById("adm-paper").value || "General";
@@ -1000,6 +1128,7 @@
         await setDoc(docRef, { months: { [month]: { ...rec, asg: asgScore, mcq: Number(mcqScore.toFixed(1)), yt: ytScore, long: Number(longScore.toFixed(1)), weight: Number(currentConfig.weight) || 1 } } }, { merge: true });
       }
       await onAdminContextChange();
+      markSubmittedButton(btn, currentLang === "hi" ? "AI चेक पूरा ✓" : "AI Checked ✓");
       showMsg(currentLang === "hi" ? "AI ड्राफ्ट अंक अपडेट हो गए।" : "AI draft scores updated.");
     };
 
@@ -1011,10 +1140,11 @@
       document.getElementById("ed-father").value = s.father || "";
       document.getElementById("ed-roll").value = s.roll || "";
       document.getElementById("ed-dob").value = s.dob || "";
+      resetSubmittedButtons(document.getElementById("edit-stu-modal"));
       document.getElementById("edit-stu-modal").classList.remove("hidden");
     };
     window.closeEditModal = () => document.getElementById("edit-stu-modal").classList.add("hidden");
-    window.saveEditedStudent = async () => {
+    window.saveEditedStudent = async (btn) => {
       const id = document.getElementById("ed-id").value;
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       await updateDoc(doc(db, "batches", bId, "students", id), {
@@ -1023,15 +1153,16 @@
         roll: document.getElementById("ed-roll").value.trim(),
         dob: document.getElementById("ed-dob").value
       });
-      closeEditModal();
+      markSubmittedButton(btn, currentLang === "hi" ? "सेव हो गया ✓" : "Saved ✓");
       await onAdminContextChange();
+      setTimeout(() => closeEditModal(), 350);
       showMsg("Student updated.");
     };
 
     window.deleteStudent = async (id) => {
       if (!confirm("Delete this student?")) return;
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
-      await deleteDoc(doc(db, "batches", bId, "students", id));
+      await deleteStudentWithSubs(bId, id);
       await onAdminContextChange();
       showMsg("Student deleted.");
     };
@@ -1049,7 +1180,7 @@
         wrap.innerHTML = items.map(it => `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded border">
             <span><b>${it.contact}</b> • Batch: ${it.batchId}</span>
-            <button onclick="approvePassReset('${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Reset to 1234</button>
+            <button data-submit-btn onclick="approvePassReset(this,'${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Reset to 1234</button>
           </div>
         `).join("");
       } catch {
@@ -1057,9 +1188,10 @@
       }
     }
 
-    window.approvePassReset = async (reqId, bId, studentId) => {
+    window.approvePassReset = async (btn, reqId, bId, studentId) => {
       await updateDoc(doc(db, "batches", bId, "students", studentId), { password: "1234" });
       await updateDoc(doc(db, "password_requests", reqId), { status: "resolved" });
+      markSubmittedButton(btn, currentLang === "hi" ? "रीसेट हो गया ✓" : "Reset ✓");
       await loadPasswordRequests();
       showMsg("Password reset to 1234.");
     };
@@ -1075,16 +1207,17 @@
       wrap.innerHTML = pending.map(s => `
         <div class="flex items-center justify-between bg-white p-2.5 rounded border">
           <span><b>${s.name}</b> (Roll: ${s.roll || "-"})</span>
-          <button onclick="unlockEdit('${s.id}','${month}')" class="px-3 py-1 rounded bg-amber-600 text-white font-semibold">Unlock Edit</button>
+          <button data-submit-btn onclick="unlockEdit(this,'${s.id}','${month}')" class="px-3 py-1 rounded bg-amber-600 text-white font-semibold">Unlock Edit</button>
         </div>
       `).join("");
     }
 
-    window.unlockEdit = async (studentId, month) => {
+    window.unlockEdit = async (btn, studentId, month) => {
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
       const paper = document.getElementById("adm-paper").value || "General";
       const docRef = doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`);
       await setDoc(docRef, { months: { [month]: { approved: false, editRequested: false } } }, { merge: true });
+      markSubmittedButton(btn, currentLang === "hi" ? "अनलॉक हो गया ✓" : "Unlocked ✓");
       await onAdminContextChange();
       showMsg("Edit unlocked.");
     };
@@ -1118,17 +1251,18 @@
       return null;
     }
 
-    window.studentLoginWithPassword = async () => {
+    window.studentLoginWithPassword = async (btn) => {
       const contact = norm(document.getElementById("s-contact").value);
       const pass = document.getElementById("s-pass").value.trim();
       if (!contact || !pass) return showMsg("Enter email/mobile and password", true);
       const stu = await findStudentAcrossBatches(d => (norm(d.email) === contact || norm(d.mobile) === contact) && String(d.password || "") === pass);
       if (!stu) return showMsg(currentLang === "hi" ? "लॉगिन विवरण गलत है।" : "Invalid credentials.", true);
+      markSubmittedButton(btn, currentLang === "hi" ? "लॉगिन हो गया ✓" : "Logged In ✓");
       currentStudent = stu;
       await openStudentDashboard();
     };
 
-    window.requestStudentPasswordReset = async () => {
+    window.requestStudentPasswordReset = async (btn) => {
       const contact = document.getElementById("s-contact").value.trim();
       if (!contact) return showMsg("Enter email or mobile first", true);
       const stu = await findStudentAcrossBatches(d => norm(d.email) === norm(contact) || norm(d.mobile) === norm(contact));
@@ -1136,16 +1270,18 @@
       await setDoc(doc(db, "password_requests", `${stu.batchId}_${stu.id}`), {
         batchId: stu.batchId, studentId: stu.id, contact, status: "pending", createdAt: new Date().toISOString()
       });
+      markSubmittedButton(btn, currentLang === "hi" ? "रिक्वेस्ट भेजी गई ✓" : "Requested ✓");
       showMsg(currentLang === "hi" ? "पासवर्ड रीसेट रिक्वेस्ट भेज दी गई है।" : "Reset request sent to admin.");
     };
 
-    window.studentLogin = async () => {
+    window.studentLogin = async (btn) => {
       const name = norm(document.getElementById("s-name").value);
       const father = norm(document.getElementById("s-father").value);
       const dob = document.getElementById("s-dob").value;
       if (!name || !father || !dob) return showMsg("Fill Name, Father, and DOB", true);
       const stu = await findStudentAcrossBatches(d => norm(d.name) === name && norm(d.father) === father && String(d.dob || "") === dob);
       if (!stu) return showMsg(currentLang === "hi" ? "रिकॉर्ड नहीं मिला।" : "No matching student record found.", true);
+      markSubmittedButton(btn, currentLang === "hi" ? "खाता खुल गया ✓" : "Opened ✓");
       currentStudent = stu;
       await openStudentDashboard();
     };
@@ -1219,6 +1355,7 @@
 
       const mcqList = cfg.mcqList || [];
       const savedAns = rec.mcqAnswers || {};
+      const alreadySubmitted = Boolean(rec.submittedAt || rec.asgLink || rec.ytLink || rec.longAnswer);
       document.getElementById("stu-task-area").innerHTML = `
         <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
           <h4 class="font-bold text-indigo-950">1. Drive Assignment (25)</h4>
@@ -1249,13 +1386,13 @@
           <textarea id="sub-long" rows="5" ${locked ? "disabled" : ""} class="w-full border rounded px-3 py-2">${rec.longAnswer || ""}</textarea>
         </div>
         <div class="lg:col-span-2 flex flex-wrap gap-2">
-          ${!locked ? `<button onclick="submitStudentWork('${paper}','${month}')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Submit Work</button>`
-            : (rec.approved ? `<button onclick="requestEditWork('${paper}','${month}')" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Request Edit</button>` : "")}
+          ${!locked ? `<button data-submit-btn onclick="submitStudentWork(this,'${paper}','${month}')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ${alreadySubmitted ? "btn-submitted" : ""}">${alreadySubmitted ? (currentLang === "hi" ? "सबमिट हो गया ✓ (अपडेट करें)" : "Submitted ✓ (Update)") : "Submit Work"}</button>`
+            : (rec.approved ? `<button data-submit-btn onclick="requestEditWork(this,'${paper}','${month}')" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold ${rec.editRequested ? "btn-submitted" : ""}">${rec.editRequested ? (currentLang === "hi" ? "रिक्वेस्ट भेजी गई ✓" : "Edit Requested ✓") : "Request Edit"}</button>` : "")}
         </div>
       `;
     }
 
-    window.submitStudentWork = async (paper, month) => {
+    window.submitStudentWork = async (btn, paper, month) => {
       const mcqAnswers = {};
       document.querySelectorAll('input[type="radio"]:checked').forEach(r => {
         const idx = r.name.replace("mcq_", "");
@@ -1271,11 +1408,14 @@
       };
       await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: payload } }, { merge: true });
       await loadStudentMonth();
+      markSubmittedButton(document.querySelector('#stu-task-area [data-submit-btn]') || btn, currentLang === "hi" ? "सबमिट हो गया ✓" : "Submitted ✓");
       showMsg(currentLang === "hi" ? "कार्य सबमिट हो गया।" : "Work submitted.");
     };
 
-    window.requestEditWork = async (paper, month) => {
+    window.requestEditWork = async (btn, paper, month) => {
       await setDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { editRequested: true } } }, { merge: true });
+      await loadStudentMonth();
+      markSubmittedButton(document.querySelector('#stu-task-area [data-submit-btn]') || btn, currentLang === "hi" ? "रिक्वेस्ट भेजी गई ✓" : "Edit Requested ✓");
       showMsg(currentLang === "hi" ? "एडिट रिक्वेस्ट भेज दी गई है।" : "Edit request sent.");
     };
 
@@ -1283,17 +1423,19 @@
       document.getElementById("sp-email").value = currentStudent.email || "";
       document.getElementById("sp-mobile").value = currentStudent.mobile || "";
       document.getElementById("sp-pass").value = "";
+      resetSubmittedButtons(document.getElementById("stu-pass-modal"));
       document.getElementById("stu-pass-modal").classList.remove("hidden");
     };
     window.closeStuPassModal = () => document.getElementById("stu-pass-modal").classList.add("hidden");
-    window.saveStudentPassword = async () => {
+    window.saveStudentPassword = async (btn) => {
       const email = document.getElementById("sp-email").value.trim();
       const mobile = document.getElementById("sp-mobile").value.trim();
       const pass = document.getElementById("sp-pass").value.trim();
       if (pass.length < 4) return showMsg("Password must be at least 4 chars", true);
       await updateDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id), { email, mobile, password: pass });
       currentStudent = { ...currentStudent, email, mobile, password: pass };
-      closeStuPassModal();
+      markSubmittedButton(btn, currentLang === "hi" ? "सेव हो गया ✓" : "Saved ✓");
+      setTimeout(() => closeStuPassModal(), 350);
       showMsg(currentLang === "hi" ? "पासवर्ड अपडेट हो गया।" : "Credentials updated.");
     };
 
