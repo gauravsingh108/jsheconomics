@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEP-2020 CIE Monthly Evaluation Portal | J.S. Hindu P.G. College, Amroha</title>
+  <title>EconCIE Portal | J.S. Hindu P.G. College, Amroha</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .mic-wrap { position: relative; display: flex; align-items: center; width: 100%; }
-    .mic-wrap > input, .mic-wrap > textarea { padding-right: 2.35rem !important; width: 100%; }
+    .mic-wrap > input, .mic-wrap > textarea { padding-right: 2.5rem !important; width: 100%; }
     .inline-mic-btn {
       position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      width: 26px; height: 26px; border-radius: 9999px; display: inline-flex;
+      width: 28px; height: 28px; border-radius: 9999px; display: inline-flex;
       align-items: center; justify-content: center; background: #eef2ff;
-      color: #3730a3; border: 1px solid #c7d2fe; font-size: 13px; cursor: pointer; z-index: 10;
+      color: #4338ca; border: 1px solid #c7d2fe; font-size: 13px; cursor: pointer; z-index: 10;
+      transition: all 0.2s ease;
     }
     .mic-wrap.is-textarea .inline-mic-btn { top: 8px; transform: none; }
     .inline-mic-btn:hover { background: #4338ca; color: #fff; }
@@ -25,106 +28,160 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <header class="bg-indigo-950 text-white shadow">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3">
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold">J.S. Hindu P.G. College, Amroha</h1>
-        <p class="text-xs text-indigo-200" data-i18n="subtitle">Department of Economics | Monthly Time-Bound CIE Evaluation Portal</p>
+  <!-- Top Navigation -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('landing')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          ₹
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">EconCIE Portal</h1>
+          <p class="text-[11px] font-medium text-slate-500">J.S. Hindu P.G. College, Amroha • Department of Economics</p>
+        </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button onclick="toggleLanguage()" class="px-3 py-2 rounded-lg bg-indigo-800 hover:bg-indigo-700 border border-indigo-400 font-semibold">🌐 English / हिंदी</button>
-        <button onclick="showSection('student-login')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-semibold" data-i18n="studentPanel">विद्यार्थी पैनल</button>
-        <button onclick="showSection('admin-login')" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold" data-i18n="adminPanel">शिक्षक / एडमिन</button>
+        <button onclick="toggleLanguage()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">🌐 English / हिंदी</button>
+        <button onclick="showSection('student-login')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition" data-i18n="studentPanel">विद्यार्थी पैनल</button>
+        <button onclick="showSection('admin-login')" class="px-4 py-2 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-white font-semibold shadow-sm transition" data-i18n="adminPanel">शिक्षक / एडमिन</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <div id="status-msg" class="hidden p-3.5 rounded-lg text-sm font-medium border"></div>
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <div id="status-msg" class="hidden p-3.5 rounded-xl text-sm font-medium border shadow-sm"></div>
 
-    <section id="student-login" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow border space-y-4">
-      <h2 class="text-lg font-bold text-indigo-950" data-i18n="stuLoginTitle">विद्यार्थी लॉगिन</h2>
-      <div class="flex rounded-lg overflow-hidden border text-xs font-semibold">
-        <button id="tab-cred" onclick="switchStuLoginTab('cred')" class="flex-1 py-2 bg-emerald-600 text-white" data-i18n="tabCred">ईमेल / मोबाइल + पासवर्ड</button>
-        <button id="tab-dob" onclick="switchStuLoginTab('dob')" class="flex-1 py-2 bg-slate-100 text-slate-700" data-i18n="tabDob">नाम + पिता + DOB</button>
+    <!-- Fresh Launch Landing Page -->
+    <section id="landing" class="space-y-8 py-4">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-900 text-white p-8 sm:p-12 shadow-xl">
+        <div class="max-w-3xl space-y-5 relative z-10">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold tracking-wide">
+            🚀 NEP-2020 Monthly CIE Evaluation • Live
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight" data-i18n="heroTitle">
+            अर्थशास्त्र विभाग का डिजिटल सतत आंतरिक मूल्यांकन पोर्टल
+          </h2>
+          <p class="text-sm sm:text-base text-indigo-100 leading-relaxed" data-i18n="heroSub">
+            असाइनमेंट, MCQ क्विज़, दीर्घ उत्तरीय प्रश्न और यूट्यूब प्रस्तुति—सभी का एक ही स्थान पर समयबद्ध मूल्यांकन, स्वचालित वेटेज गणना और पारदर्शी परिणाम।
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="showSection('student-login')" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition" data-i18n="startStudentBtn">
+              विद्यार्थी लॉगिन करें →
+            </button>
+            <button onclick="showSection('admin-login')" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition" data-i18n="startAdminBtn">
+              शिक्षक / एडमिन पैनल खोलें
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg font-bold">📚</div>
+          <h3 class="font-bold text-slate-900" data-i18n="feat1Title">NEP-2020 सेमेस्टर सिलेबस</h3>
+          <p class="text-xs text-slate-600 leading-relaxed" data-i18n="feat1Desc">B.A. (Sem 1–6) और M.A. (Sem 1–4) के सभी पेपर अलग-अलग और पूरी तरह व्यवस्थित।</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg font-bold">⏱️</div>
+          <h3 class="font-bold text-slate-900" data-i18n="feat2Title">मासिक वेटेड मूल्यांकन</h3>
+          <p class="text-xs text-slate-600 leading-relaxed" data-i18n="feat2Desc">हर महीने के 4 सेक्शन (ASG, MCQ, Long, YouTube) से स्वतः Final CIE (/25 या /30) की गणना।</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-lg font-bold">🎤</div>
+          <h3 class="font-bold text-slate-900" data-i18n="feat3Title">हिंदी व अंग्रेज़ी वॉइस टाइपिंग</h3>
+          <p class="text-xs text-slate-600 leading-relaxed" data-i18n="feat3Desc">हर इनपुट बॉक्स में इन-बिल्ट माइक सुविधा से शिक्षक और विद्यार्थी सीधे बोलकर लिख सकते हैं।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Login -->
+    <section id="student-login" class="hidden max-w-md mx-auto bg-white p-7 rounded-2xl shadow-lg border border-slate-200 space-y-5 mt-4">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl font-extrabold text-slate-900" data-i18n="stuLoginTitle">विद्यार्थी लॉगिन</h2>
+        <p class="text-xs text-slate-500">J.S. Hindu P.G. College • Economics CIE</p>
+      </div>
+      <div class="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+        <button id="tab-cred" onclick="switchStuLoginTab('cred')" class="flex-1 py-2 rounded-lg bg-white text-emerald-700 shadow-sm" data-i18n="tabCred">ईमेल / मोबाइल + पासवर्ड</button>
+        <button id="tab-dob" onclick="switchStuLoginTab('dob')" class="flex-1 py-2 rounded-lg text-slate-600" data-i18n="tabDob">नाम + पिता + DOB</button>
       </div>
       <div id="stu-login-cred" class="space-y-3">
-        <input id="s-contact" type="text" placeholder="ईमेल आईडी या मोबाइल नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <input id="s-pass" type="password" placeholder="पासवर्ड" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <button data-submit-btn onclick="studentLoginWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="loginBtn">लॉगिन करें</button>
+        <input id="s-contact" type="text" placeholder="ईमेल आईडी या मोबाइल नंबर" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+        <input id="s-pass" type="password" placeholder="पासवर्ड" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+        <button data-submit-btn onclick="studentLoginWithPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold shadow-sm transition" data-i18n="loginBtn">लॉगिन करें</button>
         <button data-submit-btn onclick="requestStudentPasswordReset(this)" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotPass">पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें</button>
       </div>
       <div id="stu-login-dob" class="hidden space-y-3">
         <p class="text-xs text-slate-500" data-i18n="firstTimeHint">पहली बार लॉगिन करने के लिए नाम, पिता का नाम और जन्मतिथि डालें।</p>
-        <input id="s-name" type="text" placeholder="विद्यार्थी का नाम / Student Name" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <input id="s-father" type="text" placeholder="पिता का नाम / Father's Name" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="s-name" type="text" placeholder="विद्यार्थी का नाम / Student Name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="s-father" type="text" placeholder="पिता का नाम / Father's Name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
         <div>
-          <label class="block text-[11px] text-slate-500 mb-1" data-i18n="dobLabel">जन्मतिथि (Date of Birth)</label>
-          <input id="s-dob" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1" data-i18n="dobLabel">जन्मतिथि (Date of Birth)</label>
+          <input id="s-dob" type="date" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
-        <button data-submit-btn onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold" data-i18n="openAccount">खाता खोलें</button>
+        <button data-submit-btn onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold shadow-sm transition" data-i18n="openAccount">खाता खोलें</button>
       </div>
     </section>
 
+    <!-- Student Dashboard -->
     <section id="student-dashboard" class="hidden space-y-5">
-      <div class="bg-white p-5 rounded-xl shadow border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 id="stu-heading" class="text-xl font-bold text-indigo-950"></h2>
-          <p id="stu-meta" class="text-xs text-slate-600"></p>
+          <h2 id="stu-heading" class="text-xl font-extrabold text-slate-900"></h2>
+          <p id="stu-meta" class="text-xs font-medium text-slate-500 mt-0.5"></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-lg text-right">
-            <p class="text-[10px] text-indigo-700 font-bold" data-i18n="weightedAvgLabel">मासिक वेटेड एवरेज (अप्रूव्ड)</p>
+          <div class="bg-indigo-50 border border-indigo-200 px-3.5 py-1.5 rounded-xl text-right">
+            <p class="text-[10px] text-indigo-700 font-bold uppercase tracking-wide" data-i18n="weightedAvgLabel">मासिक वेटेड एवरेज (अप्रूव्ड)</p>
             <p id="stu-weighted-avg" class="text-base font-extrabold text-indigo-950">0.00 / 100</p>
           </div>
-          <div class="bg-emerald-50 border border-emerald-300 px-3 py-1.5 rounded-lg text-right">
-            <p id="stu-final-label" class="text-[10px] text-emerald-800 font-bold">फाइनल सेमेस्टर अंक</p>
+          <div class="bg-emerald-50 border border-emerald-300 px-3.5 py-1.5 rounded-xl text-right">
+            <p id="stu-final-label" class="text-[10px] text-emerald-800 font-bold uppercase tracking-wide">फाइनल सेमेस्टर अंक</p>
             <p id="stu-final-score" class="text-lg font-extrabold text-emerald-900">0.00 / 25</p>
           </div>
-          <button onclick="refreshStudentPortal(this)" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-semibold" data-i18n="refreshBtn">↻ नए प्रश्न रिफ्रेश करें</button>
-          <button onclick="openStuPassModal()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold" data-i18n="setPassBtn">पासवर्ड सेट/बदलें</button>
-          <button onclick="logout()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-semibold" data-i18n="logoutBtn">लॉगआउट</button>
+          <button onclick="refreshStudentPortal(this)" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-semibold transition" data-i18n="refreshBtn">↻ रिफ्रेश करें</button>
+          <button onclick="openStuPassModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition" data-i18n="setPassBtn">पासवर्ड सेट/बदलें</button>
+          <button onclick="logout()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-semibold transition" data-i18n="logoutBtn">लॉगआउट</button>
         </div>
       </div>
 
-      <div class="bg-white p-4 rounded-xl shadow border flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
             <label class="font-bold text-slate-700" data-i18n="lblPaper">पेपर चुनें:</label>
-            <select id="stu-paper-sel" onchange="onStudentMonthChange()" class="border border-indigo-300 rounded-lg px-3 py-1.5 bg-indigo-50 font-semibold"></select>
+            <select id="stu-paper-sel" onchange="onStudentMonthChange()" class="border border-indigo-300 rounded-xl px-3 py-2 bg-indigo-50 font-semibold text-indigo-950"></select>
           </div>
           <div class="flex items-center gap-2">
             <label class="font-bold text-slate-700" data-i18n="selectMonth">महीना चुनें:</label>
-            <input id="stu-month-sel" type="month" onchange="onStudentMonthChange()" class="border rounded-lg px-3 py-1.5" />
+            <input id="stu-month-sel" type="month" onchange="onStudentMonthChange()" class="border border-slate-300 rounded-xl px-3 py-2" />
           </div>
         </div>
-        <div id="stu-timebound-banner" class="font-semibold text-indigo-800"></div>
+        <div id="stu-timebound-banner" class="font-bold text-indigo-800"></div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-        <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">Assignment (/25)</p><p id="sm-asg" class="text-2xl font-bold text-indigo-700">-</p></div>
-        <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">MCQ (/25)</p><p id="sm-mcq" class="text-2xl font-bold text-emerald-600">-</p></div>
-        <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">Long Answer (/25)</p><p id="sm-long" class="text-2xl font-bold text-purple-700">-</p></div>
-        <div class="bg-white p-3.5 rounded-xl border"><p class="text-xs text-slate-500">YouTube (/25)</p><p id="sm-yt" class="text-2xl font-bold text-rose-600">-</p></div>
-        <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200"><p class="text-xs text-indigo-800 font-semibold" data-i18n="monthlyTotal">मासिक कुल (/100)</p><p id="sm-tot" class="text-2xl font-bold text-indigo-950">-</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs font-medium text-slate-500">Assignment (/25)</p><p id="sm-asg" class="text-2xl font-extrabold text-indigo-700 mt-1">-</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs font-medium text-slate-500">MCQ (/25)</p><p id="sm-mcq" class="text-2xl font-extrabold text-emerald-600 mt-1">-</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs font-medium text-slate-500">Long Answer (/25)</p><p id="sm-long" class="text-2xl font-extrabold text-purple-700 mt-1">-</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs font-medium text-slate-500">YouTube (/25)</p><p id="sm-yt" class="text-2xl font-extrabold text-rose-600 mt-1">-</p></div>
+        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 shadow-sm"><p class="text-xs text-indigo-800 font-bold" data-i18n="monthlyTotal">मासिक कुल (/100)</p><p id="sm-tot" class="text-2xl font-extrabold text-indigo-950 mt-1">-</p></div>
       </div>
 
       <div id="stu-task-area" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
 
-      <div class="bg-white p-5 rounded-xl shadow border overflow-x-auto space-y-2">
-        <h3 class="font-bold text-sm text-indigo-950" data-i18n="monthlyProgress">मासिक प्रगति (केवल शिक्षक द्वारा स्वीकृत अंक)</h3>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto space-y-3">
+        <h3 class="font-bold text-sm text-slate-900" data-i18n="monthlyProgress">मासिक प्रगति (केवल शिक्षक द्वारा स्वीकृत अंक)</h3>
         <table class="w-full text-xs text-left border-collapse">
           <thead>
-            <tr class="bg-slate-100 border-b">
-              <th class="p-2" data-i18n="thMonth">महीना</th>
-              <th class="p-2">ASG (/25)</th>
-              <th class="p-2">MCQ (/25)</th>
-              <th class="p-2">LONG (/25)</th>
-              <th class="p-2">YT (/25)</th>
-              <th class="p-2" data-i18n="thTotal">कुल (/100)</th>
-              <th class="p-2" data-i18n="thStatus">स्थिति</th>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="p-2.5" data-i18n="thMonth">महीना</th>
+              <th class="p-2.5">ASG (/25)</th>
+              <th class="p-2.5">MCQ (/25)</th>
+              <th class="p-2.5">LONG (/25)</th>
+              <th class="p-2.5">YT (/25)</th>
+              <th class="p-2.5" data-i18n="thTotal">कुल (/100)</th>
+              <th class="p-2.5" data-i18n="thStatus">स्थिति</th>
             </tr>
           </thead>
           <tbody id="stu-history-tbody"></tbody>
@@ -132,97 +189,99 @@
       </div>
     </section>
 
-    <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-6 rounded-xl shadow border space-y-3">
-      <h2 class="text-lg font-bold text-indigo-950" data-i18n="adminLoginTitle">शिक्षक / एडमिन लॉगिन</h2>
-      <input id="admin-pin" type="password" placeholder="PIN (डिफ़ॉल्ट / Default: 1234)" class="w-full border rounded-lg px-3 py-2 text-sm" />
-      <button data-submit-btn onclick="adminLogin(this)" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 py-2.5 rounded-lg text-sm font-semibold" data-i18n="openPanelBtn">पैनल खोलें</button>
+    <!-- Admin Login -->
+    <section id="admin-login" class="hidden max-w-sm mx-auto bg-white p-7 rounded-2xl shadow-lg border border-slate-200 space-y-4 mt-4">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl font-extrabold text-slate-900" data-i18n="adminLoginTitle">शिक्षक / एडमिन लॉगिन</h2>
+        <p class="text-xs text-slate-500">Faculty Administration Panel</p>
+      </div>
+      <input id="admin-pin" type="password" placeholder="PIN (डिफ़ॉल्ट / Default: 1234)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+      <button data-submit-btn onclick="adminLogin(this)" class="w-full bg-indigo-950 hover:bg-indigo-900 text-white py-2.5 rounded-xl text-sm font-bold shadow-sm transition" data-i18n="openPanelBtn">पैनल खोलें</button>
       <button data-submit-btn onclick="recoverAdminPinByEmail(this)" class="w-full text-xs text-indigo-700 hover:underline font-semibold" data-i18n="forgotAdminPin">एडमिन पासवर्ड भूल गए? ईमेल पर पाएं</button>
     </section>
 
+    <!-- Admin Dashboard -->
     <section id="admin-dashboard" class="hidden space-y-6">
-      <div class="bg-white p-5 rounded-xl shadow border space-y-4">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
-            <h2 class="text-xl font-bold text-indigo-950" data-i18n="adminDashTitle">शिक्षक नियंत्रण व अप्रूवल पैनल</h2>
-            <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold"></p>
+            <h2 class="text-xl font-extrabold text-slate-900" data-i18n="adminDashTitle">शिक्षक नियंत्रण व अप्रूवल पैनल</h2>
+            <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold" data-i18n="adminSettingsBtn">एडमिन सेटिंग (PIN/ईमेल)</button>
-            <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">CSV Export (Final CIE)</button>
-            <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold" data-i18n="logoutBtn">लॉगआउट</button>
+            <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" data-i18n="adminSettingsBtn">एडमिन सेटिंग (PIN/ईमेल)</button>
+            <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">CSV Export (Final CIE)</button>
+            <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition" data-i18n="logoutBtn">लॉगआउट</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm pt-2 border-t">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm pt-3 border-t border-slate-100">
           <div>
-            <label class="block text-xs font-bold mb-1" data-i18n="lblSession">1. सेशन (Year)</label>
-            <select id="adm-session" onchange="onBatchChange()" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblSession">1. सेशन (Year)</label>
+            <select id="adm-session" onchange="onBatchChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" data-i18n="lblCourse">2. कोर्स</label>
-            <select id="adm-course" onchange="onBatchChange()" class="w-full border rounded-lg px-3 py-2 bg-white">
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblCourse">2. कोर्स</label>
+            <select id="adm-course" onchange="onBatchChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
               <option value="BA">BA (Final /25)</option>
               <option value="MA">MA (Final /30)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" data-i18n="lblSem">3. सेमेस्टर</label>
-            <select id="adm-sem" onchange="onBatchChange()" class="w-full border rounded-lg px-3 py-2 bg-white">
-              <option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option>
-              <option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblSem">3. सेमेस्टर</label>
+            <select id="adm-sem" onchange="onBatchChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" data-i18n="lblPaper">4. पेपर</label>
-            <select id="adm-paper" onchange="onAdminContextChange()" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblPaper">4. पेपर</label>
+            <select id="adm-paper" onchange="onAdminContextChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
           </div>
           <div>
             <label class="block text-xs font-bold mb-1 text-indigo-800" data-i18n="lblMonth">5. महीना (Month)</label>
-            <input id="adm-month" type="month" onchange="onAdminContextChange()" class="w-full border border-indigo-300 rounded-lg px-3 py-2 bg-indigo-50 font-semibold" />
+            <input id="adm-month" type="month" onchange="onAdminContextChange()" class="w-full border border-indigo-300 rounded-xl px-3 py-2 bg-indigo-50 font-semibold" />
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t text-xs">
+        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 text-xs">
           <span class="font-bold text-slate-600" data-i18n="addPaperHint">इस सेमेस्टर में नया पेपर जोड़ें:</span>
-          <div class="w-64"><input id="new-paper-name" type="text" placeholder="जैसे: Rural Economics (Elective)" class="border rounded-lg px-3 py-1.5 w-full" /></div>
-          <button data-submit-btn onclick="addCustomPaper(this)" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold" data-i18n="addPaperBtn">+ नया पेपर जोड़ें</button>
+          <div class="w-64"><input id="new-paper-name" type="text" placeholder="जैसे: Rural Economics (Elective)" class="border border-slate-300 rounded-xl px-3 py-1.5 w-full" /></div>
+          <button data-submit-btn onclick="addCustomPaper(this)" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-1.5 rounded-xl font-semibold" data-i18n="addPaperBtn">+ नया पेपर जोड़ें</button>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow border space-y-4 text-xs">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4 text-xs">
         <div>
-          <h3 class="font-bold text-sm text-indigo-950" data-i18n="setupTitle">6. चारों परीक्षा सेक्शन एक साथ सेट करें (हर बॉक्स में 🎤 माइक उपलब्ध)</h3>
-          <p class="text-slate-500" data-i18n="setupSub">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर तुरंत लाइव हो जाएगा।</p>
+          <h3 class="font-bold text-sm text-slate-900" data-i18n="setupTitle">6. चारों परीक्षा सेक्शन एक साथ सेट करें (हर बॉक्स में 🎤 माइक उपलब्ध)</h3>
+          <p class="text-slate-500 mt-0.5" data-i18n="setupSub">जिस सेक्शन का टॉपिक/प्रश्न डालेंगे वह विद्यार्थियों के डैशबोर्ड पर तुरंत लाइव हो जाएगा।</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-amber-50 p-3 rounded-lg border border-amber-200">
-          <div><label class="block font-bold text-amber-900 mb-1" data-i18n="lblStart">सबमिशन प्रारंभ तिथि</label><input id="cfg-start" type="datetime-local" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
-          <div><label class="block font-bold text-red-800 mb-1" data-i18n="lblDeadline">अंतिम तिथि (Deadline)</label><input id="cfg-deadline" type="datetime-local" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
-          <div><label class="block font-bold text-emerald-900 mb-1" data-i18n="lblCheckDate">चेकिंग की अंतिम तिथि</label><input id="cfg-checkdate" type="date" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
-          <div><label class="block font-bold text-indigo-900 mb-1" data-i18n="lblWeight">महीने का वेटेज (Weight)</label><input id="cfg-weight" type="number" min="0.1" step="0.1" value="1" class="w-full border rounded px-2 py-1.5 bg-white" /></div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-amber-50 p-3.5 rounded-xl border border-amber-200">
+          <div><label class="block font-bold text-amber-900 mb-1" data-i18n="lblStart">सबमिशन प्रारंभ तिथि</label><input id="cfg-start" type="datetime-local" class="w-full border rounded-lg px-2 py-1.5 bg-white" /></div>
+          <div><label class="block font-bold text-red-800 mb-1" data-i18n="lblDeadline">अंतिम तिथि (Deadline)</label><input id="cfg-deadline" type="datetime-local" class="w-full border rounded-lg px-2 py-1.5 bg-white" /></div>
+          <div><label class="block font-bold text-emerald-900 mb-1" data-i18n="lblCheckDate">चेकिंग की अंतिम तिथि</label><input id="cfg-checkdate" type="date" class="w-full border rounded-lg px-2 py-1.5 bg-white" /></div>
+          <div><label class="block font-bold text-indigo-900 mb-1" data-i18n="lblWeight">महीने का वेटेज (Weight)</label><input id="cfg-weight" type="number" min="0.1" step="0.1" value="1" class="w-full border rounded-lg px-2 py-1.5 bg-white" /></div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="border rounded-lg p-3 bg-indigo-50/40 space-y-1.5"><label class="font-bold text-indigo-900" data-i18n="lblAsgSec">1. Drive Assignment टॉपिक व निर्देश (25 अंक)</label><textarea id="cfg-asg" rows="2" class="w-full border rounded px-3 py-2 bg-white"></textarea></div>
-          <div class="border rounded-lg p-3 bg-rose-50/40 space-y-1.5"><label class="font-bold text-rose-900" data-i18n="lblYtSec">2. YouTube Video विषय व निर्देश (25 अंक)</label><textarea id="cfg-yt" rows="2" class="w-full border rounded px-3 py-2 bg-white"></textarea></div>
-          <div class="border rounded-lg p-3 bg-emerald-50/40 space-y-1.5">
-            <div class="flex justify-between items-center gap-2"><label class="font-bold text-emerald-900" data-i18n="lblMcqSec">3. MCQ प्रश्न पत्र (हर लाइन 1 प्रश्न)</label><span id="mcq-live-count" class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">0 प्रश्न</span></div>
-            <textarea id="cfg-mcq" rows="4" placeholder="प्रश्न | विकल्पA,विकल्पB,विकल्पC,विकल्पD | 0" class="w-full border rounded p-2 bg-white"></textarea>
+          <div class="border border-indigo-200 rounded-xl p-3.5 bg-indigo-50/40 space-y-1.5"><label class="font-bold text-indigo-900" data-i18n="lblAsgSec">1. Drive Assignment टॉपिक व निर्देश (25 अंक)</label><textarea id="cfg-asg" rows="2" class="w-full border border-indigo-200 rounded-lg px-3 py-2 bg-white"></textarea></div>
+          <div class="border border-rose-200 rounded-xl p-3.5 bg-rose-50/40 space-y-1.5"><label class="font-bold text-rose-900" data-i18n="lblYtSec">2. YouTube Video विषय व निर्देश (25 अंक)</label><textarea id="cfg-yt" rows="2" class="w-full border border-rose-200 rounded-lg px-3 py-2 bg-white"></textarea></div>
+          <div class="border border-emerald-200 rounded-xl p-3.5 bg-emerald-50/40 space-y-1.5">
+            <div class="flex justify-between items-center gap-2"><label class="font-bold text-emerald-900" data-i18n="lblMcqSec">3. MCQ प्रश्न पत्र (हर लाइन 1 प्रश्न)</label><span id="mcq-live-count" class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">0 प्रश्न</span></div>
+            <textarea id="cfg-mcq" rows="4" placeholder="प्रश्न | विकल्पA,विकल्पB,विकल्पC,विकल्पD | 0" class="w-full border border-emerald-200 rounded-lg p-2 bg-white"></textarea>
           </div>
-          <div class="border rounded-lg p-3 bg-purple-50/40 space-y-1.5"><label class="font-bold text-purple-900" data-i18n="lblLongSec">4. Long Answer प्रश्न पत्र (25 अंक)</label><textarea id="cfg-long" rows="4" class="w-full border rounded p-2 bg-white"></textarea></div>
+          <div class="border border-purple-200 rounded-xl p-3.5 bg-purple-50/40 space-y-1.5"><label class="font-bold text-purple-900" data-i18n="lblLongSec">4. Long Answer प्रश्न पत्र (25 अंक)</label><textarea id="cfg-long" rows="4" class="w-full border border-purple-200 rounded-lg p-2 bg-white"></textarea></div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <button id="publish-cfg-btn" data-submit-btn onclick="saveConfig(this)" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-lg font-semibold" data-i18n="publishBtn">चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें</button>
+          <button id="publish-cfg-btn" data-submit-btn onclick="saveConfig(this)" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 rounded-xl font-bold shadow-sm transition" data-i18n="publishBtn">चारों सेक्शन और टाइम-बाउंड सेटिंग सेव व पब्लिश करें</button>
           <span id="publish-status-detail" class="text-xs font-semibold text-slate-600"></span>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
-        <div class="bg-white p-5 rounded-xl shadow border space-y-3">
-          <h3 class="font-bold text-sm text-indigo-950" data-i18n="addStuTitle">विद्यार्थी मैन्युअल जोड़ें / Excel अपलोड करें</h3>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900" data-i18n="addStuTitle">विद्यार्थी मैन्युअल जोड़ें / Excel अपलोड करें</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="u-name" placeholder="नाम / Name *" class="border rounded px-2.5 py-2" />
-            <input id="u-father" placeholder="पिता का नाम / Father *" class="border rounded px-2.5 py-2" />
-            <input id="u-dob" type="date" class="border rounded px-2.5 py-2" />
-            <input id="u-roll" placeholder="रोल नंबर / Roll (optional)" class="border rounded px-2.5 py-2" />
+            <input id="u-name" placeholder="नाम / Name *" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+            <input id="u-father" placeholder="पिता का नाम / Father *" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+            <input id="u-dob" type="date" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+            <input id="u-roll" placeholder="रोल नंबर / Roll (optional)" class="border border-slate-300 rounded-lg px-2.5 py-2" />
           </div>
           <div class="flex flex-wrap gap-2 items-center">
             <button data-submit-btn onclick="addStudent(this)" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-semibold" data-i18n="addBtn">+ जोड़ें</button>
@@ -230,7 +289,7 @@
             <button data-submit-btn onclick="importRoster(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-semibold" data-i18n="importBtn">CSV/Excel इम्पोर्ट</button>
           </div>
         </div>
-        <div class="bg-indigo-50 p-5 rounded-xl border border-indigo-200 space-y-3">
+        <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-200 space-y-3">
           <h3 class="font-bold text-sm text-indigo-950" data-i18n="rollMatchTitle">Roll Numbers का ऑटो-मैच (Similarity)</h3>
           <p class="text-slate-600">CSV/Excel: <code>Name, Father, DOB, Roll</code></p>
           <div class="flex flex-wrap gap-2 items-center">
@@ -240,40 +299,42 @@
         </div>
       </div>
 
-      <div class="bg-sky-50 p-4 rounded-xl border border-sky-300 space-y-2">
-        <h3 class="font-bold text-sm text-sky-950" data-i18n="passReqTitle">विद्यार्थियों की पासवर्ड रीसेट रिक्वेस्ट</h3>
-        <div id="pass-requests-list" class="space-y-2 text-xs"><p class="text-sky-800 italic">अभी कोई पेंडिंग पासवर्ड रिक्वेस्ट नहीं है।</p></div>
-      </div>
-      <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 space-y-2">
-        <h3 class="font-bold text-sm text-amber-950" data-i18n="editReqTitle">विद्यार्थियों से प्राप्त एडिट रिक्वेस्ट</h3>
-        <div id="edit-requests-list" class="space-y-2 text-xs"><p class="text-amber-800 italic">इस महीने के लिए अभी कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 space-y-2">
+          <h3 class="font-bold text-sm text-sky-950" data-i18n="passReqTitle">विद्यार्थियों की पासवर्ड रीसेट रिक्वेस्ट</h3>
+          <div id="pass-requests-list" class="space-y-2 text-xs"><p class="text-sky-800 italic">अभी कोई पेंडिंग पासवर्ड रिक्वेस्ट नहीं है।</p></div>
+        </div>
+        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-2">
+          <h3 class="font-bold text-sm text-amber-950" data-i18n="editReqTitle">विद्यार्थियों से प्राप्त एडिट रिक्वेस्ट</h3>
+          <div id="edit-requests-list" class="space-y-2 text-xs"><p class="text-amber-800 italic">इस महीने के लिए अभी कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p></div>
+        </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl shadow border overflow-x-auto space-y-3">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto space-y-3">
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="font-bold text-sm text-indigo-950"><span data-i18n="evalSheetTitle">मूल्यांकन व अप्रूवल शीट</span> (<span id="tbl-month-lbl"></span>)</h3>
+            <h3 class="font-bold text-sm text-slate-900"><span data-i18n="evalSheetTitle">मूल्यांकन व अप्रूवल शीट</span> (<span id="tbl-month-lbl"></span>)</h3>
             <span id="dup-summary-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button data-submit-btn onclick="removeDuplicateStudents(this)" class="bg-orange-600 hover:bg-orange-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold" data-i18n="delDupBtn">डुप्लिकेट एक साथ डिलीट करें</button>
-            <button data-submit-btn onclick="deleteAllStudentsInBatch(this)" class="bg-rose-700 hover:bg-rose-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold" data-i18n="delAllBtn">सारा डिटेल एक साथ डिलीट करें</button>
-            <button data-submit-btn onclick="aiGradeSheet(this)" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold" data-i18n="aiGradeBtn">सभी का AI ड्राफ्ट चेक करें</button>
+            <button data-submit-btn onclick="removeDuplicateStudents(this)" class="bg-orange-600 hover:bg-orange-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold" data-i18n="delDupBtn">डुप्लिकेट एक साथ डिलीट करें</button>
+            <button data-submit-btn onclick="deleteAllStudentsInBatch(this)" class="bg-rose-700 hover:bg-rose-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold" data-i18n="delAllBtn">सारा डिटेल एक साथ डिलीट करें</button>
+            <button data-submit-btn onclick="aiGradeSheet(this)" class="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold" data-i18n="aiGradeBtn">सभी का AI ड्राफ्ट चेक करें</button>
           </div>
         </div>
         <table class="w-full text-xs text-left border-collapse">
           <thead>
-            <tr class="bg-slate-100 border-b">
-              <th class="p-2">Roll / नाम / पिता / DOB</th>
-              <th class="p-2">अपलोडेड कार्य</th>
-              <th class="p-2">ASG (/25)</th>
-              <th class="p-2">MCQ (/25)</th>
-              <th class="p-2">LONG (/25)</th>
-              <th class="p-2">YT (/25)</th>
-              <th class="p-2" data-i18n="thStatus">स्थिति</th>
-              <th class="p-2 bg-indigo-50 text-indigo-900">Weighted Avg</th>
-              <th id="th-final-cie" class="p-2 bg-emerald-50 text-emerald-900">Final CIE</th>
-              <th class="p-2">Action</th>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="p-2.5">Roll / नाम / पिता / DOB</th>
+              <th class="p-2.5">अपलोडेड कार्य</th>
+              <th class="p-2.5">ASG (/25)</th>
+              <th class="p-2.5">MCQ (/25)</th>
+              <th class="p-2.5">LONG (/25)</th>
+              <th class="p-2.5">YT (/25)</th>
+              <th class="p-2.5" data-i18n="thStatus">स्थिति</th>
+              <th class="p-2.5 bg-indigo-50 text-indigo-900">Weighted Avg</th>
+              <th id="th-final-cie" class="p-2.5 bg-emerald-50 text-emerald-900">Final CIE</th>
+              <th class="p-2.5">Action</th>
             </tr>
           </thead>
           <tbody id="sheet-tbody"></tbody>
@@ -282,7 +343,15 @@
     </section>
   </main>
 
-  <div id="eval-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-3 sm:p-6 z-50">
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+      <span>© 2026 Department of Economics, J.S. Hindu P.G. College, Amroha</span>
+      <span>NEP-2020 Monthly CIE Evaluation Portal • v1.0</span>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <div id="eval-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between gap-3">
         <div><h3 id="eval-stu-title" class="text-base sm:text-lg font-bold">विद्यार्थी मूल्यांकन</h3><p id="eval-stu-sub" class="text-xs text-indigo-200"></p></div>
@@ -305,43 +374,43 @@
   </div>
 
   <div id="edit-stu-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Edit Student / विद्यार्थी एडिट करें</h3>
       <input id="ed-id" type="hidden" />
-      <div><label class="block text-xs font-semibold text-slate-600 mb-1">नाम / Name</label><input id="ed-name" type="text" class="w-full border rounded-lg px-3 py-2" /></div>
-      <div><label class="block text-xs font-semibold text-slate-600 mb-1">पिता का नाम / Father</label><input id="ed-father" type="text" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="block text-xs font-semibold text-slate-600 mb-1">नाम / Name</label><input id="ed-name" type="text" class="w-full border rounded-xl px-3 py-2" /></div>
+      <div><label class="block text-xs font-semibold text-slate-600 mb-1">पिता का नाम / Father</label><input id="ed-father" type="text" class="w-full border rounded-xl px-3 py-2" /></div>
       <div class="grid grid-cols-2 gap-2">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">रोल नंबर / Roll</label><input id="ed-roll" type="text" class="w-full border rounded-lg px-3 py-2" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">DOB</label><input id="ed-dob" type="date" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">रोल नंबर / Roll</label><input id="ed-roll" type="text" class="w-full border rounded-xl px-3 py-2" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">DOB</label><input id="ed-dob" type="date" class="w-full border rounded-xl px-3 py-2" /></div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold">Cancel</button>
-        <button data-submit-btn onclick="saveEditedStudent()" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">Save</button>
+        <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-semibold">Cancel</button>
+        <button data-submit-btn onclick="saveEditedStudent()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
 
   <div id="stu-pass-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Set Email, Mobile & Password</h3>
-      <input id="sp-email" type="email" placeholder="Email ID (optional)" class="w-full border rounded-lg px-3 py-2" />
-      <input id="sp-mobile" type="tel" placeholder="Mobile Number (optional)" class="w-full border rounded-lg px-3 py-2" />
-      <input id="sp-pass" type="password" placeholder="New Password (min 4 chars)" class="w-full border rounded-lg px-3 py-2" />
+      <input id="sp-email" type="email" placeholder="Email ID (optional)" class="w-full border rounded-xl px-3 py-2" />
+      <input id="sp-mobile" type="tel" placeholder="Mobile Number (optional)" class="w-full border rounded-xl px-3 py-2" />
+      <input id="sp-pass" type="password" placeholder="New Password (min 4 chars)" class="w-full border rounded-xl px-3 py-2" />
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeStuPassModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-xs font-semibold">Cancel</button>
-        <button data-submit-btn onclick="saveStudentPassword()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Save</button>
+        <button onclick="closeStuPassModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-semibold">Cancel</button>
+        <button data-submit-btn onclick="saveStudentPassword()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
 
   <div id="adm-set-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-3 text-sm">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Admin PIN & Recovery Email</h3>
-      <div><label class="block text-xs font-semibold text-slate-600 mb-1">New Admin PIN / Password</label><input id="adm-new-pin" type="text" class="w-full border rounded-lg px-3 py-2" /></div>
-      <div><label class="block text-xs font-semibold text-slate-600 mb-1">Recovery Email ID</label><input id="adm-rec-email" type="email" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="block text-xs font-semibold text-slate-600 mb-1">New Admin PIN / Password</label><input id="adm-new-pin" type="text" class="w-full border rounded-xl px-3 py-2" /></div>
+      <div><label class="block text-xs font-semibold text-slate-600 mb-1">Recovery Email ID</label><input id="adm-rec-email" type="email" class="w-full border rounded-xl px-3 py-2" /></div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeAdminSettingsModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-xs font-semibold">Cancel</button>
-        <button data-submit-btn onclick="saveAdminSettings(this)" class="px-4 py-2 rounded-lg bg-indigo-700 text-white text-xs font-semibold">Save</button>
+        <button onclick="closeAdminSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-semibold">Cancel</button>
+        <button data-submit-btn onclick="saveAdminSettings(this)" class="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
@@ -430,13 +499,18 @@
 
     const I18N = {
       hi: {
-        subtitle: "Department of Economics | Monthly Time-Bound CIE Evaluation Portal",
+        heroTitle: "अर्थशास्त्र विभाग का डिजिटल सतत आंतरिक मूल्यांकन पोर्टल",
+        heroSub: "असाइनमेंट, MCQ क्विज़, दीर्घ उत्तरीय प्रश्न और यूट्यूब प्रस्तुति—सभी का एक ही स्थान पर समयबद्ध मूल्यांकन, स्वचालित वेटेज गणना और पारदर्शी परिणाम।",
+        startStudentBtn: "विद्यार्थी लॉगिन करें →", startAdminBtn: "शिक्षक / एडमिन पैनल खोलें",
+        feat1Title: "NEP-2020 सेमेस्टर सिलेबस", feat1Desc: "B.A. (Sem 1–6) और M.A. (Sem 1–4) के सभी पेपर अलग-अलग और पूरी तरह व्यवस्थित।",
+        feat2Title: "मासिक वेटेड मूल्यांकन", feat2Desc: "हर महीने के 4 सेक्शन (ASG, MCQ, Long, YouTube) से स्वतः Final CIE (/25 या /30) की गणना।",
+        feat3Title: "हिंदी व अंग्रेज़ी वॉइस टाइपिंग", feat3Desc: "हर इनपुट बॉक्स में इन-बिल्ट माइक सुविधा से शिक्षक और विद्यार्थी सीधे बोलकर लिख सकते हैं।",
         studentPanel: "विद्यार्थी पैनल", adminPanel: "शिक्षक / एडमिन",
         stuLoginTitle: "विद्यार्थी लॉगिन", tabCred: "ईमेल / मोबाइल + पासवर्ड", tabDob: "नाम + पिता + DOB",
         loginBtn: "लॉगिन करें", forgotPass: "पासवर्ड भूल गए? एडमिन को रिक्वेस्ट भेजें",
         firstTimeHint: "पहली बार लॉगिन करने के लिए नाम, पिता का नाम और जन्मतिथि डालें।",
         dobLabel: "जन्मतिथि (Date of Birth)", openAccount: "खाता खोलें",
-        weightedAvgLabel: "मासिक वेटेड एवरेज (अप्रूव्ड)", refreshBtn: "↻ नए प्रश्न रिफ्रेश करें",
+        weightedAvgLabel: "मासिक वेटेड एवरेज (अप्रूव्ड)", refreshBtn: "↻ रिफ्रेश करें",
         setPassBtn: "पासवर्ड सेट/बदलें", logoutBtn: "लॉगआउट", selectMonth: "महीना चुनें:",
         monthlyTotal: "मासिक कुल (/100)", monthlyProgress: "मासिक प्रगति (केवल शिक्षक द्वारा स्वीकृत अंक)",
         thMonth: "महीना", thTotal: "कुल (/100)", thStatus: "स्थिति",
@@ -458,13 +532,18 @@
         delDupBtn: "डुप्लिकेट एक साथ डिलीट करें", delAllBtn: "सारा डिटेल एक साथ डिलीट करें"
       },
       en: {
-        subtitle: "Department of Economics | Monthly Time-Bound CIE Evaluation Portal",
+        heroTitle: "Digital Continuous Internal Evaluation Portal",
+        heroSub: "Assignments, MCQ quizzes, long answers, and YouTube presentations—unified with time-bound submissions, automated weightage calculation, and transparent grading.",
+        startStudentBtn: "Student Login →", startAdminBtn: "Open Faculty Panel",
+        feat1Title: "NEP-2020 Syllabus Structure", feat1Desc: "Cleanly isolated papers across B.A. (Sem 1–6) and M.A. (Sem 1–4) with custom paper support.",
+        feat2Title: "Weighted Monthly Grading", feat2Desc: "Automatically computes Final Semester CIE (/25 for BA, /30 for MA) from approved monthly scores.",
+        feat3Title: "Bilingual Voice Typing", feat3Desc: "Built-in Hindi and English microphone dictation inside every input and textarea.",
         studentPanel: "Student Panel", adminPanel: "Faculty / Admin",
         stuLoginTitle: "Student Login", tabCred: "Email / Mobile + Password", tabDob: "Name + Father + DOB",
         loginBtn: "Login", forgotPass: "Forgot password? Send reset request to admin",
         firstTimeHint: "For first-time login, enter Name, Father's Name, and Date of Birth.",
         dobLabel: "Date of Birth", openAccount: "Open Account",
-        weightedAvgLabel: "Monthly Weighted Avg (Approved)", refreshBtn: "↻ Refresh Questions",
+        weightedAvgLabel: "Monthly Weighted Avg (Approved)", refreshBtn: "↻ Refresh",
         setPassBtn: "Set / Change Password", logoutBtn: "Logout", selectMonth: "Select Month:",
         monthlyTotal: "Monthly Total (/100)", monthlyProgress: "Monthly Progress (Teacher-Approved Marks Only)",
         thMonth: "Month", thTotal: "Total (/100)", thStatus: "Status",
@@ -504,7 +583,7 @@
     function showMsg(text, isError = false) {
       const el = document.getElementById("status-msg");
       el.textContent = text;
-      el.className = `p-3.5 rounded-lg text-sm font-medium border ${isError ? "bg-red-50 text-red-900 border-red-300" : "bg-emerald-50 text-emerald-900 border-emerald-300"}`;
+      el.className = `p-3.5 rounded-xl text-sm font-medium border shadow-sm ${isError ? "bg-red-50 text-red-900 border-red-300" : "bg-emerald-50 text-emerald-900 border-emerald-300"}`;
       el.classList.remove("hidden");
       clearTimeout(showMsg._t);
       showMsg._t = setTimeout(() => el.classList.add("hidden"), 5500);
@@ -568,19 +647,24 @@
     }
 
     window.toggleLanguage = () => { currentLang = currentLang === "hi" ? "en" : "hi"; document.documentElement.lang = currentLang; applyI18n(); };
-    window.showSection = (id) => { ["student-login", "student-dashboard", "admin-login", "admin-dashboard"].forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id)); };
+    window.showSection = (id) => {
+      ["landing", "student-login", "student-dashboard", "admin-login", "admin-dashboard"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     window.switchStuLoginTab = (tab) => {
       const isCred = tab === "cred";
       document.getElementById("stu-login-cred").classList.toggle("hidden", !isCred);
       document.getElementById("stu-login-dob").classList.toggle("hidden", isCred);
-      document.getElementById("tab-cred").className = `flex-1 py-2 ${isCred ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
-      document.getElementById("tab-dob").className = `flex-1 py-2 ${!isCred ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
+      document.getElementById("tab-cred").className = `flex-1 py-2 rounded-lg ${isCred ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600"}`;
+      document.getElementById("tab-dob").className = `flex-1 py-2 rounded-lg ${!isCred ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600"}`;
     };
     window.logout = () => {
       if (studentDocUnsub) { studentDocUnsub(); studentDocUnsub = null; }
       currentStudent = null;
       resetSubmittedButtons(document);
-      showSection("student-login");
+      showSection("landing");
     };
 
     function attachMicToInput(el) {
@@ -892,8 +976,8 @@
         const rec = (currentSubmissions[s.id]?.months?.[month]) || {};
         const wAvg = calcWeighted(s.id);
         const uploaded = [rec.asgLink ? "ASG" : "", rec.ytLink ? "YT" : "", rec.mcqAnswers ? "MCQ" : "", rec.longAnswer ? "LONG" : ""].filter(Boolean).join(", ") || "-";
-        const status = rec.approved ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Approved</span>` : (uploaded !== "-" ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Pending</span>` : `<span class="text-slate-400">Empty</span>`);
-        return `<tr class="border-b hover:bg-slate-50"><td class="p-2"><b>${s.roll || "-"}</b> • ${s.name}<br><span class="text-slate-500">${s.father || ""} | ${s.dob || ""}</span></td><td class="p-2">${uploaded}</td><td class="p-2">${rec.asg ?? "-"}</td><td class="p-2">${rec.mcq ?? "-"}</td><td class="p-2">${rec.long ?? "-"}</td><td class="p-2">${rec.yt ?? "-"}</td><td class="p-2">${status}</td><td class="p-2 bg-indigo-50/60 font-bold">${wAvg.toFixed(2)}</td><td class="p-2 bg-emerald-50/60 font-bold">${((wAvg / 100) * maxFinal).toFixed(2)}</td><td class="p-2 whitespace-nowrap space-x-1"><button onclick="openEvalModal('${s.id}')" class="px-2.5 py-1 rounded bg-indigo-700 text-white font-semibold">Evaluate</button><button onclick="openEditModal('${s.id}')" class="px-2 py-1 rounded bg-slate-200 font-semibold">Edit</button><button onclick="deleteStudent('${s.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-semibold">Del</button></td></tr>`;
+        const status = rec.approved ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Approved</span>` : (uploaded !== "-" ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Pending</span>` : `<span class="text-slate-400">Empty</span>`);
+        return `<tr class="border-b hover:bg-slate-50"><td class="p-2.5"><b>${s.roll || "-"}</b> • ${s.name}<br><span class="text-slate-500">${s.father || ""} | ${s.dob || ""}</span></td><td class="p-2.5">${uploaded}</td><td class="p-2.5">${rec.asg ?? "-"}</td><td class="p-2.5">${rec.mcq ?? "-"}</td><td class="p-2.5">${rec.long ?? "-"}</td><td class="p-2.5">${rec.yt ?? "-"}</td><td class="p-2.5">${status}</td><td class="p-2.5 bg-indigo-50/60 font-bold">${wAvg.toFixed(2)}</td><td class="p-2.5 bg-emerald-50/60 font-bold">${((wAvg / 100) * maxFinal).toFixed(2)}</td><td class="p-2.5 whitespace-nowrap space-x-1"><button onclick="openEvalModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white font-semibold">Evaluate</button><button onclick="openEditModal('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-200 font-semibold">Edit</button><button onclick="deleteStudent('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold">Del</button></td></tr>`;
       }).join("") || `<tr><td colspan="10" class="p-4 text-center text-slate-400">No students in this batch.</td></tr>`;
     }
 
@@ -904,9 +988,8 @@
       document.getElementById("eval-stu-title").textContent = `${s.name} (Roll: ${s.roll || "-"})`;
       document.getElementById("eval-stu-sub").textContent = `Father: ${s.father || "-"} • DOB: ${s.dob || "-"} • Month: ${month}`;
       document.getElementById("ev-asg").value = rec.asg ?? 0; document.getElementById("ev-mcq").value = rec.mcq ?? 0; document.getElementById("ev-long").value = rec.long ?? 0; document.getElementById("ev-yt").value = rec.yt ?? 0;
-      document.getElementById("eval-modal-body").innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="p-3 rounded-lg border bg-indigo-50/50"><b>Drive Assignment:</b><br>${rec.asgLink ? `<a href="${rec.asgLink}" target="_blank" class="text-indigo-700 underline break-all">${rec.asgLink}</a>` : "Not submitted"}</div><div class="p-3 rounded-lg border bg-rose-50/50"><b>YouTube Video:</b><br>${rec.ytLink ? `<a href="${rec.ytLink}" target="_blank" class="text-rose-700 underline break-all">${rec.ytLink}</a>` : "Not submitted"}</div></div><div class="p-3 rounded-lg border bg-emerald-50/40"><b>MCQ Answers:</b><pre class="whitespace-pre-wrap mt-1">${JSON.stringify(rec.mcqAnswers || {}, null, 2)}</pre></div><div class="p-3 rounded-lg border bg-purple-50/40"><b>Long Answer:</b><p class="whitespace-pre-wrap mt-1">${rec.longAnswer || "Not submitted"}</p></div>`;
-      const approveBtn = document.getElementById("ev-approve-btn");
-      approveBtn.onclick = async () => {
+      document.getElementById("eval-modal-body").innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="p-3 rounded-xl border bg-indigo-50/50"><b>Drive Assignment:</b><br>${rec.asgLink ? `<a href="${rec.asgLink}" target="_blank" class="text-indigo-700 underline break-all">${rec.asgLink}</a>` : "Not submitted"}</div><div class="p-3 rounded-xl border bg-rose-50/50"><b>YouTube Video:</b><br>${rec.ytLink ? `<a href="${rec.ytLink}" target="_blank" class="text-rose-700 underline break-all">${rec.ytLink}</a>` : "Not submitted"}</div></div><div class="p-3 rounded-xl border bg-emerald-50/40"><b>MCQ Answers:</b><pre class="whitespace-pre-wrap mt-1">${JSON.stringify(rec.mcqAnswers || {}, null, 2)}</pre></div><div class="p-3 rounded-xl border bg-purple-50/40"><b>Long Answer:</b><p class="whitespace-pre-wrap mt-1">${rec.longAnswer || "Not submitted"}</p></div>`;
+      document.getElementById("ev-approve-btn").onclick = async () => {
         const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
         const paper = document.getElementById("adm-paper").value || "General";
         await setDoc(doc(db, "batches", bId, "students", studentId, "submissions", `${paperKey(paper)}__${month}`), { months: { [month]: { ...rec, asg: Number(document.getElementById("ev-asg").value) || 0, mcq: Number(document.getElementById("ev-mcq").value) || 0, long: Number(document.getElementById("ev-long").value) || 0, yt: Number(document.getElementById("ev-yt").value) || 0, weight: Number(currentConfig.weight) || 1, approved: true, approvedAt: new Date().toISOString() } } }, { merge: true });
@@ -952,7 +1035,7 @@
       const wrap = document.getElementById("pass-requests-list");
       const snap = await getDocs(collection(db, "password_requests"));
       const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === "pending");
-      wrap.innerHTML = items.length ? items.map(it => `<div class="flex justify-between bg-white p-2.5 rounded border"><span><b>${it.contact}</b> • ${it.batchId}</span><button onclick="approvePassReset('${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Reset to 1234</button></div>`).join("") : `<p class="text-sky-800 italic">कोई पेंडिंग रिक्वेस्ट नहीं है।</p>`;
+      wrap.innerHTML = items.length ? items.map(it => `<div class="flex justify-between items-center bg-white p-2.5 rounded-lg border"><span><b>${it.contact}</b> • ${it.batchId}</span><button onclick="approvePassReset('${it.id}','${it.batchId}','${it.studentId}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Reset to 1234</button></div>`).join("") : `<p class="text-sky-800 italic">कोई पेंडिंग रिक्वेस्ट नहीं है।</p>`;
     }
     window.approvePassReset = async (reqId, bId, studentId) => {
       await updateDoc(doc(db, "batches", bId, "students", studentId), { password: "1234" });
@@ -964,7 +1047,7 @@
       const wrap = document.getElementById("edit-requests-list");
       const month = document.getElementById("adm-month").value || currentMonthStr();
       const pending = currentStudents.filter(s => currentSubmissions[s.id]?.months?.[month]?.editRequested);
-      wrap.innerHTML = pending.length ? pending.map(s => `<div class="flex justify-between bg-white p-2.5 rounded border"><span><b>${s.name}</b></span><button onclick="unlockEdit('${s.id}','${month}')" class="px-3 py-1 rounded bg-amber-600 text-white font-semibold">Unlock Edit</button></div>`).join("") : `<p class="text-amber-800 italic">कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>`;
+      wrap.innerHTML = pending.length ? pending.map(s => `<div class="flex justify-between items-center bg-white p-2.5 rounded-lg border"><span><b>${s.name}</b></span><button onclick="unlockEdit('${s.id}','${month}')" class="px-3 py-1 rounded-lg bg-amber-600 text-white font-semibold">Unlock Edit</button></div>`).join("") : `<p class="text-amber-800 italic">कोई पेंडिंग एडिट रिक्वेस्ट नहीं है।</p>`;
     }
     window.unlockEdit = async (studentId, month) => {
       const bId = batchId(document.getElementById("adm-session").value, document.getElementById("adm-course").value, document.getElementById("adm-sem").value);
@@ -1087,7 +1170,7 @@
     };
 
     async function loadStudentMonth() {
-      document.getElementById("stu-task-area").innerHTML = `<div class="lg:col-span-2 p-4 text-center text-xs text-slate-400">लोड हो रहा है...</div>`;
+      document.getElementById("stu-task-area").innerHTML = `<div class="lg:col-span-2 p-6 text-center text-xs text-slate-400">लोड हो रहा है...</div>`;
 
       const month = document.getElementById("stu-month-sel").value || currentMonthStr();
       const parts = String(currentStudent.batchId || "2026-27_BA_S1").split("_");
@@ -1120,7 +1203,7 @@
         if (!r || !r.approved) return;
         const tot = (Number(r.asg) || 0) + (Number(r.mcq) || 0) + (Number(r.long) || 0) + (Number(r.yt) || 0);
         wSum += tot * (Number(r.weight) || 1); wTotal += Number(r.weight) || 1;
-        histRows.push(`<tr class="border-b"><td class="p-2">${m}</td><td class="p-2">${r.asg ?? 0}</td><td class="p-2">${r.mcq ?? 0}</td><td class="p-2">${r.long ?? 0}</td><td class="p-2">${r.yt ?? 0}</td><td class="p-2 font-bold">${tot.toFixed(1)}</td><td class="p-2 text-emerald-700 font-semibold">Approved</td></tr>`);
+        histRows.push(`<tr class="border-b"><td class="p-2.5">${m}</td><td class="p-2.5">${r.asg ?? 0}</td><td class="p-2.5">${r.mcq ?? 0}</td><td class="p-2.5">${r.long ?? 0}</td><td class="p-2.5">${r.yt ?? 0}</td><td class="p-2.5 font-bold">${tot.toFixed(1)}</td><td class="p-2.5 text-emerald-700 font-semibold">Approved</td></tr>`);
       });
       document.getElementById("stu-history-tbody").innerHTML = histRows.join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">No approved months yet.</td></tr>`;
 
@@ -1132,28 +1215,28 @@
       const mcqList = cfg.mcqList || [], savedAns = rec.mcqAnswers || {};
       const alreadySubmitted = Boolean(rec.submittedAt || rec.asgLink || rec.ytLink || rec.longAnswer);
       document.getElementById("stu-task-area").innerHTML = `
-        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">
           <h4 class="font-bold text-indigo-950">1. Drive Assignment (25)</h4>
           <p class="text-slate-600">${cfg.asgPrompt || "No topic published."}</p>
-          <input id="sub-asg-link" type="url" value="${rec.asgLink || ""}" ${locked ? "disabled" : ""} placeholder="Google Drive Link" class="w-full border rounded px-3 py-2" />
+          <input id="sub-asg-link" type="url" value="${rec.asgLink || ""}" ${locked ? "disabled" : ""} placeholder="Google Drive Link" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
-        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">
           <h4 class="font-bold text-rose-950">2. YouTube Video (25)</h4>
           <p class="text-slate-600">${cfg.ytPrompt || "No topic published."}</p>
-          <input id="sub-yt-link" type="url" value="${rec.ytLink || ""}" ${locked ? "disabled" : ""} placeholder="YouTube URL" class="w-full border rounded px-3 py-2" />
+          <input id="sub-yt-link" type="url" value="${rec.ytLink || ""}" ${locked ? "disabled" : ""} placeholder="YouTube URL" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
-        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">
           <h4 class="font-bold text-emerald-950">3. MCQ Quiz (25)</h4>
-          ${mcqList.length ? mcqList.map((m, idx) => `<div class="p-2 rounded bg-slate-50 border"><p class="font-semibold mb-1">${idx + 1}. ${m.q}</p>${(m.opts || []).map((opt, oi) => `<label class="inline-flex items-center gap-1 mr-3"><input type="radio" name="mcq_${idx}" value="${oi}" ${Number(savedAns[idx]) === oi ? "checked" : ""} ${locked ? "disabled" : ""} /> ${opt}</label>`).join("")}</div>`).join("") : `<p class="text-slate-400">No MCQs published for ${paper} (${month}).</p>`}
+          ${mcqList.length ? mcqList.map((m, idx) => `<div class="p-2.5 rounded-xl bg-slate-50 border"><p class="font-semibold mb-1.5">${idx + 1}. ${m.q}</p>${(m.opts || []).map((opt, oi) => `<label class="inline-flex items-center gap-1 mr-3"><input type="radio" name="mcq_${idx}" value="${oi}" ${Number(savedAns[idx]) === oi ? "checked" : ""} ${locked ? "disabled" : ""} /> ${opt}</label>`).join("")}</div>`).join("") : `<p class="text-slate-400">No MCQs published for ${paper} (${month}).</p>`}
         </div>
-        <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">
           <h4 class="font-bold text-purple-950">4. Long Answer (25)</h4>
           <p class="text-slate-600">${cfg.longPrompt || "No question published."}</p>
-          <textarea id="sub-long" rows="5" ${locked ? "disabled" : ""} class="w-full border rounded px-3 py-2">${rec.longAnswer || ""}</textarea>
+          <textarea id="sub-long" rows="5" ${locked ? "disabled" : ""} class="w-full border border-slate-300 rounded-xl px-3 py-2">${rec.longAnswer || ""}</textarea>
         </div>
         <div class="lg:col-span-2 flex flex-wrap gap-2">
-          ${!locked ? `<button data-submit-btn onclick="submitStudentWork(this,'${paper}','${month}')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ${alreadySubmitted ? "btn-submitted" : ""}">${alreadySubmitted ? "सबमिट हो गया ✓ (अपडेट करें)" : "Submit Work"}</button>`
-            : (rec.approved ? `<button data-submit-btn onclick="requestEditWork('${paper}','${month}')" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold ${rec.editRequested ? "btn-submitted" : ""}">${rec.editRequested ? "रिक्वेस्ट भेजी गई ✓" : "Request Edit"}</button>` : "")}
+          ${!locked ? `<button data-submit-btn onclick="submitStudentWork(this,'${paper}','${month}')" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm ${alreadySubmitted ? "btn-submitted" : ""}">${alreadySubmitted ? "सबमिट हो गया ✓ (अपडेट करें)" : "Submit Work"}</button>`
+            : (rec.approved ? `<button data-submit-btn onclick="requestEditWork('${paper}','${month}')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold ${rec.editRequested ? "btn-submitted" : ""}">${rec.editRequested ? "रिक्वेस्ट भेजी गई ✓" : "Request Edit"}</button>` : "")}
         </div>
       `;
     }
