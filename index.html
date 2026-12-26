@@ -201,7 +201,7 @@
             <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button data-submit-btn onclick="factoryResetAllData(this)" class="bg-red-700 hover:bg-red-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">🔥 सारा डेटा साफ़ करें (Factory Reset)</button>
+            <button onclick="openResetModal()" class="bg-red-700 hover:bg-red-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">🔥 सारा डेटा साफ़ करें (Factory Reset)</button>
             <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" data-i18n="adminSettingsBtn">एडमिन सेटिंग (PIN/ईमेल)</button>
             <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">CSV Export (Final CIE)</button>
             <button onclick="logout()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition" data-i18n="logoutBtn">लॉगआउट</button>
@@ -343,6 +343,7 @@
     </div>
   </footer>
 
+  <!-- Evaluation Modal -->
   <div id="eval-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between gap-3">
@@ -365,6 +366,7 @@
     </div>
   </div>
 
+  <!-- Edit Student Modal -->
   <div id="edit-stu-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Edit Student / विद्यार्थी एडिट करें</h3>
@@ -382,6 +384,7 @@
     </div>
   </div>
 
+  <!-- Student Password Modal -->
   <div id="stu-pass-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Set Email, Mobile & Password</h3>
@@ -395,6 +398,7 @@
     </div>
   </div>
 
+  <!-- Admin Settings Modal -->
   <div id="adm-set-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3 text-sm">
       <h3 class="font-bold text-indigo-950 text-base">Admin PIN & Recovery Email</h3>
@@ -403,6 +407,71 @@
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeAdminSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-semibold">Cancel</button>
         <button data-submit-btn onclick="saveAdminSettings(this)" class="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selective Factory Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 text-sm">
+      <div class="flex justify-between items-start border-b pb-2">
+        <div>
+          <h3 class="font-extrabold text-red-700 text-base">🔥 कैटेगरी-वाइज डेटा साफ़ करें</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">केवल उन्हीं विकल्पों पर टिक करें जिन्हें आप हमेशा के लिए डिलीट करना चाहते हैं।</p>
+        </div>
+        <button onclick="closeResetModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-red-50/40 cursor-pointer">
+          <input type="checkbox" id="rst-subs" class="mt-0.5 w-4 h-4 accent-red-600" />
+          <div>
+            <span class="font-bold text-slate-900">1. सभी सबमिशन व अंक (Submissions)</span>
+            <p class="text-slate-500">विद्यार्थियों के असाइनमेंट, MCQ, लॉन्ग आंसर, यूट्यूब लिंक और उनके अंक।</p>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-red-50/40 cursor-pointer">
+          <input type="checkbox" id="rst-students" class="mt-0.5 w-4 h-4 accent-red-600" />
+          <div>
+            <span class="font-bold text-slate-900">2. सभी विद्यार्थी अकाउंट (Students)</span>
+            <p class="text-slate-500">सभी बैच के रजिस्टर्ड विद्यार्थियों का नाम, रोल नंबर और पासवर्ड (साथ में उनकी सबमिशन भी हटेंगी)।</p>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-red-50/40 cursor-pointer">
+          <input type="checkbox" id="rst-configs" class="mt-0.5 w-4 h-4 accent-red-600" />
+          <div>
+            <span class="font-bold text-slate-900">3. सभी प्रश्न पत्र व टाइमिंग (Configs)</span>
+            <p class="text-slate-500">सभी सेमेस्टर व महीनों के पुराने प्रश्न (ASG, MCQ, Long, YT) और डेडलाइन।</p>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-red-50/40 cursor-pointer">
+          <input type="checkbox" id="rst-reqs" class="mt-0.5 w-4 h-4 accent-red-600" />
+          <div>
+            <span class="font-bold text-slate-900">4. पासवर्ड रीसेट रिक्वेस्ट (Password Requests)</span>
+            <p class="text-slate-500">एडमिन पैनल में आई हुई सभी पेंडिंग या पुरानी पासवर्ड रीसेट रिक्वेस्ट।</p>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-red-50/40 cursor-pointer">
+          <input type="checkbox" id="rst-batches" class="mt-0.5 w-4 h-4 accent-red-600" />
+          <div>
+            <span class="font-bold text-slate-900">5. कस्टम पेपर व बैच (Batches)</span>
+            <p class="text-slate-500">आपके द्वारा अलग से जोड़े गए Custom Papers और बैच रिकॉर्ड।</p>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-2 pt-1 pl-1 cursor-pointer font-bold text-red-700">
+          <input type="checkbox" id="rst-select-all" onchange="toggleSelectAllReset(this)" class="w-4 h-4 accent-red-700" />
+          <span>सभी विकल्प एक साथ चुनें (Select All)</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">रद्द करें</button>
+        <button id="rst-confirm-btn" onclick="executeSelectiveReset(this)" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shadow-sm">चुना हुआ डेटा डिलीट करें</button>
       </div>
     </div>
   </div>
@@ -729,40 +798,80 @@
       await loadPasswordRequests();
     };
 
-    window.factoryResetAllData = async btn => {
-      if (!confirm("⚠️ चेतावनी: क्या आप पूरे पोर्टल का सारा डेटा (सभी विद्यार्थी, सभी सबमिशन, सभी प्रश्न और पासवर्ड रिक्वेस्ट) हमेशा के लिए डिलीट करना चाहते हैं?")) return;
-      if (prompt("पुष्टि के लिए अंग्रेज़ी में DELETE लिखें:") !== "DELETE") return showMsg("रीसेट रद्द कर दिया गया।", true);
+    // Selective Factory Reset Logic
+    window.openResetModal = () => {
+      ["rst-subs", "rst-students", "rst-configs", "rst-reqs", "rst-batches", "rst-select-all"].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
+      document.getElementById("reset-modal").classList.remove("hidden");
+    };
+
+    window.closeResetModal = () => {
+      document.getElementById("reset-modal").classList.add("hidden");
+    };
+
+    window.toggleSelectAllReset = master => {
+      ["rst-subs", "rst-students", "rst-configs", "rst-reqs", "rst-batches"].forEach(id => {
+        document.getElementById(id).checked = master.checked;
+      });
+    };
+
+    window.executeSelectiveReset = async btn => {
+      const delSubs = document.getElementById("rst-subs").checked;
+      const delStudents = document.getElementById("rst-students").checked;
+      const delConfigs = document.getElementById("rst-configs").checked;
+      const delReqs = document.getElementById("rst-reqs").checked;
+      const delBatches = document.getElementById("rst-batches").checked;
+
+      if (!delSubs && !delStudents && !delConfigs && !delReqs && !delBatches) {
+        return showMsg("कृपया कम से कम एक कैटेगरी चुनें।", true);
+      }
+
+      const typed = prompt("⚠️ चेतावनी: चुना हुआ डेटा हमेशा के लिए डिलीट हो जाएगा।\nपुष्टि के लिए अंग्रेज़ी में DELETE लिखें:");
+      if (typed !== "DELETE") return showMsg("रीसेट रद्द कर दिया गया।", true);
 
       btn.disabled = true;
       const origText = btn.textContent;
-      btn.textContent = "डेटा साफ़ हो रहा है...";
+      btn.textContent = "डिलीट हो रहा है...";
+      const deletedLabels = [];
 
       try {
-        const subsSnap = await getDocs(collectionGroup(db, "submissions"));
-        for (const d of subsSnap.docs) await deleteDoc(d.ref);
-
-        const stuSnap = await getDocs(collectionGroup(db, "students"));
-        for (const d of stuSnap.docs) await deleteDoc(d.ref);
-
-        const batchSnap = await getDocs(collection(db, "batches"));
-        for (const d of batchSnap.docs) await deleteDoc(d.ref);
-
-        const cfgSnap = await getDocs(collection(db, "configs"));
-        for (const d of cfgSnap.docs) await deleteDoc(d.ref);
-
-        const reqSnap = await getDocs(collection(db, "password_requests"));
-        for (const d of reqSnap.docs) await deleteDoc(d.ref);
+        if (delSubs || delStudents) {
+          const subsSnap = await getDocs(collectionGroup(db, "submissions"));
+          for (const d of subsSnap.docs) await deleteDoc(d.ref);
+          deletedLabels.push("सबमिशन");
+        }
+        if (delStudents) {
+          const stuSnap = await getDocs(collectionGroup(db, "students"));
+          for (const d of stuSnap.docs) await deleteDoc(d.ref);
+          deletedLabels.push("विद्यार्थी अकाउंट");
+        }
+        if (delConfigs) {
+          const cfgSnap = await getDocs(collection(db, "configs"));
+          for (const d of cfgSnap.docs) await deleteDoc(d.ref);
+          deletedLabels.push("प्रश्न पत्र");
+        }
+        if (delReqs) {
+          const reqSnap = await getDocs(collection(db, "password_requests"));
+          for (const d of reqSnap.docs) await deleteDoc(d.ref);
+          deletedLabels.push("पासवर्ड रिक्वेस्ट");
+        }
+        if (delBatches) {
+          const batchSnap = await getDocs(collection(db, "batches"));
+          for (const d of batchSnap.docs) await deleteDoc(d.ref);
+          deletedLabels.push("कस्टम पेपर/बैच");
+        }
 
         await onAdminContextChange();
         await loadPasswordRequests();
-        markSubmittedButton(btn, "सारा डेटा साफ़ हो गया ✓");
-        showMsg("पूरा पोर्टल अब एकदम फ्रेश है। सारा पुराना डेटा डिलीट हो चुका है।");
+        closeResetModal();
+        showMsg(`सफलतापूर्वक डिलीट हो गया: ${deletedLabels.join(", ")}`);
       } catch (err) {
         console.error(err);
-        btn.textContent = origText;
-        showMsg("डेटा साफ़ करने में त्रुटि: " + err.message, true);
+        showMsg("डिलीट करने में त्रुटि: " + err.message, true);
       } finally {
         btn.disabled = false;
+        btn.textContent = origText;
       }
     };
 
