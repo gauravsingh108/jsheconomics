@@ -1005,7 +1005,7 @@
       currentStudent = stu; await openStudentDashboard();
     };
 
-    // AUTO-LOAD ALL PUBLISHED PAPERS & CONFIGS FOR STUDENT'S BATCH (FIXED)
+    // PERMANENT FIX: Strictly show official syllabus & custom papers only, ignoring stale Firestore names
     async function syncStudentPapersAndSelectLatest() {
       const parts = String(currentStudent.batchId || "2026-27_BA_S1").split("_");
       const course = parts[1] || "BA";
@@ -1015,22 +1015,21 @@
       const extraPapers = (batchSnap.exists() && Array.isArray(batchSnap.data().customPapers?.[sem]))
         ? batchSnap.data().customPapers[sem] : [];
 
+      const basePapers = DEFAULT_PAPERS[course]?.[sem] || ["General Economics"];
+      const validPapers = new Set([...basePapers, ...extraPapers]);
+      const allPapers = [...validPapers];
+
       const cfgAllSnap = await getDocs(collection(db, "configs"));
       studentBatchConfigs = cfgAllSnap.docs
         .map(d => ({ id: d.id, ...d.data() }))
-        .filter(c => c.batchId === currentStudent.batchId);
+        .filter(c => c.batchId === currentStudent.batchId && validPapers.has(c.paper));
 
-      // Prioritize configs that actually have MCQ / Assignment / Long Answer / YouTube content
       studentBatchConfigs.sort((a, b) => {
         const aHasContent = (Array.isArray(a.mcqList) && a.mcqList.length > 0) || a.asgPrompt || a.longPrompt || a.ytPrompt ? 1 : 0;
         const bHasContent = (Array.isArray(b.mcqList) && b.mcqList.length > 0) || b.asgPrompt || b.longPrompt || b.ytPrompt ? 1 : 0;
         if (bHasContent !== aHasContent) return bHasContent - aHasContent;
         return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
       });
-
-      // Always prioritize official syllabus names first
-      const basePapers = DEFAULT_PAPERS[course]?.[sem] || ["General Economics"];
-      const allPapers = [...new Set([...basePapers, ...extraPapers, ...studentBatchConfigs.map(c => c.paper).filter(Boolean)])];
 
       const paperSel = document.getElementById("stu-paper-sel");
       const prevPaper = paperSel.value;
