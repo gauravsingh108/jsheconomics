@@ -361,7 +361,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, getDoc, getDocs,
-      updateDoc, deleteDoc, collectionGroup
+      updateDoc, deleteDoc, collectionGroup, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -506,6 +506,7 @@
     let customPapers = {};
     let adminSettings = { pin: "1234", recoveryEmail: "" };
     let studentBatchConfigs = [];
+    let studentDocUnsub = null;
 
     function currentMonthStr() {
       const d = new Date();
@@ -587,7 +588,12 @@
       document.getElementById("tab-cred").className = `flex-1 py-2 ${isCred ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
       document.getElementById("tab-dob").className = `flex-1 py-2 ${!isCred ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`;
     };
-    window.logout = () => { currentStudent = null; resetSubmittedButtons(document); showSection("student-login"); };
+    window.logout = () => {
+      if (studentDocUnsub) { studentDocUnsub(); studentDocUnsub = null; }
+      currentStudent = null;
+      resetSubmittedButtons(document);
+      showSection("student-login");
+    };
 
     function attachMicToInput(el) {
       if (!el || el.dataset.micAttached === "1") return;
@@ -735,7 +741,6 @@
       document.getElementById("tbl-month-lbl").textContent = month;
       document.getElementById("admin-ctx").textContent = `${session} • ${course} Sem ${sem} • ${paper} • ${month}`;
 
-      // Reset form completely for the newly selected semester/paper before loading its own data
       clearAdminQuestionForm();
 
       const bId = batchId(session, course, sem);
@@ -808,6 +813,7 @@
     async function deleteStudentWithSubs(bId, studentId) {
       const subSnap = await getDocs(collection(db, "batches", bId, "students", studentId, "submissions"));
       for (const d of subSnap.docs) await deleteDoc(d.ref);
+      await deleteDoc(doc(db, "password_requests", `${bId}_${studentId}`)).catch(() => {});
       await deleteDoc(doc(db, "batches", bId, "students", studentId));
     }
 
@@ -1064,6 +1070,20 @@
     }
 
     async function openStudentDashboard() {
+      if (studentDocUnsub) { studentDocUnsub(); studentDocUnsub = null; }
+      const stuRef = doc(db, "batches", currentStudent.batchId, "students", currentStudent.id);
+      studentDocUnsub = onSnapshot(stuRef, (snap) => {
+        if (!snap.exists() && currentStudent) {
+          showMsg(
+            currentLang === "hi"
+              ? "आपका खाता एडमिन द्वारा डिलीट कर दिया गया है। लॉगआउट किया जा रहा है।"
+              : "Your account has been deleted by the admin. Logging out.",
+            true
+          );
+          window.logout();
+        }
+      });
+
       showSection("student-dashboard");
       document.getElementById("stu-heading").textContent = `${currentStudent.name} (Roll: ${currentStudent.roll || "-"})`;
       document.getElementById("stu-meta").textContent = `Father: ${currentStudent.father || "-"} • Batch: ${currentStudent.batchId}`;
@@ -1081,7 +1101,6 @@
     };
 
     async function loadStudentMonth() {
-      // Clear previous paper's questions immediately so no stale data shows
       document.getElementById("stu-task-area").innerHTML = `<div class="lg:col-span-2 p-4 text-center text-xs text-slate-400">लोड हो रहा है...</div>`;
 
       const month = document.getElementById("stu-month-sel").value || currentMonthStr();
@@ -1089,7 +1108,6 @@
       const course = parts[1] || "BA";
       const paper = document.getElementById("stu-paper-sel").value || "General Economics";
 
-      // Strictly fetch ONLY this batch + paper + month config
       const cfgSnap = await getDoc(doc(db, "configs", cfgDocId(currentStudent.batchId, paper, month)));
       const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
 
