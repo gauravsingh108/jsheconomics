@@ -201,7 +201,7 @@
             <p id="admin-ctx" class="text-xs text-indigo-700 font-semibold mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="openPaperResetModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">🗑️ इस पेपर का डेटा डिलीट करें</button>
+            <button onclick="openPaperResetModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">🗑️ सेक्शन-वाइज डेटा डिलीट करें</button>
             <button onclick="openResetModal()" class="bg-red-700 hover:bg-red-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">🔥 सारा डेटा साफ़ करें (Factory Reset)</button>
             <button onclick="openAdminSettingsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" data-i18n="adminSettingsBtn">एडमिन सेटिंग (PIN/ईमेल)</button>
             <button onclick="exportSheetCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">CSV Export (Final CIE)</button>
@@ -412,37 +412,72 @@
     </div>
   </div>
 
-  <!-- Specific Session / Semester / Paper Delete Modal -->
+  <!-- Granular Session / Course / Semester / Paper / Component Delete Modal -->
   <div id="paper-reset-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 text-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-4 text-sm">
       <div class="flex justify-between items-start border-b pb-2">
         <div>
-          <h3 class="font-extrabold text-amber-800 text-base">🗑️ चुने गए पेपर का डेटा डिलीट करें</h3>
-          <p id="pr-ctx-label" class="text-[11px] font-semibold text-indigo-700 mt-0.5"></p>
+          <h3 class="font-extrabold text-amber-800 text-base">🗑️ सेक्शन-वाइज डेटा डिलीट करें</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">सेशन, कोर्स, सेमेस्टर, पेपर चुनकर केवल तय किए गए सेक्शन डिलीट करें।</p>
         </div>
         <button onclick="closePaperResetModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">✕</button>
       </div>
 
-      <div class="space-y-2.5 text-xs">
-        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-amber-50/40 cursor-pointer">
-          <input type="checkbox" id="pr-subs" class="mt-0.5 w-4 h-4 accent-amber-600" checked />
-          <div>
-            <span class="font-bold text-slate-900">1. इस पेपर के सभी विद्यार्थियों की सबमिशन व अंक</span>
-            <p class="text-slate-500">केवल इसी सेशन, सेमेस्टर और पेपर में जमा किए गए असाइनमेंट, MCQ, लॉन्ग आंसर, यूट्यूब लिंक और अंक डिलीट होंगे।</p>
-          </div>
-        </label>
+      <!-- Step 1: Select Scope -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">1. सेशन (Session)</label>
+          <select id="pr-session" onchange="syncPaperResetSem()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">2. कोर्स (Course)</label>
+          <select id="pr-course" onchange="syncPaperResetSem()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+            <option value="BA">BA</option>
+            <option value="MA">MA</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">3. सेमेस्टर (Semester)</label>
+          <select id="pr-sem" onchange="syncPaperResetPapers()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">4. पेपर (Paper)</label>
+          <select id="pr-paper" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"></select>
+        </div>
+        <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="pr-only-month" onchange="togglePrMonthInput()" class="w-4 h-4 accent-indigo-600" />
+            <span>केवल एक विशेष महीने का डेटा हटाएँ</span>
+          </label>
+          <input id="pr-month" type="month" disabled class="border border-slate-300 rounded-lg px-2.5 py-1 bg-slate-100 text-slate-500" />
+        </div>
+      </div>
 
-        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-amber-50/40 cursor-pointer">
-          <input type="checkbox" id="pr-configs" class="mt-0.5 w-4 h-4 accent-amber-600" />
-          <div>
-            <span class="font-bold text-slate-900">2. इस पेपर के सभी प्रश्न पत्र व टाइमिंग (Configs)</span>
-            <p class="text-slate-500">इस सेशन, सेमेस्टर और पेपर के सभी महीनों के सेट किए गए प्रश्न पत्र डिलीट होंगे।</p>
+      <!-- Step 2: Select What To Delete -->
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-2">
+          <p class="font-bold text-indigo-950">क) प्रश्न पत्र / टॉपिक हटाएँ (Configs):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-cfg-asg" class="pr-chk w-4 h-4 accent-amber-600" /> Assignment टॉपिक</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-cfg-mcq" class="pr-chk w-4 h-4 accent-amber-600" /> MCQ प्रश्न पत्र</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-cfg-yt" class="pr-chk w-4 h-4 accent-amber-600" /> YouTube विषय</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-cfg-long" class="pr-chk w-4 h-4 accent-amber-600" /> Long Answer प्रश्न</label>
           </div>
-        </label>
+        </div>
 
-        <label class="flex items-center gap-2 pt-1 pl-1 cursor-pointer font-semibold text-slate-700">
-          <input type="checkbox" id="pr-only-month" class="w-4 h-4 accent-indigo-600" />
-          <span>केवल वर्तमान चुने हुए महीने (<span id="pr-month-lbl"></span>) का ही डेटा हटाएँ</span>
+        <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/40 space-y-2">
+          <p class="font-bold text-rose-950">ख) विद्यार्थियों की सबमिशन व अंक हटाएँ (Submissions):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-sub-asg" class="pr-chk w-4 h-4 accent-rose-600" /> Assignment लिंक व अंक</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-sub-mcq" class="pr-chk w-4 h-4 accent-rose-600" /> MCQ उत्तर व अंक</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-sub-yt" class="pr-chk w-4 h-4 accent-rose-600" /> YouTube लिंक व अंक</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pr-sub-long" class="pr-chk w-4 h-4 accent-rose-600" /> Long उत्तर व अंक</label>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 pl-1 cursor-pointer font-bold text-amber-800">
+          <input type="checkbox" id="pr-select-all" onchange="toggleSelectAllPaperReset(this)" class="w-4 h-4 accent-amber-700" />
+          <span>ऊपर के सभी सेक्शन एक साथ चुनें (Select All)</span>
         </label>
       </div>
 
@@ -843,18 +878,65 @@
       await loadPasswordRequests();
     };
 
-    // Specific Session / Semester / Paper Delete Logic
-    window.openPaperResetModal = () => {
-      const session = document.getElementById("adm-session").value;
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const paper = document.getElementById("adm-paper").value || "General";
-      const month = document.getElementById("adm-month").value || currentMonthStr();
-      document.getElementById("pr-ctx-label").textContent = `${session} • ${course} Sem ${sem} • ${paper}`;
-      document.getElementById("pr-month-lbl").textContent = month;
-      document.getElementById("pr-subs").checked = true;
-      document.getElementById("pr-configs").checked = false;
+    // Granular Session / Course / Semester / Paper / Component Delete Logic
+    window.togglePrMonthInput = () => {
+      const only = document.getElementById("pr-only-month").checked;
+      const inp = document.getElementById("pr-month");
+      inp.disabled = !only;
+      inp.classList.toggle("bg-white", only);
+      inp.classList.toggle("text-slate-900", only);
+      inp.classList.toggle("bg-slate-100", !only);
+      inp.classList.toggle("text-slate-500", !only);
+    };
+
+    window.toggleSelectAllPaperReset = master => {
+      document.querySelectorAll("#paper-reset-modal .pr-chk").forEach(el => {
+        el.checked = master.checked;
+      });
+    };
+
+    window.syncPaperResetSem = () => {
+      const course = document.getElementById("pr-course").value;
+      const semSel = document.getElementById("pr-sem");
+      const maxSem = course === "MA" ? 4 : 6;
+      const prev = Number(semSel.value) || 1;
+      semSel.innerHTML = Array.from({ length: maxSem }, (_, i) => i + 1)
+        .map(s => `<option value="${s}">Semester ${s}</option>`).join("");
+      semSel.value = prev <= maxSem ? String(prev) : "1";
+      syncPaperResetPapers();
+    };
+
+    window.syncPaperResetPapers = async () => {
+      const session = document.getElementById("pr-session").value;
+      const course = document.getElementById("pr-course").value;
+      const sem = Number(document.getElementById("pr-sem").value);
+      const bId = batchId(session, course, sem);
+      const batchSnap = await getDoc(doc(db, "batches", bId));
+      const extra = batchSnap.exists() && Array.isArray(batchSnap.data().customPapers?.[sem])
+        ? batchSnap.data().customPapers[sem] : [];
+      const base = DEFAULT_PAPERS[course]?.[sem] || ["General Economics"];
+      const all = [...new Set([...base, ...extra])];
+      document.getElementById("pr-paper").innerHTML = all
+        .map(p => `<option value="${p}">${p}</option>`).join("");
+    };
+
+    window.openPaperResetModal = async () => {
+      const prSession = document.getElementById("pr-session");
+      prSession.innerHTML = document.getElementById("adm-session").innerHTML;
+      prSession.value = document.getElementById("adm-session").value;
+
+      document.getElementById("pr-course").value = document.getElementById("adm-course").value;
+      await syncPaperResetSem();
+      document.getElementById("pr-sem").value = document.getElementById("adm-sem").value;
+      await syncPaperResetPapers();
+      document.getElementById("pr-paper").value = document.getElementById("adm-paper").value;
+
+      document.getElementById("pr-month").value = document.getElementById("adm-month").value || currentMonthStr();
       document.getElementById("pr-only-month").checked = false;
+      togglePrMonthInput();
+
+      document.getElementById("pr-select-all").checked = false;
+      document.querySelectorAll("#paper-reset-modal .pr-chk").forEach(el => { el.checked = false; });
       document.getElementById("paper-reset-modal").classList.remove("hidden");
     };
 
@@ -863,65 +945,95 @@
     };
 
     window.executePaperReset = async btn => {
-      const delSubs = document.getElementById("pr-subs").checked;
-      const delConfigs = document.getElementById("pr-configs").checked;
+      const cfgAsg = document.getElementById("pr-cfg-asg").checked;
+      const cfgMcq = document.getElementById("pr-cfg-mcq").checked;
+      const cfgYt = document.getElementById("pr-cfg-yt").checked;
+      const cfgLong = document.getElementById("pr-cfg-long").checked;
+
+      const subAsg = document.getElementById("pr-sub-asg").checked;
+      const subMcq = document.getElementById("pr-sub-mcq").checked;
+      const subYt = document.getElementById("pr-sub-yt").checked;
+      const subLong = document.getElementById("pr-sub-long").checked;
+
+      const anyCfg = cfgAsg || cfgMcq || cfgYt || cfgLong;
+      const anySub = subAsg || subMcq || subYt || subLong;
+      if (!anyCfg && !anySub) return showMsg("कृपया डिलीट करने के लिए कम से कम एक सेक्शन चुनें।", true);
+
+      const session = document.getElementById("pr-session").value;
+      const course = document.getElementById("pr-course").value;
+      const sem = document.getElementById("pr-sem").value;
+      const paper = document.getElementById("pr-paper").value || "General";
       const onlyMonth = document.getElementById("pr-only-month").checked;
+      const targetMonth = document.getElementById("pr-month").value || currentMonthStr();
 
-      if (!delSubs && !delConfigs) {
-        return showMsg("कृपया कम से कम एक विकल्प चुनें।", true);
-      }
-
-      const session = document.getElementById("adm-session").value;
-      const course = document.getElementById("adm-course").value;
-      const sem = document.getElementById("adm-sem").value;
-      const paper = document.getElementById("adm-paper").value || "General";
-      const month = document.getElementById("adm-month").value || currentMonthStr();
       const bId = batchId(session, course, sem);
       const pKey = paperKey(paper);
+      const scopeText = `${session} • ${course} Sem ${sem} • ${paper}${onlyMonth ? ` (${targetMonth})` : " (सभी महीने)"}`;
 
-      const scopeText = onlyMonth
-        ? `${session} • ${course} Sem ${sem} • ${paper} (${month})`
-        : `${session} • ${course} Sem ${sem} • ${paper} (सभी महीने)`;
-
-      if (!confirm(`⚠️ क्या आप वाकई "${scopeText}" का चुना हुआ डेटा हमेशा के लिए डिलीट करना चाहते हैं?`)) return;
+      if (!confirm(`⚠️ क्या आप वाकई "${scopeText}" के चुने हुए सेक्शन हमेशा के लिए डिलीट करना चाहते हैं?`)) return;
 
       btn.disabled = true;
       const origText = btn.textContent;
       btn.textContent = "डिलीट हो रहा है...";
-      let count = 0;
+      let updatedCount = 0;
 
       try {
-        if (delSubs) {
-          for (const s of currentStudents) {
-            const subCol = collection(db, "batches", bId, "students", s.id, "submissions");
-            const subSnap = await getDocs(subCol);
-            for (const d of subSnap.docs) {
-              const idMatches = onlyMonth
-                ? d.id === `${pKey}__${month}`
-                : d.id.startsWith(`${pKey}__`);
-              if (idMatches) {
-                await deleteDoc(d.ref);
-                count++;
-              }
-            }
-          }
-        }
-        if (delConfigs) {
+        if (anyCfg) {
           const cfgSnap = await getDocs(collection(db, "configs"));
           for (const d of cfgSnap.docs) {
-            const idMatches = onlyMonth
-              ? d.id === `${bId}__${pKey}__${month}`
-              : d.id.startsWith(`${bId}__${pKey}__`);
-            if (idMatches) {
-              await deleteDoc(d.ref);
-              count++;
+            const match = onlyMonth ? d.id === `${bId}__${pKey}__${targetMonth}` : d.id.startsWith(`${bId}__${pKey}__`);
+            if (!match) continue;
+            const patch = { updatedAt: new Date().toISOString() };
+            if (cfgAsg) patch.asgPrompt = "";
+            if (cfgYt) patch.ytPrompt = "";
+            if (cfgLong) patch.longPrompt = "";
+            if (cfgMcq) { patch.mcqRaw = ""; patch.mcqList = []; }
+            await updateDoc(d.ref, patch);
+            updatedCount++;
+          }
+        }
+
+        if (anySub) {
+          const stuSnap = await getDocs(collection(db, "batches", bId, "students"));
+          for (const stu of stuSnap.docs) {
+            const subSnap = await getDocs(collection(db, "batches", bId, "students", stu.id, "submissions"));
+            for (const subDoc of subSnap.docs) {
+              const match = onlyMonth ? subDoc.id === `${pKey}__${targetMonth}` : subDoc.id.startsWith(`${pKey}__`);
+              if (!match) continue;
+              const data = subDoc.data() || {};
+              const months = { ...(data.months || {}) };
+              let changed = false;
+
+              for (const mKey of Object.keys(months)) {
+                if (onlyMonth && mKey !== targetMonth) continue;
+                const rec = { ...(months[mKey] || {}) };
+                if (subAsg) { delete rec.asgLink; delete rec.asg; }
+                if (subMcq) { delete rec.mcqAnswers; delete rec.mcq; }
+                if (subYt) { delete rec.ytLink; delete rec.yt; }
+                if (subLong) { delete rec.longAnswer; delete rec.long; }
+                if (subAsg && subMcq && subYt && subLong) {
+                  delete months[mKey];
+                } else {
+                  months[mKey] = rec;
+                }
+                changed = true;
+              }
+
+              if (changed) {
+                if (Object.keys(months).length === 0) {
+                  await deleteDoc(subDoc.ref);
+                } else {
+                  await updateDoc(subDoc.ref, { months });
+                }
+                updatedCount++;
+              }
             }
           }
         }
 
         await onAdminContextChange();
         closePaperResetModal();
-        showMsg(`"${scopeText}" का डेटा सफलतापूर्वक डिलीट हो गया (${count} रिकॉर्ड)।`);
+        showMsg(`"${scopeText}" के चुने गए सेक्शन सफलतापूर्वक डिलीट हो गए (${updatedCount} रिकॉर्ड अपडेट/हटे)।`);
       } catch (err) {
         console.error(err);
         showMsg("डिलीट करने में त्रुटि: " + err.message, true);
