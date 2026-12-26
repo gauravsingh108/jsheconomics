@@ -379,18 +379,10 @@
 
     const DEFAULT_PAPERS = {
       BA: {
-        1: [
-          "A080101T - Principle of Micro Economics"
-        ],
-        2: [
-          "A080201T - Principles of Macro Economics"
-        ],
-        3: [
-          "A080301T - History of Economic Thought"
-        ],
-        4: [
-          "A080401T - Money, Banking and Public Finance"
-        ],
+        1: ["A080101T - Principle of Micro Economics"],
+        2: ["A080201T - Principles of Macro Economics"],
+        3: ["A080301T - History of Economic Thought"],
+        4: ["A080401T - Money, Banking and Public Finance"],
         5: [
           "A080501T - Environmental Economics, Economic Growth and Development",
           "A080502T - Elementary Statistics (Optional)",
@@ -715,6 +707,24 @@
       });
     }
 
+    function clearAdminQuestionForm() {
+      document.getElementById("cfg-start").value = "";
+      document.getElementById("cfg-deadline").value = "";
+      document.getElementById("cfg-checkdate").value = "";
+      document.getElementById("cfg-weight").value = 1;
+      document.getElementById("cfg-asg").value = "";
+      document.getElementById("cfg-yt").value = "";
+      document.getElementById("cfg-long").value = "";
+      document.getElementById("cfg-mcq").value = "";
+      updateMcqCount();
+      const pubBtn = document.getElementById("publish-cfg-btn");
+      if (pubBtn) {
+        pubBtn.classList.remove("btn-submitted");
+        pubBtn.textContent = I18N[currentLang].publishBtn;
+      }
+      document.getElementById("publish-status-detail").textContent = "";
+    }
+
     window.onAdminContextChange = async () => {
       const session = document.getElementById("adm-session").value;
       const course = document.getElementById("adm-course").value;
@@ -725,20 +735,27 @@
       document.getElementById("tbl-month-lbl").textContent = month;
       document.getElementById("admin-ctx").textContent = `${session} • ${course} Sem ${sem} • ${paper} • ${month}`;
 
+      // Reset form completely for the newly selected semester/paper before loading its own data
+      clearAdminQuestionForm();
+
       const bId = batchId(session, course, sem);
       const cfgSnap = await getDoc(doc(db, "configs", cfgDocId(bId, paper, month)));
       currentConfig = cfgSnap.exists() ? cfgSnap.data() : {};
-      document.getElementById("cfg-start").value = currentConfig.startAt || "";
-      document.getElementById("cfg-deadline").value = currentConfig.deadlineAt || "";
-      document.getElementById("cfg-checkdate").value = currentConfig.checkDeadline || "";
-      document.getElementById("cfg-weight").value = currentConfig.weight ?? 1;
-      document.getElementById("cfg-asg").value = currentConfig.asgPrompt || "";
-      document.getElementById("cfg-yt").value = currentConfig.ytPrompt || "";
-      document.getElementById("cfg-long").value = currentConfig.longPrompt || "";
-      document.getElementById("cfg-mcq").value = Array.isArray(currentConfig.mcqList)
-        ? currentConfig.mcqList.map(m => `${m.q} | ${(m.opts || []).join(",")} | ${m.ans ?? 0}`).join("\n")
-        : (currentConfig.mcqRaw || "");
-      updateMcqCount();
+      if (cfgSnap.exists()) {
+        document.getElementById("cfg-start").value = currentConfig.startAt || "";
+        document.getElementById("cfg-deadline").value = currentConfig.deadlineAt || "";
+        document.getElementById("cfg-checkdate").value = currentConfig.checkDeadline || "";
+        document.getElementById("cfg-weight").value = currentConfig.weight ?? 1;
+        document.getElementById("cfg-asg").value = currentConfig.asgPrompt || "";
+        document.getElementById("cfg-yt").value = currentConfig.ytPrompt || "";
+        document.getElementById("cfg-long").value = currentConfig.longPrompt || "";
+        document.getElementById("cfg-mcq").value = Array.isArray(currentConfig.mcqList)
+          ? currentConfig.mcqList.map(m => `${m.q} | ${(m.opts || []).join(",")} | ${m.ans ?? 0}`).join("\n")
+          : (currentConfig.mcqRaw || "");
+        updateMcqCount();
+        document.getElementById("publish-status-detail").textContent = currentConfig.updatedAt
+          ? `${currentLang === "hi" ? "अंतिम अपडेट:" : "Last saved:"} ${new Date(currentConfig.updatedAt).toLocaleString()}` : "";
+      }
 
       const stuSnap = await getDocs(collection(db, "batches", bId, "students"));
       currentStudents = stuSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1005,7 +1022,6 @@
       currentStudent = stu; await openStudentDashboard();
     };
 
-    // PERMANENT FIX: Strictly show official syllabus & custom papers only, ignoring stale Firestore names
     async function syncStudentPapersAndSelectLatest() {
       const parts = String(currentStudent.batchId || "2026-27_BA_S1").split("_");
       const course = parts[1] || "BA";
@@ -1065,16 +1081,17 @@
     };
 
     async function loadStudentMonth() {
+      // Clear previous paper's questions immediately so no stale data shows
+      document.getElementById("stu-task-area").innerHTML = `<div class="lg:col-span-2 p-4 text-center text-xs text-slate-400">लोड हो रहा है...</div>`;
+
       const month = document.getElementById("stu-month-sel").value || currentMonthStr();
       const parts = String(currentStudent.batchId || "2026-27_BA_S1").split("_");
       const course = parts[1] || "BA";
       const paper = document.getElementById("stu-paper-sel").value || "General Economics";
 
-      let cfg = studentBatchConfigs.find(c => c.paper === paper && c.month === month);
-      if (!cfg) {
-        const cfgSnap = await getDoc(doc(db, "configs", cfgDocId(currentStudent.batchId, paper, month)));
-        cfg = cfgSnap.exists() ? cfgSnap.data() : {};
-      }
+      // Strictly fetch ONLY this batch + paper + month config
+      const cfgSnap = await getDoc(doc(db, "configs", cfgDocId(currentStudent.batchId, paper, month)));
+      const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
 
       const subSnap = await getDoc(doc(db, "batches", currentStudent.batchId, "students", currentStudent.id, "submissions", `${paperKey(paper)}__${month}`));
       const monthsMap = subSnap.exists() ? (subSnap.data().months || {}) : {};
